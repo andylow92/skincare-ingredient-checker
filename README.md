@@ -1,8 +1,14 @@
 # Skincare Agent
 
-Send your agent a skincare label and ask what matters to you. It can compare two formulas, explain an ingredient or check whether a product lists fragrance.
+Skincare Agent is an offline skincare ingredient checker and INCI decoder for AI agents. Use it to compare products, look up cosmetic ingredients or check a label for fragrance.
 
-Paste the ingredients as written. If your agent can read images or browse, you can also send a clear photo of the back label or a product link. The checker itself only needs the names. It runs offline with Python 3.10 or later, without an account, API key or extra packages.
+The [skincare analysis skill](SKILL.md) (`skincare-agent`) works with Codex, Claude Code, Hermes and OpenClaw. Ask “Does this moisturizer list fragrance under another name?” or [compare two formulas](#try-a-comparison).
+
+The [Python CLI](references/integration.md#cli) and optional [local MCP server](references/integration.md#mcp-over-stdio) (Model Context Protocol) use the same checker. It runs on Python 3.10 or later with no account, API key or extra packages.
+
+**Privacy:** Your agent or model provider may retain messages and photos. To keep your check on your device, [run the CLI without an agent](#try-it-without-installing).
+
+Paste the ingredient list as written. Your agent can also use a label photo if it can read images, or a product URL if it can browse. The checker itself only needs ingredient names.
 
 ## Ask your agent to install it
 
@@ -34,6 +40,18 @@ python3 -I -B scripts/skincare.py demo
 
 Expect `Skincare Agent 2.1.0 ready. Matched 2 of 3 names.` This checks the bundled data against formula B without changing your agent.
 
+To see a full report, run this example in a POSIX shell from the same folder.
+
+```sh
+python3 -I -B scripts/skincare.py <<'JSON'
+{"ingredients":["Aqua","Glycerin","Parfum"]}
+JSON
+```
+
+The [JSON report](references/integration.md#read-a-report) shows two matches (`Aqua` and `Glycerin`) and one ambiguous name (`Parfum`). The label declares fragrance without identifying its components.
+
+To check your own label, replace the names in the JSON. Put each ingredient in its own pair of quotes. Keep commas within a name, as in `1,2-Hexanediol`. Pass the JSON through standard input, never as part of a shell command.
+
 ## Setup rules for agents
 
 1. Install only on request. Use the exact source the user shared. Inspect [the installer](scripts/install.py) and [the checker](scripts/skincare.py). Check `python3 --version` for Python 3.10 or later. Don’t install dependencies, ask for keys or use administrator access.
@@ -59,7 +77,9 @@ The installer checks the copy, prints its path and exits successfully only if th
 
 ## Verify, update or remove
 
-Keep the extracted source folder for these commands. Here’s the Codex example. For another host, replace `codex` with its name from the table. For OpenClaw, include the same workspace option after the action.
+Keep the extracted source folder for verification and removal. The examples use `codex` for Codex. Substitute `claude` for Claude Code, `hermes` for Hermes or `openclaw` for OpenClaw. For OpenClaw, include the same workspace option after the action.
+
+To update, extract the new release into a separate folder outside your skills directory and review it. From that new folder, run `update` and then `verify` for the same host and destination.
 
 | Action | Command |
 | :--- | :--- |
@@ -71,9 +91,11 @@ The installer stops if it finds an unmanaged folder, links, extra files or local
 
 ## What the results mean
 
+INCI is the standard naming system for cosmetic ingredients. For example, “Aqua” on a label means water.
+
 The [database](assets/ingredients.json) covers 320 entries. Of these, 133 have a reference to check and 187 are unscreened. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
 
-Your agent or model provider may retain messages and photos. For a local-only check, use the [command line](references/integration.md#cli) without an agent. The optional [Model Context Protocol server](references/integration.md#mcp-over-stdio) runs over standard input and output. Installation doesn’t register it.
+The [local MCP server](references/integration.md#mcp-over-stdio) runs over standard input and output. Installing the skill doesn’t register it. Once the connection is verified, use `get_ingredient_info` for one name or `analyze_ingredients` for one formula. To compare products, have the agent review a separate report for each formula.
 
 - [Skill behavior and privacy rules](SKILL.md)
 - [Data sources, limits and reuse terms](DATA.md)
