@@ -1,0 +1,718 @@
+import hashlib
+import json
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'scripts' / 'skincare.py'
+ASSET = ROOT / 'assets' / 'ingredients.json'
+
+
+def encoded(value):
+    return value if isinstance(value, bytes) else json.dumps(value).encode('utf-8')
+
+
+def request(identifier, method, **params):
+    return {'jsonrpc': '2.0', 'id': identifier, 'method': method, 'params': params}
+
+
+def call(identifier, name, arguments):
+    return request(identifier, 'tools/call', name=name, arguments=arguments)
+
+
+def label_spellings(alias):
+    comma = re.sub(r'(?<=\d)_(?=\d)', ',', alias)
+    return {alias.replace('_', ' '), alias.replace('_', '-'),
+            comma.replace('_', ' '), comma.replace('_', '-')}
+
+
+class SkincareTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.work = Path(temporary.name)
+
+    def invoke(self, data, *args, script=SCRIPT):
+        process = subprocess.run(
+            [sys.executable, '-I', '-B', str(script), *args],
+            input=data, capture_output=True, cwd=self.work, timeout=10, check=False,
+        )
+        self.assertEqual(process.stderr, b'')
+        self.assertTrue(process.stdout.endswith(b'\n'))
+        return process.returncode, [json.loads(line) for line in process.stdout.splitlines()]
+
+    def cli(self, value, *args, bad=False, script=SCRIPT):
+        status, lines = self.invoke(encoded(value), *args, script=script)
+        self.assertEqual(status == 0, not bad)
+        self.assertEqual(len(lines), 1)
+        result = lines[0]
+        if bad:
+            self.assertEqual(set(result), {'error'})
+            self.assertIsInstance(result['error'], str)
+            self.assertNotIn(str(script.parent), result['error'])
+        return result
+
+    def mcp(self, *messages, script=SCRIPT):
+        data = b''.join(encoded(message) + b'\n' for message in messages)
+        status, replies = self.invoke(data, 'mcp', script=script)
+        self.assertEqual(status, 0)
+        for reply in replies:
+            self.assertEqual(reply['jsonrpc'], '2.0')
+        return replies
+
+    def assert_coverage(self, result, status, *, matched=0, unknown=0, ambiguous=0,
+                        unique=0):
+        self.assertEqual(result['coverage'], {
+            'status': status, 'matched_inputs': matched, 'unknown_inputs': unknown,
+            'ambiguous_inputs': ambiguous, 'unique_matches': unique,
+        })
+        self.assertEqual(result['distinct_inputs'], matched + unknown + ambiguous)
+        self.assertEqual(set(result), {
+            'schema_version', 'database', 'distinct_inputs', 'coverage', 'screening',
+            'matches', 'ambiguous', 'unknown', 'limitations',
+        })
+        self.assertEqual(result['schema_version'], '2.0.0')
+        self.assertEqual(len(result['matches']), unique)
+        self.assertEqual(len(result['unknown']), unknown)
+        self.assertEqual(len(result['ambiguous']), ambiguous)
+        self.assertEqual(set(result['screening']), {
+            'highest_level', 'unresolved_max_level', 'unscreened_matches',
+            'driver_keys', 'level_counts',
+        })
+        for match in result['matches']:
+            self.assertTrue(match['screening_level'] is None
+                            or isinstance(match['screening_level'], int))
+            if match['screening_level'] is not None:
+                self.assertTrue(0 <= match['screening_level'] <= 4)
+        self.assertEqual(
+            sum(result['screening']['level_counts']) + result['screening']['unscreened_matches'],
+            unique,
+        )
+        unscreened = sum(1 for match in result['matches'] if match['screening_level'] is None)
+        self.assertEqual(result['screening']['unscreened_matches'], unscreened)
+        candidate_levels = []
+        for entry in result['ambiguous']:
+            self.assertEqual(set(entry), {'name', 'code', 'reason', 'candidates'})
+            self.assertTrue(entry['reason'])
+            self.assertTrue(entry['candidates'])
+            keys = [candidate['key'] for candidate in entry['candidates']]
+            self.assertEqual(keys, sorted(keys))
+            self.assertEqual(len(keys), len(set(keys)))
+            for candidate in entry['candidates']:
+                self.assertEqual(set(candidate), {'key', 'screening_level'})
+                self.assertTrue(candidate['screening_level'] is None
+                                or isinstance(candidate['screening_level'], int))
+                if candidate['screening_level'] is not None:
+                    self.assertTrue(0 <= candidate['screening_level'] <= 4)
+                    candidate_levels.append(candidate['screening_level'])
+        self.assertEqual(result['screening']['unresolved_max_level'],
+                         max(candidate_levels, default=None))
+
+    def test_screening_levels_and_drivers(self):
+        samples = ['Phenoxyethanol', 'Butylparaben', 'Retinol', 'Formaldehyde']
+        for level, name in enumerate(samples, start=1):
+            with self.subTest(name=name):
+                report = self.cli({'ingredient': name})
+                self.assertEqual(report['matches'][0]['screening_level'], level)
+                self.assertEqual(report['screening'], {
+                    'highest_level': level, 'unresolved_max_level': None,
+                    'unscreened_matches': 0,
+                    'driver_keys': [name.lower()] if level else [],
+                    'level_counts': [int(i == level) for i in range(5)],
+                })
+
+    def test_screening_depends_only_on_unique_resolved_records(self):
+        names = ['Retinol', 'Methylparaben', 'Tocopherol', 'Phenoxyethanol']
+        resolved = {'highest_level': 3, 'unresolved_max_level': None,
+                    'unscreened_matches': 1,
+                    'driver_keys': ['retinol'], 'level_counts': [0, 2, 0, 1, 0]}
+        extra = ['Methyl Paraben', ' retinol ', 'Aqua', 'Glycerin', 'Parfum', 'BHA']
+        extended = {**resolved, 'unresolved_max_level': 2, 'unscreened_matches': 3}
+        for formula, expected in ((names, resolved),
+                                  (names + extra, extended),
+                                  (list(reversed(names + extra)), extended)):
+            with self.subTest(formula=formula):
+                result = self.cli({'ingredients': formula})
+                self.assertEqual(result['screening'], expected)
+                self.assertEqual(
+                    sum(expected['level_counts']) + expected['unscreened_matches'],
+                    result['coverage']['unique_matches'],
+                )
+        stronger = self.cli({'ingredients': names + ['Formaldehyde']})
+        self.assertEqual(stronger['screening'], {
+            'highest_level': 4, 'unresolved_max_level': None,
+            'unscreened_matches': 1,
+            'driver_keys': ['formaldehyde'], 'level_counts': [0, 2, 0, 1, 1],
+        })
+
+    def test_no_resolved_record_has_no_matched_level(self):
+        expected = {
+            ('Aqua (Water)', 'limonen'): {
+                'highest_level': None, 'unresolved_max_level': None,
+                'unscreened_matches': 0, 'driver_keys': [], 'level_counts': [0, 0, 0, 0, 0],
+            },
+            ('BHA', 'Parfum'): {
+                'highest_level': None, 'unresolved_max_level': 2,
+                'unscreened_matches': 0, 'driver_keys': [], 'level_counts': [0, 0, 0, 0, 0],
+            },
+            ('Água', 'paraben'): {
+                'highest_level': None, 'unresolved_max_level': 4,
+                'unscreened_matches': 0, 'driver_keys': [], 'level_counts': [0, 0, 0, 0, 0],
+            },
+        }
+        for names, screening in expected.items():
+            with self.subTest(names=names):
+                self.assertEqual(self.cli({'ingredients': list(names)})['screening'], screening)
+
+    def test_snapshot_and_partial_coverage(self):
+        result = self.cli({'ingredients': ['Aqua (Water)', 'Methylparaben', 'Tocopherol']})
+        self.assert_coverage(result, 'partial', matched=2, unknown=1, unique=2)
+        self.assertEqual(result['database'], {
+            'version': '2.1.0', 'last_updated': '2026-12-29', 'entry_count': 320,
+        })
+        self.assertEqual(result['unknown'], ['Aqua (Water)'])
+        self.assertEqual([m['key'] for m in result['matches']], ['methylparaben', 'tocopherol'])
+        match = result['matches'][0]
+        self.assertEqual(set(match), {'original_names', 'key', 'inci_name', 'screening_level',
+                                      'category', 'unverified_snapshot'})
+        self.assertEqual(match['original_names'], ['Methylparaben'])
+        self.assertEqual(match['inci_name'], 'Methylparaben')
+        self.assertEqual(match['category'], 'preservative')
+        self.assertEqual(match['screening_level'], 1)
+        snapshot = match['unverified_snapshot']
+        self.assertEqual(set(snapshot), {'as_of', 'concerns'})
+        self.assertIn('Check the intended use and concentration for this function.', snapshot['concerns'])
+        self.assertEqual(snapshot['as_of'], '2026-12-29')
+        self.assertTrue(result['limitations'])
+
+    def test_recognised_unscreened_names_improve_coverage_only(self):
+        result = self.cli({'ingredients': ['Aqua', 'Glycerin', 'Squalane']})
+        self.assert_coverage(result, 'complete', matched=3, unique=3)
+        self.assertEqual([m['key'] for m in result['matches']],
+                         ['aqua', 'glycerin', 'squalane'])
+        self.assertTrue(all(m['screening_level'] is None for m in result['matches']))
+        self.assertEqual(result['screening'], {
+            'highest_level': None, 'unresolved_max_level': None,
+            'unscreened_matches': 3, 'driver_keys': [], 'level_counts': [0, 0, 0, 0, 0],
+        })
+        mixed = self.cli({'ingredients': ['Aqua', 'Methylparaben', 'Tocopherol']})
+        self.assert_coverage(mixed, 'complete', matched=3, unique=3)
+        self.assertEqual(mixed['screening'], {
+            'highest_level': 1, 'unresolved_max_level': None,
+            'unscreened_matches': 2,
+            'driver_keys': ['methylparaben'], 'level_counts': [0, 1, 0, 0, 0],
+        })
+
+    def test_duplicate_rules_and_canonical_evidence(self):
+        names = [' SLS ', 'sls', 'Sodium Lauryl Sulfate', 'Sodium-Lauryl-Sulfate', 'Aqua', 'aQUA']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'complete', matched=4, unique=2)
+        self.assertEqual(result['distinct_inputs'], 4)
+        self.assertEqual(len(result['matches']), 2)
+        self.assertEqual(result['matches'][0]['original_names'], [names[0], names[2], names[3]])
+        self.assertEqual(result['matches'][1]['original_names'], [names[4]])
+        self.assertEqual(result['unknown'], [])
+        alias = self.cli({'ingredient': 'Benzophenone-3'})
+        self.assertEqual(alias['matches'][0]['key'], 'benzophenone_3')
+        self.assertEqual(self.cli({'ingredient': 'Oxybenzone'})['matches'][0]['key'], 'benzophenone_3')
+
+    def test_ambiguous_names_stay_unresolved(self):
+        names = ['BP', 'BHA', 'TEA', 'D4', 'paraben', 'AHA', 'PEG', 'Kathon CG']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'none', ambiguous=len(names))
+        self.assertEqual([item['name'] for item in result['ambiguous']], names)
+        self.assertEqual([item['code'] for item in result['ambiguous']],
+                         ['abbreviation'] * 4 + ['family'] * 4)
+        kathon = result['ambiguous'][-1]
+        self.assertEqual(kathon['candidates'], [
+            {'key': 'methylchloroisothiazolinone', 'screening_level': 3},
+            {'key': 'methylisothiazolinone', 'screening_level': 3},
+        ])
+        self.assertEqual(result['screening']['unresolved_max_level'], 4)
+        mixed = self.cli({'ingredients': ['BP', 'Methylparaben', 'paraben']})
+        self.assert_coverage(mixed, 'partial', matched=1, ambiguous=2, unique=1)
+        self.assertEqual(mixed['matches'][0]['original_names'], ['Methylparaben'])
+        self.assertEqual(mixed['screening']['highest_level'], 1)
+        self.assertEqual(mixed['screening']['unresolved_max_level'], 4)
+
+    def test_ambiguous_abbreviations_are_possible_matches(self):
+        for name, key, level in (('BHA', 'bha', None), ('TEA', 'triethanolamine', None),
+                                 ('D4', 'cyclotetrasiloxane', 4), ('D5', 'cyclopentasiloxane', None)):
+            with self.subTest(name=name):
+                report = self.cli({'ingredient': name})
+                self.assert_coverage(report, 'none', ambiguous=1)
+                entry = report['ambiguous'][0]
+                self.assertEqual(entry['code'], 'abbreviation')
+                self.assertIn('possible matches only', entry['reason'])
+                self.assertEqual(entry['candidates'], [{'key': key, 'screening_level': level}])
+                self.assertEqual(report['screening']['unresolved_max_level'], level)
+        flagged = self.cli({'ingredients': ['Tocopherol', 'Kathon CG']})
+        self.assert_coverage(flagged, 'partial', matched=1, ambiguous=1, unique=1)
+        self.assertIsNone(flagged['screening']['highest_level'])
+        self.assertEqual(flagged['screening']['unresolved_max_level'], 3)
+
+    def test_unscreened_is_not_level_zero(self):
+        result = self.cli({'ingredients': ['Dimethicone', 'PDMS', 'Tocopherol']})
+        self.assert_coverage(result, 'complete', matched=3, unique=2)
+        self.assertEqual(result['screening']['level_counts'], [0, 0, 0, 0, 0])
+        self.assertIsNone(result['screening']['highest_level'])
+        self.assertIsNone(result['screening']['unresolved_max_level'])
+        self.assertEqual(result['screening']['driver_keys'], [])
+
+    def test_zero_is_a_distinct_supported_schema_value(self):
+        summarize = runpy.run_path(str(SCRIPT))['screening_summary']
+        summary = summarize([{'key': 'example', 'screening_level': 0},
+                             {'key': 'other', 'screening_level': None}], [])
+        self.assertEqual(summary, {'highest_level': 0, 'unresolved_max_level': None,
+                                   'unscreened_matches': 1, 'driver_keys': [],
+                                   'level_counts': [1, 0, 0, 0, 0]})
+
+    def test_generic_fragrance_is_unresolved(self):
+        names = ['Parfum', 'Fragrance', 'Perfume', 'Aroma', 'Natural Fragrance',
+                 'Fragrance Blend', 'Parfum/Fragrance']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'none', ambiguous=len(names))
+        self.assertEqual([item['name'] for item in result['ambiguous']], names)
+        self.assertEqual(result['matches'], [])
+        self.assertTrue(all(i['code'] == 'fragrance' for i in result['ambiguous']))
+        for entry in result['ambiguous']:
+            self.assertEqual(entry['candidates'],
+                             [{'key': 'parfum', 'screening_level': 2}])
+        self.assertEqual(result['screening']['unresolved_max_level'], 2)
+
+    def test_exact_inci_matches(self):
+        names = ['Butyl Methoxydibenzoylmethane', 'Dibutyl Phthalate (DBP)',
+                 'Diethyl Phthalate (DEP)']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'complete', matched=3, unique=3)
+        self.assertEqual([item['key'] for item in result['matches']],
+                         ['butyl_methoxydibenzoylmethane', 'dibutyl_phthalate', 'diethyl_phthalate'])
+        for name, key in (('Aluminum Chlorohydrate', 'aluminum_chlorohydrate'),
+                          ('Acrylates Copolymer', 'acrylates_copolymer'),
+                          ('PEG-40 Hydrogenated Castor Oil', 'peg_40_hydrogenated_castor_oil')):
+            with self.subTest(name=name):
+                report = self.cli({'ingredient': name})
+                self.assert_coverage(report, 'complete', matched=1, unique=1)
+                self.assertEqual(report['matches'][0]['key'], key)
+
+    def test_common_label_punctuation_and_spacing(self):
+        names = ['1,3-Benzenediol', 'Benzene-1,4-diol', 'Sodium  Laureth  Sulfate',
+                 'Sodium\u00a0Laureth\u00a0Sulfate', 'Benzophenone\u20113',
+                 'Methylparaben/Retinol']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'partial', matched=5, unknown=1, unique=4)
+        self.assertEqual(result['unknown'], ['Methylparaben/Retinol'])
+        self.assertEqual([(m['key'], m['original_names']) for m in result['matches']], [
+            ('resorcinol', [names[0]]),
+            ('hydroquinone', [names[1]]),
+            ('sodium_laureth_sulfate', [names[2], names[3]]),
+            ('benzophenone_3', [names[4]]),
+        ])
+        self.assertEqual(result['screening'], {
+            'highest_level': 2, 'unresolved_max_level': None,
+            'unscreened_matches': 1,
+            'driver_keys': ['benzophenone_3', 'hydroquinone', 'resorcinol'],
+            'level_counts': [0, 0, 3, 0, 0],
+        })
+
+    def test_slash_and_comma_aliases_resolve(self):
+        result = self.cli({'ingredients': [
+            'MCI/MI', 'Methylchloroisothiazolinone/Methylisothiazolinone',
+            'Styrene/Acrylates Copolymer',
+        ]})
+        self.assert_coverage(result, 'partial', matched=1, unique=1, ambiguous=2)
+        expected = [
+            {'key': 'methylchloroisothiazolinone', 'screening_level': 3},
+            {'key': 'methylisothiazolinone', 'screening_level': 3},
+        ]
+        self.assertEqual([entry['code'] for entry in result['ambiguous']],
+                         ['family', 'family'])
+        self.assertEqual(result['ambiguous'][0]['candidates'], expected)
+        self.assertEqual(result['ambiguous'][1]['candidates'], expected)
+        self.assertEqual(result['matches'][0]['key'], 'styrene_acrylates_copolymer')
+        self.assertEqual(result['screening']['unresolved_max_level'], 3)
+
+    def test_edta_salts_sources_and_inexact_aliases(self):
+        names = ['Disodium EDTA', 'Tetrasodium EDTA', 'Calcium Disodium EDTA']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'complete', matched=3, unique=3)
+        self.assertEqual([m['key'] for m in result['matches']],
+                         ['disodium_edta', 'tetrasodium_edta', 'calcium_disodium_edta'])
+        self.assertEqual(result['screening']['unscreened_matches'], 3)
+        unresolved = self.cli({'ingredients': ['Mercury compounds', 'Mercury', 'PEG-']})
+        self.assert_coverage(unresolved, 'none', ambiguous=3)
+        self.assertEqual([i['code'] for i in unresolved['ambiguous']], ['inexact', 'inexact', 'family'])
+        self.assertEqual(unresolved['screening']['unresolved_max_level'], 4)
+        edta = self.cli({'ingredient': 'EDTA'})
+        self.assertEqual(edta['coverage']['status'], 'complete')
+        self.assertEqual(edta['matches'][0]['key'], 'edta')
+        self.assertIsNone(edta['matches'][0]['screening_level'])
+
+    def test_documented_alias_and_snapshot_fields(self):
+        names = ['Lilial', 'Butylphenyl Methylpropional']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'complete', matched=2, unique=1)
+        self.assertEqual(result['matches'][0]['original_names'], names)
+        report = self.cli({'ingredients': ['Limonene', 'Linalool']})
+        self.assertEqual(len(report['matches']), 2)
+        for match in report['matches']:
+            snapshot = match['unverified_snapshot']
+            self.assertEqual(set(snapshot), {'as_of', 'concerns'})
+            self.assertNotIn('eu_status', snapshot)
+            self.assertNotIn('us_status', snapshot)
+            self.assertNotIn('max_concentration', snapshot)
+
+    def test_mixed_coverage_and_mcp_parity(self):
+        name = 'Butyl Methoxydibenzoylmethane'
+        near = 'Butyl-Methoxydibenzoylmethane'
+        typo = 'Butyl Methoxydibenzoylmethan'
+        formula = {'ingredients': [name, 'Avobenzone', near, 'Parfum', 'Limonene', typo]}
+        result = self.cli(formula)
+        self.assert_coverage(result, 'partial', matched=4, unknown=1, ambiguous=1,
+                             unique=2)
+        self.assertEqual(result['matches'][0]['original_names'], [name, 'Avobenzone', near])
+        self.assertEqual(result['unknown'], [typo])
+        self.assertEqual(result['screening']['highest_level'], 3)
+        self.assertEqual(result['screening']['unresolved_max_level'], 2)
+        single = {'ingredient': 'Parfum'}
+        unresolved = self.cli(single)
+        self.assert_coverage(unresolved, 'none', ambiguous=1)
+        replies = self.mcp(call(1, 'analyze_ingredients', formula),
+                           call(2, 'get_ingredient_info', single))
+        self.assertEqual(len(replies), 2)
+        for reply, expected in zip(replies, [result, unresolved]):
+            self.assertFalse(reply['result']['isError'])
+            report = json.loads(reply['result']['content'][0]['text'])
+            self.assertEqual(report, expected)
+            self.assertEqual(reply['result']['structuredContent'], expected)
+
+    def test_no_guessing_or_splitting(self):
+        names = ['Aqua (Water)', 'PEG-40 Hydrogenated Castor Oil Blend', 'Dibutyl Phthalate (DEP)',
+                 'Methylparaben/Retinol', 'limonen', 'Água', 'Methylparabens']
+        result = self.cli({'ingredients': names})
+        self.assert_coverage(result, 'none', unknown=len(names))
+        self.assertEqual(result['unknown'], names)
+        self.assertEqual(result['matches'], [])
+        self.assertEqual(list(self.work.iterdir()), [])
+
+    def test_duplicates_aliases_and_first_resolved_order(self):
+        names = [' SLS ', 'Tocopherol', 'sls', 'Sodium Lauryl Sulfate', 'Retinol',
+                 'Sodium-Lauryl-Sulfate', 'Aqua', 'aQUA', ' retinol ', 'PDMS', 'Dimethicone']
+        report = self.cli({'ingredients': names})
+        self.assertEqual(report['coverage'], {
+            'status': 'complete', 'matched_inputs': 8, 'unknown_inputs': 0,
+            'ambiguous_inputs': 0, 'unique_matches': 5,
+        })
+        self.assertEqual(report['unknown'], [])
+        self.assertEqual([(m['key'], m['original_names']) for m in report['matches']], [
+            ('sodium_lauryl_sulfate', [names[0], names[3], names[5]]),
+            ('tocopherol', ['Tocopherol']), ('retinol', ['Retinol']),
+            ('aqua', [names[6]]), ('dimethicone', ['PDMS', 'Dimethicone']),
+        ])
+        self.assertEqual(report['screening'], {
+            'highest_level': 3, 'unresolved_max_level': None,
+            'unscreened_matches': 4,
+            'driver_keys': ['retinol'],
+            'level_counts': [0, 0, 0, 1, 0],
+        })
+        self.assertEqual(report, self.cli({'ingredients': names + ['SLS', ' AQua ', 'pdms']}))
+
+    def test_evidence_is_invariant_under_additions(self):
+        names = ['Methylparaben', 'Tocopherol']
+        base = self.cli({'ingredients': names})
+        self.assertEqual(base['coverage']['status'], 'complete')
+        repeated = self.cli({'ingredients': names + ['methylparaben', ' TOCOPHEROL ']})
+        self.assertEqual(repeated, base)
+        extended = self.cli({'ingredients': ['Aqua', *names, 'Glycerin', 'Parfum', 'BHA']})
+        self.assert_coverage(extended, 'partial', matched=4, ambiguous=2, unique=4)
+        self.assertEqual([m['key'] for m in extended['matches']],
+                         ['aqua', 'methylparaben', 'tocopherol', 'glycerin'])
+        self.assertEqual([m for m in extended['matches']
+                          if m['key'] in ('methylparaben', 'tocopherol')], base['matches'])
+        self.assertEqual([entry['name'] for entry in extended['ambiguous']], ['Parfum', 'BHA'])
+        self.assertEqual(extended['screening'], {
+            'highest_level': 1, 'unresolved_max_level': 2,
+            'unscreened_matches': 3,
+            'driver_keys': ['methylparaben'], 'level_counts': [0, 1, 0, 0, 0],
+        })
+        aliases = self.cli({'ingredients': [*names, 'Methyl Paraben', 'Methyl-4-Hydroxybenzoate']})
+        expected = {**base['matches'][0], 'original_names': [
+            'Methylparaben', 'Methyl Paraben', 'Methyl-4-Hydroxybenzoate',
+        ]}
+        self.assertEqual(aliases['matches'], [expected, base['matches'][1]])
+        self.assertEqual(aliases['coverage']['matched_inputs'], 4)
+        self.assertEqual(aliases['coverage']['unique_matches'], 2)
+        self.assertEqual(self.cli({'ingredient': 'Retinol'}), self.cli({'ingredients': ['Retinol']}))
+
+    def test_mcp_frame_and_nesting_boundaries(self):
+        frame = encoded(request('full', 'ping')).ljust(512 * 1024 - 1, b' ')
+        nested = 0
+        for _ in range(29):
+            nested = [nested]
+        replies = self.mcp(
+            frame, frame + b' ', request('depth', 'ping', _meta={'value': nested}),
+            request('deep', 'ping', _meta={'value': [nested]}),
+            request('number', 'ping', _meta={'value': int('9' * 64)}),
+        )
+        self.assertEqual([r['id'] for r in replies], ['full', None, 'depth', None, 'number'])
+        for index in (0, 2, 4):
+            self.assertEqual(replies[index]['result'], {})
+        for index in (1, 3):
+            self.assertEqual(replies[index]['error']['code'], -32700)
+
+    def test_invalid_inputs(self):
+        invalid = [
+            b'', b'{', b'{} {}', b'\xff', b'[' * 10000 + b']' * 10000,
+            b'{"ingredient":"Aqua","ingredient":"Retinol"}',
+            b'{"ingredient":NaN}', b'{"ingredient":Infinity}', b'{"ingredient":-Infinity}',
+            b' ' * (512 * 1024) + b'{"ingredient":"Aqua"}',
+            None, [], {}, True, {'ingredient': []}, {'ingredient': None},
+            {'ingredients': 'Aqua'}, {'ingredients': []}, {'ingredients': [False]},
+            {'ingredient': 'Aqua', 'ingredients': ['Aqua']},
+            {'ingredient': 'Aqua', 'extra': 1}, {'ingredients': ['Aqua'] * 201},
+        ]
+        invalid.extend({'ingredient': name} for name in (
+            '', '   ', 'x' * 201, '\tAqua', 'A\nqua', 'A\x00qua', 'A\x85qua',
+            'A\u202equa', '\ud800', '\udfff',
+        ))
+        for value in invalid:
+            with self.subTest(value=repr(value)[:80]):
+                self.cli(value, bad=True)
+        self.cli({'ingredient': 'Aqua'}, 'unexpected', bad=True)
+        limit = self.cli({'ingredients': ['é' * 200] * 200})
+        self.assertEqual(limit['distinct_inputs'], 1)
+        for formula, position in ((
+            ['Aqua', 'Retinol', 'A\u200bqua'], 3,
+        ), (
+            ['Retinol', 'Re\u00adtinol'], 2,
+        ), (
+            ['Aqua', False], 2,
+        )):
+            with self.subTest(position=position):
+                error = self.cli({'ingredients': formula}, bad=True)
+                self.assertIn(f'Item {position}', error['error'])
+        single = self.cli({'ingredient': 'A\u200bqua'}, bad=True)
+        self.assertIn('Item 1', single['error'])
+
+    def test_database_integrity(self):
+        clone = self.work / 'clone'
+        script = clone / 'scripts' / SCRIPT.name
+        asset = clone / 'assets' / ASSET.name
+        script.parent.mkdir(parents=True)
+        asset.parent.mkdir()
+        shutil.copyfile(SCRIPT, script)
+        payload = {'ingredient': 'Retinol'}
+        error = self.cli(payload, bad=True, script=script)
+        self.assertEqual(error['error'], 'Ingredient database missing, changed or invalid.')
+        asset.write_bytes(ASSET.read_bytes() + b'\n')
+        error = self.cli(payload, bad=True, script=script)
+        self.assertEqual(error['error'], 'Ingredient database missing, changed or invalid.')
+        reply, = self.mcp(call(1, 'get_ingredient_info', payload), script=script)
+        self.assertTrue(reply['result']['isError'])
+        self.assertEqual(set(json.loads(reply['result']['content'][0]['text'])), {'error'})
+
+    def test_snapshot_validation(self):
+        load = runpy.run_path(str(SCRIPT))['load_database']
+        asset = self.work / 'ingredients.json'
+        load.__globals__['DATABASE'] = asset
+
+        def load_fixture(data):
+            source = encoded(data)
+            asset.write_bytes(source)
+            load.__globals__['SHA256'] = hashlib.sha256(source).hexdigest()
+            return load()
+
+        original = json.loads(ASSET.read_bytes())
+        self.assertEqual(load_fixture(original)[0], original['ingredients'])
+        self.assertEqual(len(original['ingredients']), 320)
+        self.assertEqual(sum(1 for record in original['ingredients'].values()
+                             if record['screening_level'] is None), 187)
+        for record in original['ingredients'].values():
+            self.assertTrue({'eu_status', 'us_status', 'max_concentration'}.isdisjoint(record))
+        with self.assertRaisesRegex(ValueError, 'total_ingredients'):
+            load_fixture(dict(original, total_ingredients=0))
+        with self.assertRaisesRegex(ValueError, 'version'):
+            load_fixture(dict(original, version='9.9.9'))
+        with self.assertRaisesRegex(ValueError, 'last_updated'):
+            load_fixture(dict(original, last_updated='2099-01-01'))
+        for target in ('not_a_record', [], ['retinol'], ['retinol', 'retinol'], ['retinol', 'missing']):
+            with self.subTest(target=target), self.assertRaises(ValueError) as caught:
+                load_fixture(dict(original, synonyms={**original['synonyms'], 'example': target}))
+            self.assertTrue(str(caught.exception))
+        for level in (True, 2.0, '2', -1, 5):
+            with self.subTest(level=level), self.assertRaisesRegex(ValueError, 'screening_level'):
+                changed = json.loads(ASSET.read_text(encoding='utf-8'))
+                changed['ingredients']['retinol']['screening_level'] = level
+                load_fixture(changed)
+        unscreened = json.loads(ASSET.read_text(encoding='utf-8'))
+        unscreened['ingredients']['retinol']['screening_level'] = None
+        self.assertIsNone(load_fixture(unscreened)[0]['retinol']['screening_level'])
+        missing = json.loads(ASSET.read_text(encoding='utf-8'))
+        del missing['ingredients']['retinol']['screening_level']
+        with self.assertRaisesRegex(ValueError, 'missing screening_level'):
+            load_fixture(missing)
+        changed = json.loads(ASSET.read_text(encoding='utf-8'))
+        changed['ingredients']['mercury_and_its_compounds']['inci_name'] = 'Retinol'
+        with self.assertRaisesRegex(ValueError, 'duplicate exact INCI name'):
+            load_fixture(changed)
+        for field in ('source_url', 'source_entry', 'license', 'screening_reference'):
+            changed = json.loads(ASSET.read_bytes())
+            del changed['ingredients']['retinol'][field]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                load_fixture(changed)
+
+    def test_every_record_inci_name_and_alias_spelling_resolves(self):
+        module = runpy.run_path(str(SCRIPT))
+        records, synonyms, exact = module['load_database']()
+        analyze = module['analyze']
+        lookup_key = module['lookup_key']
+        ambiguity = module['ambiguity']
+        short_names = module['SHORT_NAMES']
+
+        def run(name):
+            normalized = name.lower().strip()
+            return analyze({normalized: name}, records, synonyms, exact)
+
+        for key, record in records.items():
+            name = record['inci_name']
+            report = run(name)
+            with self.subTest(inciname=name, key=key):
+                self.assertEqual(report['unknown'], [])
+                if key in ('parfum', 'mercury_and_its_compounds'):
+                    self.assertEqual(report['matches'], [])
+                    self.assertEqual(len(report['ambiguous']), 1)
+                    self.assertEqual(report['ambiguous'][0]['code'],
+                                     'fragrance' if key == 'parfum' else 'inexact')
+                    self.assertEqual(
+                        [c['key'] for c in report['ambiguous'][0]['candidates']], [key])
+                elif lookup_key(name.lower()) in short_names:
+                    self.assertEqual(report['matches'], [])
+                    self.assertEqual(len(report['ambiguous']), 1)
+                    self.assertEqual(report['ambiguous'][0]['code'], 'abbreviation')
+                else:
+                    self.assertEqual([m['key'] for m in report['matches']], [key])
+                    self.assertEqual(report['ambiguous'], [])
+
+        for alias, target in synonyms.items():
+            targets = target if isinstance(target, list) else [target]
+            expected_code = ambiguity(alias, target)
+            for spelling in label_spellings(alias):
+                normalized = spelling.lower().strip()
+                report = run(spelling)
+                with self.subTest(alias=alias, spelling=spelling):
+                    self.assertEqual(report['unknown'], [])
+                    if report['matches']:
+                        self.assertEqual([m['key'] for m in report['matches']], targets)
+                        self.assertTrue(expected_code is None or normalized in exact)
+                    else:
+                        entry, = report['ambiguous']
+                        self.assertEqual([c['key'] for c in entry['candidates']],
+                                         sorted(targets))
+                        if normalized not in exact:
+                            self.assertEqual(entry['code'], expected_code)
+
+    def test_mcp_discovery_by_protocol(self):
+        for version in ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25', 'unknown'):
+            with self.subTest(version=version):
+                initialized, listing = self.mcp(
+                    request(1, 'initialize', protocolVersion=version),
+                    {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+                    request(2, 'tools/list'),
+                )
+                guidance = initialized['result']['instructions']
+                self.assertIn('Never rank by coverage', guidance)
+                self.assertIn('single name', guidance)
+                structured = version in ('2025-06-18', '2025-11-25', 'unknown')
+                for tool in listing['result']['tools']:
+                    self.assertIn('coverage', tool['description'].lower())
+                    if version == '2024-11-05':
+                        self.assertNotIn('annotations', tool)
+                    else:
+                        self.assertIs(tool['annotations']['readOnlyHint'], True)
+                        self.assertIs(tool['annotations']['openWorldHint'], False)
+                    if structured:
+                        schema = tool['outputSchema']
+                        self.assertEqual(schema['type'], 'object')
+                        self.assertFalse(schema['additionalProperties'])
+                        self.assertEqual(set(schema['required']), {
+                            'schema_version', 'database', 'distinct_inputs', 'coverage',
+                            'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
+                        })
+                    else:
+                        self.assertNotIn('outputSchema', tool)
+
+    def test_mcp_lifecycle_and_cli_parity(self):
+        versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05', 'unknown']
+        initializes = [request(i, 'initialize', protocolVersion=version, capabilities={},
+                               clientInfo={'name': 'test', 'version': '1'})
+                       for i, version in enumerate(versions)]
+        formula = {'ingredients': ['Aqua', 'Methylparaben']}
+        single = {'ingredient': 'Retinol'}
+        replies = self.mcp(
+            *initializes,
+            {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+            {'jsonrpc': '2.0', 'method': 'unknown', 'params': []},
+            request('ping', 'ping'), request(6, 'tools/list'),
+            call(7, 'analyze_ingredients', formula), call(8, 'get_ingredient_info', single),
+        )
+        self.assertEqual([r['id'] for r in replies], [0, 1, 2, 3, 4, 'ping', 6, 7, 8])
+        self.assertEqual([r['result']['protocolVersion'] for r in replies[:5]],
+                         versions[:4] + [versions[0]])
+        self.assertEqual(replies[0]['result']['serverInfo']['version'], '2.1.0')
+        self.assertIn('tools', replies[0]['result']['capabilities'])
+        self.assertTrue(replies[0]['result']['instructions'])
+        self.assertEqual(replies[5]['result'], {})
+        tools = {t['name']: t for t in replies[6]['result']['tools']}
+        self.assertEqual(set(tools), {'analyze_ingredients', 'get_ingredient_info'})
+        for tool in tools.values():
+            self.assertIn('outputSchema', tool)
+        self.assertEqual(tools['analyze_ingredients']['inputSchema']['properties']
+                         ['ingredients']['maxItems'], 200)
+        self.assertFalse(tools['get_ingredient_info']['inputSchema']['additionalProperties'])
+        for reply, payload in zip(replies[7:], [formula, single]):
+            result = reply['result']
+            self.assertFalse(result['isError'])
+            self.assertEqual(result['content'][0]['type'], 'text')
+            report = json.loads(result['content'][0]['text'])
+            self.assertEqual(report, self.cli(payload))
+            self.assertEqual(result['structuredContent'], report)
+
+        legacy = self.mcp(
+            request(1, 'initialize', protocolVersion='2024-11-05'),
+            call(2, 'get_ingredient_info', single),
+            request(3, 'initialize', protocolVersion='2025-06-18'),
+            call(4, 'get_ingredient_info', single),
+        )
+        self.assertNotIn('structuredContent', legacy[1]['result'])
+        self.assertEqual(legacy[3]['result']['structuredContent'],
+                         json.loads(legacy[3]['result']['content'][0]['text']))
+
+    def test_mcp_errors_and_recovery(self):
+        replies = self.mcp(
+            b'{', b'X' * (512 * 1024 + 30), b'\xff', [], request(True, 'ping'),
+            request(1, []), request(2, 'missing'), request(3, 'initialize', protocolVersion=[]),
+            request(4, 'tools/list', cursor=False), call(5, [], {}), call(6, 'missing', {}),
+            call(7, 'analyze_ingredients', []),
+            b'{"jsonrpc":"2.0","id":8,"method":"ping","params":{"_meta":{"n":1e9999}}}',
+            call(9, 'get_ingredient_info', {'ingredients': ['Aqua']}),
+            call(10, 'analyze_ingredients', {'ingredients': ['']}), request(11, 'ping'),
+        )
+        self.assertEqual([r['error']['code'] for r in replies[:-3]], [
+            -32700, -32700, -32700, -32600, -32600, -32600, -32601,
+            -32602, -32602, -32602, -32602, -32602, -32700,
+        ])
+        for reply in replies[-3:-1]:
+            self.assertTrue(reply['result']['isError'])
+            self.assertIn('error', json.loads(reply['result']['content'][0]['text']))
+            self.assertNotIn('structuredContent', reply['result'])
+        self.assertEqual(replies[-1], {'jsonrpc': '2.0', 'id': 11, 'result': {}})
+
+
+if __name__ == '__main__':
+    unittest.main()

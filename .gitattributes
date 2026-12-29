@@ -1,0 +1,3 @@
+# The database integrity check covers the original bytes, including line endings.
+* text=auto eol=lf
+assets/ingredients.json -text !eol

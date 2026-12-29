@@ -1,0 +1,3640 @@
+{
+  "version": "2.1.0",
+  "last_updated": "2026-12-29",
+  "total_ingredients": 320,
+  "ingredients": {
+    "1_2_hexanediol": {
+      "inci_name": "1,2-Hexanediol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 107,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "3_o_ethyl_ascorbic_acid": {
+      "inci_name": "3-O-Ethyl Ascorbic Acid",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 299,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "4_t_butylcyclohexanol": {
+      "inci_name": "4-t-Butylcyclohexanol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 354,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "acetyl_cedrene": {
+      "inci_name": "Acetyl Cedrene",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 602,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/327"
+    },
+    "acrylates_c10_30_alkyl_acrylate_crosspolymer": {
+      "inci_name": "Acrylates/C10-30 Alkyl Acrylate Crosspolymer",
+      "category": "film_forming",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 952,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER"
+    },
+    "acrylates_copolymer": {
+      "inci_name": "Acrylates Copolymer",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 935,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ACRYLATES COPOLYMER"
+    },
+    "alcohol": {
+      "inci_name": "Alcohol",
+      "category": "solvent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1290,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ALCOHOL"
+    },
+    "alcohol_denat": {
+      "inci_name": "Alcohol Denat.",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1291,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "allantoin": {
+      "inci_name": "Allantoin",
+      "category": "soothing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1346,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ALLANTOIN"
+    },
+    "aloe_barbadensis_leaf_juice": {
+      "inci_name": "Aloe Barbadensis Leaf Juice",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1444,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "alpha_arbutin": {
+      "inci_name": "Alpha-Arbutin",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1467,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type and concentration for skin-lightening use."
+      ],
+      "screening_reference": "32024R0996 III/377"
+    },
+    "alpha_isomethyl_ionone": {
+      "inci_name": "Alpha-Isomethyl Ionone",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1476,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/90"
+    },
+    "aluminum_chlorohydrate": {
+      "inci_name": "Aluminum Chlorohydrate",
+      "category": "antiperspirant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1571,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ALUMINUM CHLOROHYDRATE"
+    },
+    "ammonia": {
+      "inci_name": "Ammonia",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1740,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: AMMONIA",
+      "screening_reference": "32009R1223 III/4"
+    },
+    "ammonium_laureth_sulfate": {
+      "inci_name": "Ammonium Laureth Sulfate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1795,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: AMMONIUM LAURETH SULFATE"
+    },
+    "ammonium_lauryl_sulfate": {
+      "inci_name": "Ammonium Lauryl Sulfate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1803,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: AMMONIUM LAURYL SULFATE"
+    },
+    "amodimethicone": {
+      "inci_name": "Amodimethicone",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1846,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: AMODIMETHICONE"
+    },
+    "amyl_cinnamal": {
+      "inci_name": "Amyl Cinnamal",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1893,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/67"
+    },
+    "amyl_salicylate": {
+      "inci_name": "Amyl Salicylate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1896,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/328"
+    },
+    "amylcinnamyl_alcohol": {
+      "inci_name": "Amylcinnamyl Alcohol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1898,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/74"
+    },
+    "anethole": {
+      "inci_name": "Anethole",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 1944,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/329"
+    },
+    "anise_alcohol": {
+      "inci_name": "Anise Alcohol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2018,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/80"
+    },
+    "aqua": {
+      "inci_name": "Aqua",
+      "category": "solvent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2112,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: AQUA"
+    },
+    "arbutin": {
+      "inci_name": "Arbutin",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2176,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type and concentration for skin-lightening use."
+      ],
+      "category_source": "32006D0257: ARBUTIN",
+      "screening_reference": "32024R0996 III/378"
+    },
+    "argania_spinosa_kernel_oil": {
+      "inci_name": "Argania Spinosa Kernel Oil",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2221,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "arginine": {
+      "inci_name": "Arginine",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2234,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ARGININE"
+    },
+    "ascorbic_acid": {
+      "inci_name": "Ascorbic Acid",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2414,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ASCORBIC ACID"
+    },
+    "ascorbyl_glucoside": {
+      "inci_name": "Ascorbyl Glucoside",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2423,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "ascorbyl_palmitate": {
+      "inci_name": "Ascorbyl Palmitate",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2431,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ASCORBYL PALMITATE"
+    },
+    "azelaic_acid": {
+      "inci_name": "Azelaic Acid",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2780,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: AZELAIC ACID"
+    },
+    "bakuchiol": {
+      "inci_name": "Bakuchiol",
+      "category": "antimicrobial",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3003,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BAKUCHIOL"
+    },
+    "beeswax": {
+      "inci_name": "Beeswax",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3125,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "behentrimonium_chloride": {
+      "inci_name": "Behentrimonium Chloride",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3160,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BEHENTRIMONIUM CHLORIDE"
+    },
+    "behenyl_alcohol": {
+      "inci_name": "Behenyl Alcohol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3163,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BEHENYL ALCOHOL"
+    },
+    "benzaldehyde": {
+      "inci_name": "Benzaldehyde",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3196,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/330"
+    },
+    "benzalkonium_chloride": {
+      "inci_name": "Benzalkonium Chloride",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3199,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: BENZALKONIUM CHLORIDE",
+      "screening_reference": "32009R1223 V/54"
+    },
+    "benzene": {
+      "inci_name": "Benzene",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R1223",
+      "source_entry": "II/47",
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/47"
+    },
+    "benzethonium_chloride": {
+      "inci_name": "Benzethonium Chloride",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3205,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: BENZETHONIUM CHLORIDE",
+      "screening_reference": "32009R1223 V/53"
+    },
+    "benzoic_acid": {
+      "inci_name": "Benzoic Acid",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3212,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: BENZOIC ACID",
+      "screening_reference": "32009R1223 V/1"
+    },
+    "benzophenone_3": {
+      "inci_name": "Benzophenone-3",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3221,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check UV filter concentration and spray format."
+      ],
+      "category_source": "32006D0257: BENZOPHENONE-3",
+      "screening_reference": "32022R1176 VI/4"
+    },
+    "benzoyl_peroxide": {
+      "inci_name": "Benzoyl Peroxide",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3237,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "screening_reference": "32009R1223 III/94"
+    },
+    "benzyl_alcohol": {
+      "inci_name": "Benzyl Alcohol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3243,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/68"
+    },
+    "benzyl_benzoate": {
+      "inci_name": "Benzyl Benzoate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3244,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/85"
+    },
+    "benzyl_cinnamate": {
+      "inci_name": "Benzyl Cinnamate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3247,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/81"
+    },
+    "benzyl_salicylate": {
+      "inci_name": "Benzyl Salicylate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3259,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/75"
+    },
+    "benzylparaben": {
+      "inci_name": "Benzylparaben",
+      "category": "antimicrobial",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3271,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: BENZYLPARABEN",
+      "screening_reference": "32014R0358 II/1377"
+    },
+    "beta_caryophyllene": {
+      "inci_name": "Beta-Caryophyllene",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3319,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/332"
+    },
+    "betaine": {
+      "inci_name": "Betaine",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3325,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BETAINE"
+    },
+    "bha": {
+      "inci_name": "BHA",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3370,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BHA"
+    },
+    "bht": {
+      "inci_name": "BHT",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3371,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type and concentration."
+      ],
+      "category_source": "32006D0257: BHT",
+      "screening_reference": "32022R2195 III/325"
+    },
+    "bis_ethylhexyloxyphenol_methoxyphenyl_triazine": {
+      "inci_name": "Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3575,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "screening_reference": "32009R1223 VI/25"
+    },
+    "bisabolol": {
+      "inci_name": "Bisabolol",
+      "category": "soothing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 3508,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BISABOLOL"
+    },
+    "butane": {
+      "inci_name": "Butane",
+      "category": "propellant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4076,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BUTANE"
+    },
+    "butyl_methoxydibenzoylmethane": {
+      "inci_name": "Butyl Methoxydibenzoylmethane",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4150,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: BUTYL METHOXYDIBENZOYLMETHANE",
+      "screening_reference": "32009R1223 VI/8"
+    },
+    "butylene_glycol": {
+      "inci_name": "Butylene Glycol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4173,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BUTYLENE GLYCOL"
+    },
+    "butylparaben": {
+      "inci_name": "Butylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4207,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check age, application site and leave-on use for young children."
+      ],
+      "category_source": "32006D0257: BUTYLPARABEN",
+      "screening_reference": "32014R1004 V/12a"
+    },
+    "butylphenyl_methylpropional": {
+      "inci_name": "Butylphenyl Methylpropional",
+      "category": "masking",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4208,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: BUTYLPHENYL METHYLPROPIONAL",
+      "screening_reference": "32021R1902 II/1666"
+    },
+    "butyrospermum_parkii_butter": {
+      "inci_name": "Butyrospermum Parkii Butter",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4214,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: BUTYROSPERMUM PARKII BUTTER"
+    },
+    "c12_15_alkyl_benzoate": {
+      "inci_name": "C12-15 Alkyl Benzoate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4503,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: C12-15 ALKYL BENZOATE"
+    },
+    "caffeine": {
+      "inci_name": "Caffeine",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4857,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CAFFEINE"
+    },
+    "calcium_disodium_edta": {
+      "inci_name": "Calcium Disodium EDTA",
+      "category": "chelating",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 4927,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CALCIUM DISODIUM EDTA"
+    },
+    "camellia_sinensis_leaf_extract": {
+      "inci_name": "Camellia Sinensis Leaf Extract",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5137,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "camphor": {
+      "inci_name": "Camphor",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5170,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/331"
+    },
+    "cananga_odorata_flower_extract": {
+      "inci_name": "Cananga Odorata Flower Extract",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5181,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/347"
+    },
+    "caprylic_capric_triglyceride": {
+      "inci_name": "Caprylic/Capric Triglyceride",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5348,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CAPRYLIC/CAPRIC TRIGLYCERIDE"
+    },
+    "caprylyl_glycol": {
+      "inci_name": "Caprylyl Glycol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5400,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CAPRYLYL GLYCOL"
+    },
+    "carbomer": {
+      "inci_name": "Carbomer",
+      "category": "emulsion_stabilising",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5461,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CARBOMER"
+    },
+    "carvone": {
+      "inci_name": "Carvone",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5561,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/333"
+    },
+    "centella_asiatica_extract": {
+      "inci_name": "Centella Asiatica Extract",
+      "category": "smoothing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5725,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CENTELLA ASIATICA EXTRACT"
+    },
+    "cera_alba": {
+      "inci_name": "Cera Alba",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5754,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CERA ALBA"
+    },
+    "cera_microcristallina": {
+      "inci_name": "Cera Microcristallina",
+      "category": "binding",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5755,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CERA MICROCRISTALLINA"
+    },
+    "ceramide_ap": {
+      "inci_name": "Ceramide AP",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5766,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "ceramide_eop": {
+      "inci_name": "Ceramide EOP",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5769,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "ceramide_np": {
+      "inci_name": "Ceramide NP",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5773,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "ceramide_ns": {
+      "inci_name": "Ceramide NS",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5775,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "ceresin": {
+      "inci_name": "Ceresin",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5796,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CERESIN"
+    },
+    "ceteareth_20": {
+      "inci_name": "Ceteareth-20",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5845,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETEARETH-20"
+    },
+    "cetearyl_alcohol": {
+      "inci_name": "Cetearyl Alcohol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5875,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETEARYL ALCOHOL"
+    },
+    "cetearyl_glucoside": {
+      "inci_name": "Cetearyl Glucoside",
+      "category": "emulsifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5884,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETEARYL GLUCOSIDE"
+    },
+    "cetrimonium_bromide": {
+      "inci_name": "Cetrimonium Bromide",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5949,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETRIMONIUM BROMIDE"
+    },
+    "cetrimonium_chloride": {
+      "inci_name": "Cetrimonium Chloride",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5951,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETRIMONIUM CHLORIDE"
+    },
+    "cetyl_alcohol": {
+      "inci_name": "Cetyl Alcohol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5962,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETYL ALCOHOL"
+    },
+    "cetyl_ethylhexanoate": {
+      "inci_name": "Cetyl Ethylhexanoate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 5986,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETYL ETHYLHEXANOATE"
+    },
+    "cetyl_palmitate": {
+      "inci_name": "Cetyl Palmitate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6007,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CETYL PALMITATE"
+    },
+    "chlorhexidine_digluconate": {
+      "inci_name": "Chlorhexidine Digluconate",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6213,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CHLORHEXIDINE DIGLUCONATE"
+    },
+    "chlorphenesin": {
+      "inci_name": "Chlorphenesin",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6238,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: CHLORPHENESIN",
+      "screening_reference": "32009R1223 V/50"
+    },
+    "cholesterol": {
+      "inci_name": "Cholesterol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6243,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CHOLESTEROL"
+    },
+    "ci_75470": {
+      "inci_name": "CI 75470",
+      "category": "cosmetic_colorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6454,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CI 75470"
+    },
+    "ci_77491": {
+      "inci_name": "CI 77491",
+      "category": "cosmetic_colorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6474,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CI 77491"
+    },
+    "ci_77492": {
+      "inci_name": "CI 77492",
+      "category": "cosmetic_colorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6475,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CI 77492"
+    },
+    "ci_77499": {
+      "inci_name": "CI 77499",
+      "category": "cosmetic_colorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6476,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CI 77499"
+    },
+    "ci_77891": {
+      "inci_name": "CI 77891",
+      "category": "cosmetic_colorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6482,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CI 77891"
+    },
+    "cinnamal": {
+      "inci_name": "Cinnamal",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6512,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/76"
+    },
+    "cinnamomum_cassia_leaf_oil": {
+      "inci_name": "Cinnamomum Cassia Leaf Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6552,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/348"
+    },
+    "cinnamomum_zeylanicum_bark_oil": {
+      "inci_name": "Cinnamomum Zeylanicum Bark Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6562,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/349"
+    },
+    "cinnamyl_alcohol": {
+      "inci_name": "Cinnamyl Alcohol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6571,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/69"
+    },
+    "citral": {
+      "inci_name": "Citral",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6609,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/70"
+    },
+    "citric_acid": {
+      "inci_name": "Citric Acid",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6611,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CITRIC ACID"
+    },
+    "citronellol": {
+      "inci_name": "Citronellol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6621,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/86"
+    },
+    "citrus_aurantium_amara_flower_oil": {
+      "inci_name": "Citrus Aurantium Amara Flower Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6665,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/350"
+    },
+    "citrus_aurantium_amara_peel_oil": {
+      "inci_name": "Citrus Aurantium Amara Peel Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6674,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/351"
+    },
+    "citrus_aurantium_bergamia_peel_oil": {
+      "inci_name": "Citrus Aurantium Bergamia Peel Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6684,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/352"
+    },
+    "citrus_limon_peel_oil": {
+      "inci_name": "Citrus Limon Peel Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 6834,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/353"
+    },
+    "coal_tar": {
+      "inci_name": "Coal Tar",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7048,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/420"
+    },
+    "cocamide_dea": {
+      "inci_name": "Cocamide DEA",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7062,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCAMIDE DEA"
+    },
+    "cocamide_mea": {
+      "inci_name": "Cocamide MEA",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7065,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCAMIDE MEA"
+    },
+    "cocamidopropyl_betaine": {
+      "inci_name": "Cocamidopropyl Betaine",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7071,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCAMIDOPROPYL BETAINE"
+    },
+    "coco_betaine": {
+      "inci_name": "Coco-Betaine",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7125,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCO-BETAINE"
+    },
+    "coco_glucoside": {
+      "inci_name": "Coco-Glucoside",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7141,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCO-GLUCOSIDE"
+    },
+    "cocos_nucifera_oil": {
+      "inci_name": "Cocos Nucifera Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7174,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: COCOS NUCIFERA OIL"
+    },
+    "coumarin": {
+      "inci_name": "Coumarin",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7544,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/77"
+    },
+    "cyclohexasiloxane": {
+      "inci_name": "Cyclohexasiloxane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7853,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CYCLOHEXASILOXANE"
+    },
+    "cyclopentasiloxane": {
+      "inci_name": "Cyclopentasiloxane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7871,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: CYCLOPENTASILOXANE"
+    },
+    "cyclotetrasiloxane": {
+      "inci_name": "Cyclotetrasiloxane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7886,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: CYCLOTETRASILOXANE",
+      "screening_reference": "32019R0831 II/1388"
+    },
+    "cymbopogon_schoenanthus_oil": {
+      "inci_name": "Cymbopogon Schoenanthus Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 7931,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/354"
+    },
+    "decyl_glucoside": {
+      "inci_name": "Decyl Glucoside",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8213,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DECYL GLUCOSIDE"
+    },
+    "dehydroacetic_acid": {
+      "inci_name": "Dehydroacetic Acid",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8294,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: DEHYDROACETIC ACID",
+      "screening_reference": "32009R1223 V/13"
+    },
+    "diazolidinyl_urea": {
+      "inci_name": "Diazolidinyl Urea",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8436,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: DIAZOLIDINYL UREA",
+      "screening_reference": "32009R1223 V/46"
+    },
+    "dibutyl_phthalate": {
+      "inci_name": "Dibutyl Phthalate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8459,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/675"
+    },
+    "dichloromethane": {
+      "inci_name": "Dichloromethane",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R1223",
+      "source_entry": "III/7",
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32019R0831 II/1389"
+    },
+    "diethanolamine": {
+      "inci_name": "Diethanolamine",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8552,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "diethyl_phthalate": {
+      "inci_name": "Diethyl Phthalate",
+      "category": "denaturant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8570,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DIETHYL PHTHALATE"
+    },
+    "diethylamino_hydroxybenzoyl_hexyl_benzoate": {
+      "inci_name": "Diethylamino Hydroxybenzoyl Hexyl Benzoate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8577,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "screening_reference": "32009R1223 VI/28"
+    },
+    "diethylhexyl_phthalate": {
+      "inci_name": "Diethylhexyl Phthalate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8612,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/677"
+    },
+    "dimethicone": {
+      "inci_name": "Dimethicone",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8845,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DIMETHICONE"
+    },
+    "dimethiconol": {
+      "inci_name": "Dimethiconol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8908,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DIMETHICONOL"
+    },
+    "dimethyl_phenethyl_acetate": {
+      "inci_name": "Dimethyl Phenethyl Acetate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 8993,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/334"
+    },
+    "disiloxane": {
+      "inci_name": "Disiloxane",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9265,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "disodium_edta": {
+      "inci_name": "Disodium EDTA",
+      "category": "chelating",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9345,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DISODIUM EDTA"
+    },
+    "disodium_lauryl_sulfosuccinate": {
+      "inci_name": "Disodium Lauryl Sulfosuccinate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9392,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DISODIUM LAURYL SULFOSUCCINATE"
+    },
+    "disodium_phosphate": {
+      "inci_name": "Disodium Phosphate",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9419,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: DISODIUM PHOSPHATE"
+    },
+    "dmdm_hydantoin": {
+      "inci_name": "DMDM Hydantoin",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9564,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: DMDM HYDANTOIN",
+      "screening_reference": "32009R1223 V/33"
+    },
+    "edta": {
+      "inci_name": "EDTA",
+      "category": "chelating",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9726,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: EDTA"
+    },
+    "elaeis_guineensis_oil": {
+      "inci_name": "Elaeis Guineensis Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9762,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ELAEIS GUINEENSIS OIL"
+    },
+    "ethanolamine": {
+      "inci_name": "Ethanolamine",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 9994,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ETHANOLAMINE"
+    },
+    "ethylhexyl_methoxycinnamate": {
+      "inci_name": "Ethylhexyl Methoxycinnamate",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10222,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: ETHYLHEXYL METHOXYCINNAMATE",
+      "screening_reference": "32009R1223 VI/12"
+    },
+    "ethylhexyl_salicylate": {
+      "inci_name": "Ethylhexyl Salicylate",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10237,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: ETHYLHEXYL SALICYLATE",
+      "screening_reference": "32009R1223 VI/20"
+    },
+    "ethylhexyl_triazone": {
+      "inci_name": "Ethylhexyl Triazone",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10240,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: ETHYLHEXYL TRIAZONE",
+      "screening_reference": "32009R1223 VI/15"
+    },
+    "ethylhexylglycerin": {
+      "inci_name": "Ethylhexylglycerin",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10243,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ETHYLHEXYLGLYCERIN"
+    },
+    "ethylparaben": {
+      "inci_name": "Ethylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10250,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: ETHYLPARABEN",
+      "screening_reference": "32014R1004 V/12"
+    },
+    "eucalyptus_globulus_leaf_oil": {
+      "inci_name": "Eucalyptus Globulus Leaf Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10275,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/355"
+    },
+    "eugenia_caryophyllus_leaf_oil": {
+      "inci_name": "Eugenia Caryophyllus Leaf Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10318,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/356"
+    },
+    "eugenol": {
+      "inci_name": "Eugenol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10336,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/71"
+    },
+    "eugenyl_acetate": {
+      "inci_name": "Eugenyl Acetate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10337,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/368"
+    },
+    "evernia_furfuracea_extract": {
+      "inci_name": "Evernia Furfuracea Extract",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10407,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/92"
+    },
+    "evernia_prunastri_extract": {
+      "inci_name": "Evernia Prunastri Extract",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10409,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/91"
+    },
+    "farnesol": {
+      "inci_name": "Farnesol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10441,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/82"
+    },
+    "formaldehyde": {
+      "inci_name": "Formaldehyde",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10579,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: FORMALDEHYDE",
+      "screening_reference": "32019R0831 II/1577"
+    },
+    "geraniol": {
+      "inci_name": "Geraniol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10902,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/78"
+    },
+    "geranyl_acetate": {
+      "inci_name": "Geranyl Acetate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 10915,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/369"
+    },
+    "gluconolactone": {
+      "inci_name": "Gluconolactone",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11012,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLUCONOLACTONE"
+    },
+    "glycerin": {
+      "inci_name": "Glycerin",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11096,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCERIN"
+    },
+    "glyceryl_stearate": {
+      "inci_name": "Glyceryl Stearate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11220,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCERYL STEARATE"
+    },
+    "glycine": {
+      "inci_name": "Glycine",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11259,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCINE"
+    },
+    "glycine_soja_extract": {
+      "inci_name": "Glycine Soja Extract",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11286,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCINE SOJA EXTRACT"
+    },
+    "glycine_soja_germ_extract": {
+      "inci_name": "Glycine Soja Germ Extract",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11289,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCINE SOJA GERM EXTRACT"
+    },
+    "glycine_soja_oil": {
+      "inci_name": "Glycine Soja Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11292,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCINE SOJA OIL"
+    },
+    "glycol": {
+      "inci_name": "Glycol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11309,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCOL"
+    },
+    "glycol_distearate": {
+      "inci_name": "Glycol Distearate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11321,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCOL DISTEARATE"
+    },
+    "glycol_palmitate": {
+      "inci_name": "Glycol Palmitate",
+      "category": "emulsifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11327,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCOL PALMITATE"
+    },
+    "glycolic_acid": {
+      "inci_name": "Glycolic Acid",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11338,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCOLIC ACID"
+    },
+    "glycyrrhetinic_acid": {
+      "inci_name": "Glycyrrhetinic Acid",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11351,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: GLYCYRRHETINIC ACID"
+    },
+    "helianthus_annuus_seed_oil": {
+      "inci_name": "Helianthus Annuus Seed Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11678,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HELIANTHUS ANNUUS SEED OIL"
+    },
+    "hexadecanolactone": {
+      "inci_name": "Hexadecanolactone",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11842,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/335"
+    },
+    "hexamethylindanopyran": {
+      "inci_name": "Hexamethylindanopyran",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11856,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/336"
+    },
+    "hexyl_cinnamal": {
+      "inci_name": "Hexyl Cinnamal",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11959,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/87"
+    },
+    "hexylresorcinol": {
+      "inci_name": "Hexylresorcinol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12001,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "homosalate": {
+      "inci_name": "Homosalate",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12107,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check application site and product format."
+      ],
+      "category_source": "32006D0257: HOMOSALATE",
+      "screening_reference": "32022R2195 VI/3"
+    },
+    "hyaluronic_acid": {
+      "inci_name": "Hyaluronic Acid",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12314,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HYALURONIC ACID"
+    },
+    "hydrogen_peroxide": {
+      "inci_name": "Hydrogen Peroxide",
+      "category": "oxidising",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12353,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: HYDROGEN PEROXIDE",
+      "screening_reference": "32009R1223 III/12"
+    },
+    "hydrogenated_castor_oil": {
+      "inci_name": "Hydrogenated Castor Oil",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12376,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HYDROGENATED CASTOR OIL"
+    },
+    "hydrogenated_lecithin": {
+      "inci_name": "Hydrogenated Lecithin",
+      "category": "emulsifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12454,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HYDROGENATED LECITHIN"
+    },
+    "hydrogenated_polyisobutene": {
+      "inci_name": "Hydrogenated Polyisobutene",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12519,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HYDROGENATED POLYISOBUTENE"
+    },
+    "hydrolyzed_hyaluronic_acid": {
+      "inci_name": "Hydrolyzed Hyaluronic Acid",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 12855,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "hydroquinone": {
+      "inci_name": "Hydroquinone",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13185,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: HYDROQUINONE",
+      "screening_reference": "32009R1223 III/14"
+    },
+    "hydroxyacetophenone": {
+      "inci_name": "Hydroxyacetophenone",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13191,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "hydroxycitronellal": {
+      "inci_name": "Hydroxycitronellal",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13213,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/72"
+    },
+    "hydroxyethylcellulose": {
+      "inci_name": "Hydroxyethylcellulose",
+      "category": "binding",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13278,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: HYDROXYETHYLCELLULOSE"
+    },
+    "imidazolidinyl_urea": {
+      "inci_name": "Imidazolidinyl Urea",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13508,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: IMIDAZOLIDINYL UREA",
+      "screening_reference": "32009R1223 V/27"
+    },
+    "isobutane": {
+      "inci_name": "Isobutane",
+      "category": "propellant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13669,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ISOBUTANE"
+    },
+    "isobutylparaben": {
+      "inci_name": "Isobutylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13702,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: ISOBUTYLPARABEN",
+      "screening_reference": "32014R0358 II/1375"
+    },
+    "isododecane": {
+      "inci_name": "Isododecane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13756,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ISODODECANE"
+    },
+    "isoeugenol": {
+      "inci_name": "Isoeugenol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13764,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/73"
+    },
+    "isoeugenyl_acetate": {
+      "inci_name": "Isoeugenyl Acetate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13765,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/370"
+    },
+    "isohexadecane": {
+      "inci_name": "Isohexadecane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13766,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ISOHEXADECANE"
+    },
+    "isopropyl_myristate": {
+      "inci_name": "Isopropyl Myristate",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13857,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ISOPROPYL MYRISTATE"
+    },
+    "isopropylparaben": {
+      "inci_name": "Isopropylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 13894,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: ISOPROPYLPARABEN",
+      "screening_reference": "32014R0358 II/1374"
+    },
+    "jasminum_grandiflorum_flower_extract": {
+      "inci_name": "Jasminum Grandiflorum Flower Extract",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14021,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/357"
+    },
+    "jojoba_esters": {
+      "inci_name": "Jojoba Esters",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14051,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: JOJOBA ESTERS"
+    },
+    "juniperus_virginiana_oil": {
+      "inci_name": "Juniperus Virginiana Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14115,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/358"
+    },
+    "kojic_acid": {
+      "inci_name": "Kojic Acid",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14224,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type and concentration for skin-lightening use."
+      ],
+      "category_source": "32006D0257: KOJIC ACID",
+      "screening_reference": "32024R0996 III/375"
+    },
+    "lactic_acid": {
+      "inci_name": "Lactic Acid",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14271,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: LACTIC ACID"
+    },
+    "laminaria_ochroleuca_extract": {
+      "inci_name": "Laminaria Ochroleuca Extract",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14824,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "lanolin": {
+      "inci_name": "Lanolin",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 14848,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: LANOLIN"
+    },
+    "laurus_nobilis_leaf_oil": {
+      "inci_name": "Laurus Nobilis Leaf Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15045,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/359"
+    },
+    "lauryl_glucoside": {
+      "inci_name": "Lauryl Glucoside",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15074,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "lavandula_hybrida_oil": {
+      "inci_name": "Lavandula Hybrida Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15159,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/360"
+    },
+    "lead_acetate": {
+      "inci_name": "Lead Acetate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15185,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/289"
+    },
+    "limnanthes_alba_seed_oil": {
+      "inci_name": "Limnanthes Alba Seed Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15370,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: LIMNANTHES ALBA SEED OIL"
+    },
+    "limonene": {
+      "inci_name": "Limonene",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15374,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/88"
+    },
+    "linalool": {
+      "inci_name": "Linalool",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15388,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/84"
+    },
+    "linalyl_acetate": {
+      "inci_name": "Linalyl Acetate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15391,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/337"
+    },
+    "madecassoside": {
+      "inci_name": "Madecassoside",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15748,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "magnesium_sulfate": {
+      "inci_name": "Magnesium Sulfate",
+      "category": "viscosity_controlling",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15818,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: MAGNESIUM SULFATE"
+    },
+    "maltodextrin": {
+      "inci_name": "Maltodextrin",
+      "category": "absorbent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15903,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: MALTODEXTRIN"
+    },
+    "mannitol": {
+      "inci_name": "Mannitol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16004,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: MANNITOL"
+    },
+    "mentha_piperita_oil": {
+      "inci_name": "Mentha Piperita Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16219,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/361"
+    },
+    "mentha_viridis_leaf_oil": {
+      "inci_name": "Mentha Viridis Leaf Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16236,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/362"
+    },
+    "menthol": {
+      "inci_name": "Menthol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16242,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/338"
+    },
+    "mercury_and_its_compounds": {
+      "inci_name": "Mercury and its compounds",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R1223",
+      "source_entry": "II/221",
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "screening_reference": "32009R1223 II/221"
+    },
+    "methyl_2_octynoate": {
+      "inci_name": "Methyl 2-Octynoate",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16451,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32009R1223 III/89"
+    },
+    "methylchloroisothiazolinone": {
+      "inci_name": "Methylchloroisothiazolinone",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16610,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check for the MCI/MI mixture; the citation concerns that combination."
+      ],
+      "category_source": "32006D0257: METHYLCHLOROISOTHIAZOLINONE",
+      "screening_reference": "32014R1003 V/39"
+    },
+    "methylisothiazolinone": {
+      "inci_name": "Methylisothiazolinone",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16644,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check rinse-off use and sensitization history."
+      ],
+      "category_source": "32006D0257: METHYLISOTHIAZOLINONE",
+      "screening_reference": "32017R1224 V/57"
+    },
+    "methylparaben": {
+      "inci_name": "Methylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16646,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: METHYLPARABEN",
+      "screening_reference": "32014R1004 V/12"
+    },
+    "methylpropanediol": {
+      "inci_name": "Methylpropanediol",
+      "category": "solvent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16652,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: METHYLPROPANEDIOL"
+    },
+    "mica": {
+      "inci_name": "Mica",
+      "category": "opacifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 16701,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: MICA"
+    },
+    "narcissus_poeticus_extract": {
+      "inci_name": "Narcissus Poeticus Extract",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 17232,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/363"
+    },
+    "niacinamide": {
+      "inci_name": "Niacinamide",
+      "category": "smoothing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 17380,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: NIACINAMIDE"
+    },
+    "octocrylene": {
+      "inci_name": "Octocrylene",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 17797,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check UV filter concentration and spray format."
+      ],
+      "category_source": "32006D0257: OCTOCRYLENE",
+      "screening_reference": "32022R1176 VI/10"
+    },
+    "olus_oil": {
+      "inci_name": "Olus Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 18306,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: OLUS OIL"
+    },
+    "oryza_sativa_starch": {
+      "inci_name": "Oryza Sativa Starch",
+      "category": "absorbent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 18469,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ORYZA SATIVA STARCH"
+    },
+    "p_phenylenediamine": {
+      "inci_name": "p-Phenylenediamine",
+      "category": "hair_dyeing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23226,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check the hair dye allergy warning."
+      ],
+      "category_source": "32006D0257: P-PHENYLENEDIAMINE",
+      "screening_reference": "32009R1223 III/8"
+    },
+    "palmitic_acid": {
+      "inci_name": "Palmitic Acid",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 18702,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PALMITIC ACID"
+    },
+    "panthenol": {
+      "inci_name": "Panthenol",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19012,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PANTHENOL"
+    },
+    "paraffin": {
+      "inci_name": "Paraffin",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19067,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PARAFFIN"
+    },
+    "paraffinum_liquidum": {
+      "inci_name": "Paraffinum Liquidum",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19068,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PARAFFINUM LIQUIDUM"
+    },
+    "parfum": {
+      "inci_name": "Parfum",
+      "category": "deodorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19071,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "The composition of this mixture is not specified."
+      ],
+      "category_source": "32006D0257: PARFUM",
+      "screening_reference": "32009R1223 Article 19(1)/g"
+    },
+    "peg_100": {
+      "inci_name": "PEG-100",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19376,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-100"
+    },
+    "peg_100_stearate": {
+      "inci_name": "PEG-100 Stearate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19380,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-100 STEARATE"
+    },
+    "peg_40": {
+      "inci_name": "PEG-40",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19833,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-40"
+    },
+    "peg_40_hydrogenated_castor_oil": {
+      "inci_name": "PEG-40 Hydrogenated Castor Oil",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 19841,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-40 HYDROGENATED CASTOR OIL"
+    },
+    "peg_7_glyceryl_cocoate": {
+      "inci_name": "PEG-7 Glyceryl Cocoate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20056,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-7 GLYCERYL COCOATE"
+    },
+    "peg_8": {
+      "inci_name": "PEG-8",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20105,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PEG-8"
+    },
+    "pelargonium_graveolens_flower_oil": {
+      "inci_name": "Pelargonium Graveolens Flower Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20258,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/364"
+    },
+    "pentylene_glycol": {
+      "inci_name": "Pentylene Glycol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20443,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "persea_gratissima_oil": {
+      "inci_name": "Persea Gratissima Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20545,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PERSEA GRATISSIMA OIL"
+    },
+    "petrolatum": {
+      "inci_name": "Petrolatum",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20584,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PETROLATUM"
+    },
+    "phenoxyethanol": {
+      "inci_name": "Phenoxyethanol",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20709,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: PHENOXYETHANOL",
+      "screening_reference": "32009R1223 V/29"
+    },
+    "phenyl_trimethicone": {
+      "inci_name": "Phenyl Trimethicone",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20733,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PHENYL TRIMETHICONE"
+    },
+    "phenylbenzimidazole_sulfonic_acid": {
+      "inci_name": "Phenylbenzimidazole Sulfonic Acid",
+      "category": "uv_filter",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20738,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: PHENYLBENZIMIDAZOLE SULFONIC ACID",
+      "screening_reference": "32009R1223 VI/6"
+    },
+    "phenylethyl_resorcinol": {
+      "inci_name": "Phenylethyl Resorcinol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20742,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "phenylparaben": {
+      "inci_name": "Phenylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20747,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: PHENYLPARABEN",
+      "screening_reference": "32014R0358 II/1376"
+    },
+    "phytosphingosine": {
+      "inci_name": "Phytosphingosine",
+      "category": "hair_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 20901,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PHYTOSPHINGOSINE"
+    },
+    "pinene": {
+      "inci_name": "Pinene",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 21079,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/371"
+    },
+    "pogostemon_cablin_oil": {
+      "inci_name": "Pogostemon Cablin Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 21411,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/365"
+    },
+    "polyacrylamide": {
+      "inci_name": "Polyacrylamide",
+      "category": "antistatic",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 21511,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: POLYACRYLAMIDE"
+    },
+    "polysorbate_20": {
+      "inci_name": "Polysorbate 20",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 22319,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: POLYSORBATE 20"
+    },
+    "polysorbate_60": {
+      "inci_name": "Polysorbate 60",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 22323,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: POLYSORBATE 60"
+    },
+    "polysorbate_80": {
+      "inci_name": "Polysorbate 80",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 22326,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: POLYSORBATE 80"
+    },
+    "potassium_hydroxide": {
+      "inci_name": "Potassium Hydroxide",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 22655,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: POTASSIUM HYDROXIDE",
+      "screening_reference": "32009R1223 III/15a"
+    },
+    "potassium_sorbate": {
+      "inci_name": "Potassium Sorbate",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 22757,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: POTASSIUM SORBATE",
+      "screening_reference": "32009R1223 V/4"
+    },
+    "propane": {
+      "inci_name": "Propane",
+      "category": "propellant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23260,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PROPANE"
+    },
+    "propanediol": {
+      "inci_name": "Propanediol",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23262,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "propylene_glycol": {
+      "inci_name": "Propylene Glycol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23303,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: PROPYLENE GLYCOL"
+    },
+    "propylparaben": {
+      "inci_name": "Propylparaben",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23357,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check age, application site and leave-on use for young children."
+      ],
+      "category_source": "32006D0257: PROPYLPARABEN",
+      "screening_reference": "32014R1004 V/12a"
+    },
+    "quaternium_15": {
+      "inci_name": "Quaternium-15",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 23836,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 4,
+      "concerns": [
+        "Verify exact identity, exceptions and current local rules before interpreting this match."
+      ],
+      "category_source": "32006D0257: QUATERNIUM-15",
+      "screening_reference": "32019R0831 II/1386"
+    },
+    "resorcinol": {
+      "inci_name": "Resorcinol",
+      "category": "hair_dyeing",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24110,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: RESORCINOL",
+      "screening_reference": "32009R1223 III/22"
+    },
+    "retinal": {
+      "inci_name": "Retinal",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24132,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "retinol": {
+      "inci_name": "Retinol",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24134,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check the vitamin A warning and other sources of exposure."
+      ],
+      "category_source": "32006D0257: RETINOL",
+      "screening_reference": "32024R0996 III/376"
+    },
+    "retinyl_acetate": {
+      "inci_name": "Retinyl Acetate",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24145,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check the vitamin A warning and other sources of exposure."
+      ],
+      "category_source": "32006D0257: RETINYL ACETATE",
+      "screening_reference": "32024R0996 III/376"
+    },
+    "retinyl_palmitate": {
+      "inci_name": "Retinyl Palmitate",
+      "category": "skin_conditioning",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24153,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "Check the vitamin A warning and other sources of exposure."
+      ],
+      "category_source": "32006D0257: RETINYL PALMITATE",
+      "screening_reference": "32024R0996 III/376"
+    },
+    "rhamnose": {
+      "inci_name": "Rhamnose",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24173,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: RHAMNOSE"
+    },
+    "rosa_damascena_flower_oil": {
+      "inci_name": "Rosa Damascena Flower Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 24505,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/366"
+    },
+    "salicylaldehyde": {
+      "inci_name": "Salicylaldehyde",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 25083,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/340"
+    },
+    "salicylic_acid": {
+      "inci_name": "Salicylic Acid",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 25085,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check use, product type and age guidance."
+      ],
+      "category_source": "32006D0257: SALICYLIC ACID",
+      "screening_reference": "32021R0850 III/98"
+    },
+    "santalol": {
+      "inci_name": "Santalol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 25209,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/341"
+    },
+    "santalum_album_oil": {
+      "inci_name": "Santalum Album Oil",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 25215,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/367"
+    },
+    "sclareol": {
+      "inci_name": "Sclareol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 25436,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/342"
+    },
+    "silica": {
+      "inci_name": "Silica",
+      "category": "abrasive",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26059,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SILICA"
+    },
+    "sodium_ascorbyl_phosphate": {
+      "inci_name": "Sodium Ascorbyl Phosphate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26274,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "sodium_benzoate": {
+      "inci_name": "Sodium Benzoate",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26290,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: SODIUM BENZOATE",
+      "screening_reference": "32009R1223 V/1"
+    },
+    "sodium_chloride": {
+      "inci_name": "Sodium Chloride",
+      "category": "viscosity_controlling",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26484,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM CHLORIDE"
+    },
+    "sodium_citrate": {
+      "inci_name": "Sodium Citrate",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26491,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM CITRATE"
+    },
+    "sodium_coco_sulfate": {
+      "inci_name": "Sodium Coco-Sulfate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26515,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM COCO-SULFATE"
+    },
+    "sodium_cocoamphoacetate": {
+      "inci_name": "Sodium Cocoamphoacetate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26504,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM COCOAMPHOACETATE"
+    },
+    "sodium_cocoyl_isethionate": {
+      "inci_name": "Sodium Cocoyl Isethionate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26538,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM COCOYL ISETHIONATE"
+    },
+    "sodium_dehydroacetate": {
+      "inci_name": "Sodium Dehydroacetate",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26573,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: SODIUM DEHYDROACETATE",
+      "screening_reference": "32009R1223 V/13"
+    },
+    "sodium_hyaluronate": {
+      "inci_name": "Sodium Hyaluronate",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26651,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM HYALURONATE"
+    },
+    "sodium_hydroxide": {
+      "inci_name": "Sodium Hydroxide",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26674,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: SODIUM HYDROXIDE",
+      "screening_reference": "32009R1223 III/15a"
+    },
+    "sodium_hydroxymethylglycinate": {
+      "inci_name": "Sodium Hydroxymethylglycinate",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26677,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM HYDROXYMETHYLGLYCINATE"
+    },
+    "sodium_lactate": {
+      "inci_name": "Sodium Lactate",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26704,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM LACTATE"
+    },
+    "sodium_laureth_sulfate": {
+      "inci_name": "Sodium Laureth Sulfate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26714,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM LAURETH SULFATE"
+    },
+    "sodium_lauryl_sulfate": {
+      "inci_name": "Sodium Lauryl Sulfate",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26768,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM LAURYL SULFATE"
+    },
+    "sodium_metabisulfite": {
+      "inci_name": "Sodium Metabisulfite",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26793,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM METABISULFITE"
+    },
+    "sodium_pca": {
+      "inci_name": "Sodium PCA",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26898,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM PCA"
+    },
+    "sodium_phosphate": {
+      "inci_name": "Sodium Phosphate",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 26927,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SODIUM PHOSPHATE"
+    },
+    "sorbic_acid": {
+      "inci_name": "Sorbic Acid",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27290,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 1,
+      "concerns": [
+        "Check the intended use and concentration for this function."
+      ],
+      "category_source": "32006D0257: SORBIC ACID",
+      "screening_reference": "32009R1223 V/4"
+    },
+    "sorbitan_isostearate": {
+      "inci_name": "Sorbitan Isostearate",
+      "category": "emulsifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27297,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SORBITAN ISOSTEARATE"
+    },
+    "sorbitol": {
+      "inci_name": "Sorbitol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27315,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SORBITOL"
+    },
+    "squalane": {
+      "inci_name": "Squalane",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27471,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SQUALANE"
+    },
+    "squalene": {
+      "inci_name": "Squalene",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27472,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: SQUALENE"
+    },
+    "stearamidopropyl_dimethylamine": {
+      "inci_name": "Stearamidopropyl Dimethylamine",
+      "category": "surfactant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27731,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: STEARAMIDOPROPYL DIMETHYLAMINE"
+    },
+    "stearic_acid": {
+      "inci_name": "Stearic Acid",
+      "category": "emulsifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27798,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: STEARIC ACID"
+    },
+    "stearyl_alcohol": {
+      "inci_name": "Stearyl Alcohol",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27827,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: STEARYL ALCOHOL"
+    },
+    "styrene_acrylates_copolymer": {
+      "inci_name": "Styrene/Acrylates Copolymer",
+      "category": "opacifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 27986,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: STYRENE/ACRYLATES COPOLYMER"
+    },
+    "talc": {
+      "inci_name": "Talc",
+      "category": "absorbent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28223,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product-specific conditions and pack warnings."
+      ],
+      "category_source": "32006D0257: TALC",
+      "screening_reference": "32009R1223 III/59"
+    },
+    "terpineol": {
+      "inci_name": "Terpineol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28506,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/343"
+    },
+    "tetramethyl_acetyloctahydronaphthalenes": {
+      "inci_name": "Tetramethyl acetyloctahydronaphthalenes",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28584,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/344"
+    },
+    "tetrasodium_edta": {
+      "inci_name": "Tetrasodium EDTA",
+      "category": "chelating",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28688,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TETRASODIUM EDTA"
+    },
+    "titanium_dioxide": {
+      "inci_name": "Titanium Dioxide",
+      "category": "opacifying",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28903,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TITANIUM DIOXIDE"
+    },
+    "tocopherol": {
+      "inci_name": "Tocopherol",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28929,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TOCOPHEROL"
+    },
+    "tocopheryl_acetate": {
+      "inci_name": "Tocopheryl Acetate",
+      "category": "antioxidant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28932,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TOCOPHERYL ACETATE"
+    },
+    "toluene": {
+      "inci_name": "Toluene",
+      "category": "solvent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28955,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TOLUENE"
+    },
+    "tranexamic_acid": {
+      "inci_name": "Tranexamic Acid",
+      "category": "astringent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 28997,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TRANEXAMIC ACID"
+    },
+    "triclocarban": {
+      "inci_name": "Triclocarban",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29095,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type, including age guidance for toothpaste."
+      ],
+      "category_source": "32006D0257: TRICLOCARBAN",
+      "screening_reference": "32024R0996 V/23"
+    },
+    "triclosan": {
+      "inci_name": "Triclosan",
+      "category": "preservative",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29096,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 2,
+      "concerns": [
+        "Check product type, including age guidance for toothpaste."
+      ],
+      "category_source": "32006D0257: TRICLOSAN",
+      "screening_reference": "32024R0996 V/25"
+    },
+    "triethanolamine": {
+      "inci_name": "Triethanolamine",
+      "category": "buffering",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29150,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TRIETHANOLAMINE"
+    },
+    "trimethylbenzenepropanol": {
+      "inci_name": "Trimethylbenzenepropanol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29268,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/345"
+    },
+    "trimethylcyclopentenyl_methylisopentenol": {
+      "inci_name": "Trimethylcyclopentenyl Methylisopentenol",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29275,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/339"
+    },
+    "trisodium_ethylenediamine_disuccinate": {
+      "inci_name": "Trisodium Ethylenediamine Disuccinate",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29469,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "triticum_vulgare_starch": {
+      "inci_name": "Triticum Vulgare Starch",
+      "category": "absorbent",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29520,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: TRITICUM VULGARE STARCH"
+    },
+    "undecylenoyl_phenylalanine": {
+      "inci_name": "Undecylenoyl Phenylalanine",
+      "category": "unclassified",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29677,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": []
+    },
+    "urea": {
+      "inci_name": "Urea",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29684,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: UREA"
+    },
+    "vanillin": {
+      "inci_name": "Vanillin",
+      "category": "fragrance",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 29812,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": 3,
+      "concerns": [
+        "fragrance allergen"
+      ],
+      "screening_reference": "32023R1545 III/346"
+    },
+    "vitis_vinifera_seed_oil": {
+      "inci_name": "Vitis Vinifera Seed Oil",
+      "category": "emollient",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30023,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: VITIS VINIFERA SEED OIL"
+    },
+    "xanthan_gum": {
+      "inci_name": "Xanthan Gum",
+      "category": "binding",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30142,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: XANTHAN GUM"
+    },
+    "xylitol": {
+      "inci_name": "Xylitol",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30172,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: XYLITOL"
+    },
+    "zinc_gluconate": {
+      "inci_name": "Zinc Gluconate",
+      "category": "deodorant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30313,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ZINC GLUCONATE"
+    },
+    "zinc_oxide": {
+      "inci_name": "Zinc Oxide",
+      "category": "bulking",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30336,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ZINC OXIDE"
+    },
+    "zinc_pca": {
+      "inci_name": "Zinc PCA",
+      "category": "humectant",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30339,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "category_source": "32006D0257: ZINC PCA"
+    }
+  },
+  "synonyms": {
+    "1_3_benzenediol": "resorcinol",
+    "aha": [
+      "glycolic_acid",
+      "lactic_acid"
+    ],
+    "argan_oil": "argania_spinosa_kernel_oil",
+    "aroma": "parfum",
+    "avobenzone": "butyl_methoxydibenzoylmethane",
+    "avocado_oil": "persea_gratissima_oil",
+    "bac": "benzalkonium_chloride",
+    "bemotrizinol": "bis_ethylhexyloxyphenol_methoxyphenyl_triazine",
+    "benzene_1_4_diol": "hydroquinone",
+    "bg": "butylene_glycol",
+    "bkc": "benzalkonium_chloride",
+    "bp": "benzophenone_3",
+    "butyl_4_hydroxybenzoate": "butylparaben",
+    "butyl_paraben": "butylparaben",
+    "butylated_hydroxyanisole": "bha",
+    "butylated_hydroxytoluene": "bht",
+    "carmine": "ci_75470",
+    "cmit": "methylchloroisothiazolinone",
+    "coconut_oil": "cocos_nucifera_oil",
+    "d4": "cyclotetrasiloxane",
+    "d5": "cyclopentasiloxane",
+    "d6": "cyclohexasiloxane",
+    "dbp": "dibutyl_phthalate",
+    "dea": "diethanolamine",
+    "dep": "diethyl_phthalate",
+    "dimeticone": "dimethicone",
+    "edetate_disodium": "disodium_edta",
+    "enoxolone": "glycyrrhetinic_acid",
+    "ensulizole": "phenylbenzimidazole_sulfonic_acid",
+    "eph": "phenoxyethanol",
+    "ethyl_4_hydroxybenzoate": "ethylparaben",
+    "ethyl_paraben": "ethylparaben",
+    "ethylene_glycol": "glycol",
+    "fragrance": "parfum",
+    "fragrance_blend": "parfum",
+    "glycerol": "glycerin",
+    "grapeseed_oil": "vitis_vinifera_seed_oil",
+    "iron_oxides": [
+      "ci_77491",
+      "ci_77492",
+      "ci_77499"
+    ],
+    "kathon_cg": [
+      "methylchloroisothiazolinone",
+      "methylisothiazolinone"
+    ],
+    "lilial": "butylphenyl_methylpropional",
+    "mci": "methylchloroisothiazolinone",
+    "mci_mi": [
+      "methylchloroisothiazolinone",
+      "methylisothiazolinone"
+    ],
+    "mea": "ethanolamine",
+    "mercury": "mercury_and_its_compounds",
+    "mercury_compounds": "mercury_and_its_compounds",
+    "methyl_4_hydroxybenzoate": "methylparaben",
+    "methyl_paraben": "methylparaben",
+    "methylchloroisothiazolinone_methylisothiazolinone": [
+      "methylchloroisothiazolinone",
+      "methylisothiazolinone"
+    ],
+    "methylene_chloride": "dichloromethane",
+    "methylisothiazolinone_methylchloroisothiazolinone": [
+      "methylchloroisothiazolinone",
+      "methylisothiazolinone"
+    ],
+    "mi": "methylisothiazolinone",
+    "mineral_oil": "paraffinum_liquidum",
+    "mit": "methylisothiazolinone",
+    "monoethanolamine": "ethanolamine",
+    "natural_fragrance": "parfum",
+    "nicotinamide": "niacinamide",
+    "octinoxate": "ethylhexyl_methoxycinnamate",
+    "octisalate": "ethylhexyl_salicylate",
+    "octocrilene": "octocrylene",
+    "omc": "ethylhexyl_methoxycinnamate",
+    "oxybenzone": "benzophenone_3",
+    "paraben": [
+      "methylparaben",
+      "ethylparaben",
+      "propylparaben",
+      "butylparaben",
+      "isopropylparaben",
+      "isobutylparaben",
+      "benzylparaben",
+      "phenylparaben"
+    ],
+    "parabens": [
+      "methylparaben",
+      "ethylparaben",
+      "propylparaben",
+      "butylparaben",
+      "isopropylparaben",
+      "isobutylparaben",
+      "benzylparaben",
+      "phenylparaben"
+    ],
+    "parfum_fragrance": "parfum",
+    "pdms": "dimethicone",
+    "peg": [
+      "peg_8",
+      "peg_40",
+      "peg_100"
+    ],
+    "perfume": "parfum",
+    "pg": "propylene_glycol",
+    "phthalates": [
+      "dibutyl_phthalate",
+      "diethyl_phthalate",
+      "diethylhexyl_phthalate"
+    ],
+    "ppd": "p_phenylenediamine",
+    "propyl_4_hydroxybenzoate": "propylparaben",
+    "propyl_paraben": "propylparaben",
+    "sci": "sodium_cocoyl_isethionate",
+    "shea_butter": "butyrospermum_parkii_butter",
+    "sles": "sodium_laureth_sulfate",
+    "sls": "sodium_lauryl_sulfate",
+    "sodium_dodecyl_sulfate": "sodium_lauryl_sulfate",
+    "sodium_dodecyl_sulphate": "sodium_lauryl_sulfate",
+    "sodium_laureth_sulphate": "sodium_laureth_sulfate",
+    "sodium_lauryl_sulphate": "sodium_lauryl_sulfate",
+    "soybean_oil": "glycine_soja_oil",
+    "sulfates": [
+      "sodium_lauryl_sulfate",
+      "sodium_laureth_sulfate",
+      "ammonium_lauryl_sulfate",
+      "ammonium_laureth_sulfate",
+      "sodium_coco_sulfate"
+    ],
+    "sunflower_seed_oil": "helianthus_annuus_seed_oil",
+    "tea": "triethanolamine",
+    "tio2": "titanium_dioxide",
+    "trolamine": "triethanolamine",
+    "water": "aqua",
+    "zno": "zinc_oxide"
+  },
+  "provenance": "DATA.md"
+}
