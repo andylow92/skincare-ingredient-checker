@@ -1,24 +1,42 @@
-# Skincare Agent
+# Skincare score calculator and ingredient checker for AI agents
 
-**Get a skincare product score out of 10.** Give your agent the full ingredient list and tell it how you’ll use the product. You can compare products side by side and see what changes the score.
+Use **Skincare Agent** to compare products like moisturizers, cleansers and face oils. Paste the full ingredient list and tell your agent how you’ll use the product. You get a **fit score out of 10**, a verdict and the reasons behind it.
 
-In [this comparison](#try-a-comparison), a preference against listed fragrance puts one face oil at **8–9/10** and another at **6–7/10**. The range describes fit for your routine, not safety. If the evidence falls short, you’ll see what’s missing instead of a score.
+In [this comparison](#try-a-comparison), one face oil scores **8–9/10** and the other **6–7/10** because only one lists fragrance. If fragrance doesn’t matter to you, they tie. The range describes fit for your routine, not safety.
 
-Skincare Agent is an offline skincare ingredient checker and INCI decoder for AI agents. The [skincare-agent skill](SKILL.md) works with Codex, Claude Code, Hermes and OpenClaw. It can also look up cosmetic ingredients or check a label for fragrance.
+[Install the skill](#ask-your-agent-to-install-it) · [Use the calculator](#how-to-use-the-calculator) · [Compare two products](#try-a-comparison) · [Run it in a terminal](#try-it-without-installing)
 
-The [Python CLI](references/integration.md#cli) and optional [local MCP server](references/integration.md#mcp-over-stdio) (Model Context Protocol) use the same checker. It runs on Python 3.10 or later with no account, API key or extra packages.
+The [skincare-agent skill](SKILL.md) works with Codex, Claude Code, Hermes and OpenClaw. It combines an offline skincare ingredient checker, an [INCI decoder](#what-the-results-mean) and a product fit calculator. You can also look up cosmetic ingredients or check a label for fragrance without scoring it.
+
+The [Python CLI](references/integration.md#cli) (`score`) and [local MCP server](references/integration.md#mcp-over-stdio) (`calculate_product_fit`) use the same [scoring rules](references/integration.md#product-fit-calculator). Both run on Python 3.10 or later without an account, API key or extra packages.
 
 **Privacy:** Your agent or model provider may retain messages and photos. To keep your check on your device, [run the CLI without an agent](#try-it-without-installing).
 
-Paste the ingredient list as written. Your agent can also use a label photo if it can read images, or a product URL if it can browse.
+## How to use the calculator
+
+If you’ve [installed the skill](#ask-your-agent-to-install-it), paste this into a fresh chat:
+
+> Use Skincare Agent to score this leave-on face oil out of 10. I use it every night and it’s been comfortable. I prefer no listed fragrance, but it’s not a dealbreaker. The full label is Squalane, Tocopherol, Parfum. What affects the score?
+
+**Example result: 6–7/10, Caution.** The oil lists fragrance as “Parfum”. Assuming the oil otherwise fits your routine, that’s the only tradeoff. Here’s what changes when you keep the formula fixed and change only your preference:
+
+| Your preference for the same face oil | Fit score | Verdict |
+| :--- | :--- | :--- |
+| I don’t mind listed fragrance. | **8–9/10** | Likely fine |
+| I’d prefer to avoid it. | **6–7/10** | Caution |
+| I won’t use products with listed fragrance. | **0–2/10** | Avoid |
+
+For your own product, paste the full ingredient list. Say where and how often you use it, whether you rinse it off and what matters to you. If your agent can read photos or browse, you can send a clear label photo or product link instead.
+
+Your agent checks the label and assesses the formula and intended use. The calculator gives the same range for the same inputs. If the label is incomplete or the evidence is too weak, your agent explains what’s missing instead of guessing a score. You don’t need to write JSON or set up a server.
 
 ## Ask your agent to install it
 
-Give your agent the link to this repository or the extracted release folder. Then send:
+Copy this request into your agent:
 
-> Install Skincare Agent from the source I shared. Follow the setup rules in the README. Verify the installed copy, then tell me where it’s installed and whether you can find the skill. Don’t replace existing work or change my settings.
+> Install Skincare Agent from <https://github.com/andylow92/skincare-ingredient-checker> using the setup rules in the README. Verify the installed copy, then tell me where it’s installed and whether you can find the skill. Don’t replace existing work or change my settings.
 
-Start a fresh session after installation. If your agent can’t run local commands, [try the checker yourself](#try-it-without-installing).
+If you already extracted the [release ZIP](https://github.com/andylow92/skincare-ingredient-checker/releases/tag/v2.2.0), substitute the folder path for the repository URL. Start a fresh session after installation. If your agent can’t run local commands, [try the calculator yourself](#try-it-without-installing).
 
 ## Try a comparison
 
@@ -35,27 +53,23 @@ Ask your agent to score both products for the same use:
 | A | **8–9/10** | Likely fine | No generic fragrance declaration on the label |
 | B | **6–7/10** | Caution | Lists “Parfum”, a tradeoff for your preference |
 
-**Pick A for this routine.** The example assumes both oils otherwise fit your use and goals. B’s lower score reflects your preference, not a finding that it’s harmful. If you have no fragrance preference, the two tie.
+**Pick A for this routine.** The example assumes both oils otherwise fit your needs. If you don’t mind listed fragrance, both score **8–9/10**.
 
 The December 29, 2026 database matches 2 of 2 names for A and 2 of 3 for B. It recognizes Squalane and Tocopherol but hasn’t screened either. “Parfum” doesn’t identify the mixture. Its absence doesn’t prove A is fragrance-free.
 
-## How scoring works
-
-Your agent checks the label and assesses how the formula fits your intended use. The [calculator](references/integration.md#product-fit-calculator) applies the same rules to those inputs every time. Different assessments can produce different ranges. Ingredient counts and screening levels never earn or lose points.
-
-You don’t need a separate skill or server. For a question like “Does this list fragrance?”, the agent answers directly without scoring the product.
-
 ## Try it without installing
 
-Download the ZIP and extract it, or use a trusted checkout. In the folder containing this README, run:
+Download and extract [skincare-agent-2.2.0.zip](https://github.com/andylow92/skincare-ingredient-checker/releases/download/v2.2.0/skincare-agent-2.2.0.zip) or use a trusted checkout. Open a terminal in the folder containing this README. With Python 3.10 or later, run:
 
 ```sh
 python3 -I -B scripts/skincare.py demo
 ```
 
-Expect `Skincare Agent 2.2.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)` for oil B. The demo checks the bundled data and calculator without changing your agent.
+Expect `Skincare Agent 2.2.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. If you see 2.1.0, switch to the 2.2.0 folder. If you also installed the skill, [update it](#verify-update-or-remove).
 
-To reproduce B’s score, run this in a POSIX shell. Remove `"Parfum"` and its preceding comma to score A instead.
+### Calculate a product score
+
+`demo` runs a fixed example. `score` reads one product at a time. Paste this whole block into a POSIX shell such as Bash or Zsh to score [oil B](#try-a-comparison):
 
 ```sh
 python3 -I -B scripts/skincare.py score <<'JSON'
@@ -70,9 +84,26 @@ python3 -I -B scripts/skincare.py score <<'JSON'
 JSON
 ```
 
-The result includes `"band":[6,7]`, `"verdict":"Caution"` and `"drivers":["listed_fragrance"]`. For another product, reassess [all six inputs](references/integration.md#product-fit-calculator). Don’t reuse the example judgments by default.
+Read `"band":[6,7]` as **6–7/10**. The `verdict` is `Caution`, and `drivers` identifies `listed_fragrance`. To reproduce the [other two results](#how-to-use-the-calculator), change `prefer_unlisted` to `none` for **8–9/10** or `avoid_listed` for **0–2/10**. To score oil A instead, keep `prefer_unlisted` and remove `, "Parfum"`.
 
-To see a full report, run this example in a POSIX shell from the same folder.
+### How scoring works
+
+**To score your own product**, [check its ingredients](#check-ingredients-without-a-score) first. Then choose all six inputs for that product. The calculator applies the same rules to the same inputs. It can’t infer your goals from a label.
+
+| Field | What to enter |
+| :--- | :--- |
+| `ingredients` | Copy the same list from your ingredient check, one quoted name per item. |
+| `label_complete` | `true` only if you have the full label for this product. Otherwise use `false`. |
+| `evidence` | Use `supported` if you can justify your choices, `limited` for minor uncertainty or `insufficient` if gaps could change the result. Use `reviewed_gaps` only if you’ve independently checked all unresolved names and they don’t affect the decision. |
+| `use_fit` | Compare where, how often and how long you use it with the directions: `match`, `tradeoff`, `conflict` or `unknown`. |
+| `formula_fit` | Use the same choices for how the formula fits your goals. Use `strong` only with specific evidence in its favor. |
+| `fragrance_preference` | `none` for no preference, `prefer_unlisted` if you’d prefer no listed fragrance, or `avoid_listed` if it’s a dealbreaker. Don’t count it again in `formula_fit` or `use_fit`. |
+
+`"band":null` means **no score**, not zero. Check `reason` to see why. For example, `incomplete_label` means you need the full ingredient list. Ingredient counts and screening levels don’t earn or lose points. See the [scoring rules and reasons](references/integration.md#product-fit-calculator).
+
+### Check ingredients without a score
+
+Run the checker without `score` to see which names it recognizes. This command takes only the ingredient list:
 
 ```sh
 python3 -I -B scripts/skincare.py <<'JSON'
@@ -127,7 +158,19 @@ INCI is the standard naming system for cosmetic ingredients. For example, “Aqu
 
 The [database](assets/ingredients.json) covers 320 entries. Of these, 133 have a reference to check and 187 are unscreened. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
 
-The [local MCP server](references/integration.md#mcp-over-stdio) runs over standard input and output. Installing the skill doesn’t register it. Once you verify the connection, use `get_ingredient_info` for one name or `analyze_ingredients` for one formula. For a product review, follow the formula check with `calculate_product_fit`. Repeat separately for each product.
+## Use the calculator with an MCP server
+
+The optional [local Model Context Protocol (MCP) server](references/integration.md#mcp-over-stdio) runs over standard input and output. Installing the skill doesn’t register it. Once you verify the connection, choose the tool for your task:
+
+| Task | MCP tool |
+| :--- | :--- |
+| Look up a single ingredient | `get_ingredient_info` |
+| Check an INCI list for matches, ambiguities and unknown names | `analyze_ingredients` |
+| Calculate a product’s fit score and see what affected it | `calculate_product_fit` after `analyze_ingredients` |
+
+For a comparison, check and score each formula separately using the same routine and preferences.
+
+## Skill, data and licensing
 
 - [Skill behavior and privacy rules](SKILL.md)
 - [Data sources, limits and reuse terms](DATA.md)
