@@ -1,6 +1,6 @@
 # Checker integration
 
-The CLI and stdio MCP server share one [Python checker](../scripts/skincare.py), [pinned database](../assets/ingredients.json) and report format. Python 3.10 or later is required. The checker uses the standard library and locates the database relative to the script.
+The CLI and stdio MCP server share one [Python checker](../scripts/skincare.py) and [pinned database](../assets/ingredients.json). Run an ingredient lookup first. For a product assessment, follow it with the [fit calculator](#product-fit-calculator). The two results have separate formats. Both use Python 3.10 or later, the standard library and the database next to the skill.
 
 Use the same trusted working copy for the skill, CLI and MCP server. See [SKILL.md](../SKILL.md) for interpretation, [SECURITY.md](../SECURITY.md) for privacy and [DATA.md](../DATA.md) for the review priorities, sources and reuse notices. Run `python3 -I -B scripts/skincare.py demo` for an offline check.
 
@@ -32,7 +32,7 @@ Applications should use a subprocess argument vector, a JSON serializer and stdi
 
 ## Request limits
 
-The CLI request and MCP tool arguments accept exactly one property.
+Ingredient lookups accept exactly one property. The calculator takes six fields, with the same name and transport limits.
 
 - `ingredients` requires an array of 1–200 strings for one formula.
 - `ingredient` requires one string for an individual lookup.
@@ -44,6 +44,46 @@ The input limit is 512 KiB (524,288 bytes), including whitespace. For MCP this a
 JSON nesting is limited to depth 32 with the root at depth zero. Numeric tokens must be finite and at most 64 characters. Parsing rejects duplicate keys, malformed UTF-8, invalid Unicode and nonstandard numeric constants.
 
 Never truncate a formula or combine separate batches. Explain the limit and request corrected input when appropriate.
+
+## Product fit calculator
+
+Run `python3 -I -B scripts/skincare.py score` with one JSON object on stdin, or call `calculate_product_fit` with that object as its arguments. The [worked example](../README.md#try-it-without-installing) scores a face oil. Use a separate request per product, with these six required fields and no extras:
+
+| Field | Values | How to choose |
+| :--- | :--- | :--- |
+| `ingredients` | Array of names | Reuse the exact list from `analyze_ingredients`. The calculator repeats the lookup locally. |
+| `label_complete` | Boolean | Confirm that you have the full label for this variant. Database coverage can’t establish this. |
+| `evidence` | `supported`, `limited`, `reviewed_gaps`, `insufficient` | Use `limited` for nondecisive uncertainty. Reserve `reviewed_gaps` for independently checked, immaterial dictionary gaps. Use `insufficient` if missing facts could change the decision. |
+| `use_fit` | `match`, `tradeoff`, `conflict`, `unknown` | Compare the intended site, duration and frequency with the directions. |
+| `formula_fit` | Same as `use_fit`, plus `strong` | Judge the formula against the stated goals. Reserve `strong` for specific positive evidence, never the absence of a flag. |
+| `fragrance_preference` | `none`, `prefer_unlisted`, `avoid_listed` | No preference, a preference against a generic fragrance declaration, or a firm exclusion. |
+
+Choose `tradeoff` for a compromise and `conflict` for a known trigger or substantial mismatch. Count each issue once. If a preference concerns listed fragrance, don’t repeat it in `formula_fit` or `use_fit`. The calculator checks for the `fragrance` ambiguity code, including Parfum and its aliases. It counts that declaration once, regardless of how many names appear. It never infers a mixture’s contents or treats a fragrance category as proof of added perfume.
+
+### Read the result
+
+The six result fields are `rubric` (`subjective-fit-v1`), `band` (inclusive integer pair out of 10 or `null`), `verdict`, `reason`, `drivers` and `limitation`. The calculator trusts the caller’s categories. The same inputs produce the same result, but the categories involve judgment. This is an editorial rubric, not a validated safety measure.
+
+First check for a withheld result. `band` and `verdict` are both `null`, `drivers` is empty and `reason` explains the gap:
+
+- `incomplete_label`: the caller hasn’t confirmed the full label.
+- `no_matches` or `single_match`: fewer than two distinct database records resolved. Duplicates and aliases don’t qualify.
+- `insufficient_evidence`: evidence is insufficient or either fit judgment is `unknown`.
+- `unresolved_names`: unknown names or ambiguities other than a generic fragrance declaration remain. Use `reviewed_gaps` only after checking each gap independently. If the fragrance composition matters, mark evidence `insufficient` even when all other names resolve.
+
+Otherwise, use the first applicable row. A generic fragrance declaration adds one tradeoff for `prefer_unlisted` or a conflict for `avoid_listed`. It has no effect for `none`.
+
+| Condition | `reason` | Base `band` | `verdict` |
+| :--- | :--- | :--- | :--- |
+| Any conflict | `conflict` | 0–2 | Avoid |
+| At least two independent tradeoffs | `multiple_tradeoffs` | 4–5 | Caution |
+| One tradeoff | `tradeoff` | 6–7 | Caution |
+| Strong formula fit | `strong` | 9–10 | Likely fine |
+| Both assessments match | `match` | 8–9 | Likely fine |
+
+For `limited` or `reviewed_gaps`, the lower bound drops by one. At zero, the upper bound rises by one instead. The verdict doesn’t change. `drivers` lists the factors behind the winning rule (`use_fit`, `formula_fit` or `listed_fragrance`), or none for a plain match. `limitation` states that the result describes subjective fit, not safety or medical advice.
+
+Report the band unchanged, explain the decisive factors and keep the ingredient findings separate. A withheld result is a successful call, not a score of zero. If the request fails or the result is inconsistent, omit the rating and ranking. Never estimate a replacement.
 
 ## Read a report
 
@@ -80,10 +120,10 @@ SLS and Sodium Lauryl Sulfate resolve to one record. Both that record and Aqua a
 
 ### Report fields
 
-Every successful report contains exactly these nine top-level fields.
+Every successful ingredient lookup contains exactly these nine top-level fields.
 
 - `schema_version` is the string `"2.0.0"`.
-- `database` contains `version` (`"2.1.0"`), `last_updated` (`"2026-12-29"`) and `entry_count` (320). The data and server versions changed, not the JSON schema. Do not compare levels or rely on record keys across snapshots.
+- `database` contains `version` (`"2.1.0"`), `last_updated` (`"2026-12-29"`) and `entry_count` (320). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
 - `distinct_inputs` is the number of distinct submitted names after trimming and lowercasing.
 - `coverage` contains the status and four counts defined below.
 - `screening` is the [screening summary](#screening-summary) for resolved records and ambiguous candidates.
@@ -144,7 +184,7 @@ Each item in `ambiguous` contains exactly four fields. `name` preserves the subm
 - `family` covers families or mixtures such as paraben, Kathon CG and PEG. Candidates list the mapped records.
 - `inexact` covers terms such as Mercury compounds that cannot establish exact identity. Disodium EDTA, Tetrasodium EDTA and Calcium Disodium EDTA have distinct records.
 
-Lead with coverage and the snapshot date. Never rank products by coverage or counts. Snapshot claims are unverified and cannot establish concentration, exposure, safety or compliance. Practical assessments belong to the agent under [SKILL.md](../SKILL.md).
+Show coverage and the snapshot date separately from the fit score. Never rank products by coverage or counts. Snapshot claims are unverified and cannot establish concentration, exposure, safety or compliance. Follow [SKILL.md](../SKILL.md) when choosing the calculator inputs.
 
 ## MCP over stdio
 
@@ -167,22 +207,23 @@ The transport is newline-delimited UTF-8 JSON-RPC 2.0 over stdin and stdout. Sen
 
 1. Verify the executable and absolute script path against the trusted working copy.
 2. Send `initialize`. Supported protocol versions are `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. An unsupported version receives `2025-11-25`. Continue only if the client supports the negotiated version.
-3. Verify `serverInfo.name` is `skincare-agent` and `serverInfo.version` is `2.1.0`. Send `notifications/initialized`, then `tools/list`.
-4. Verify that `analyze_ingredients` requires `ingredients` and `get_ingredient_info` requires `ingredient`, with the types and bounds in [request limits](#request-limits). Both schemas require `additionalProperties: false`.
-5. From protocol `2025-06-18` onward, verify that each tool declares the report `outputSchema`.
+3. Verify `serverInfo.name` is `skincare-agent` and `serverInfo.version` is `2.2.0`. Send `notifications/initialized`, then `tools/list`.
+4. Verify that `analyze_ingredients` requires `ingredients` and `get_ingredient_info` requires `ingredient`, with the types and bounds in [request limits](#request-limits). Check the six fields and choices for `calculate_product_fit` against the [calculator contract](#product-fit-calculator). All three input schemas require `additionalProperties: false`.
+5. From protocol `2025-06-18` onward, verify the `outputSchema` for each tool: the ingredient report for lookups and the separate fit result for the calculator.
 
-From protocol `2025-03-26` onward, both tools advertise `readOnlyHint: true` and `openWorldHint: false`. These hints do not authenticate the server. If verification fails, withhold ingredient names and use the trusted CLI when available.
+From protocol `2025-03-26` onward, all three tools advertise `readOnlyHint: true` and `openWorldHint: false`. These hints do not authenticate the server. If verification fails, withhold the request and use the trusted CLI when available.
 
 ### Exercise the transport
 
-This fixed example initializes the local server, lists tools and submits the formula used above.
+This example initializes the server, lists tools, checks oil B from the README and scores it. Call 4 should return `[6,7]` and `Caution`.
 
 ```sh
 python3 -I -B scripts/skincare.py mcp <<'JSONL'
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"local-check","version":"1"}}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"analyze_ingredients","arguments":{"ingredients":["SLS","Sodium Lauryl Sulfate","Aqua","BHA"]}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"analyze_ingredients","arguments":{"ingredients":["Squalane","Tocopherol","Parfum"]}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"calculate_product_fit","arguments":{"ingredients":["Squalane","Tocopherol","Parfum"],"label_complete":true,"evidence":"supported","use_fit":"match","formula_fit":"match","fragrance_preference":"prefer_unlisted"}}}
 JSONL
 ```
 

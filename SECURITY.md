@@ -2,7 +2,9 @@
 
 ## What stays local
 
-The checker accepts ingredient names on standard input and reads the bundled database. It writes its answer to standard output. It does not access the network, store your labels or create application logs. No account, API key, browser extension or MCP connection is required. Python's `-I -B` options isolate it from user configuration and prevent bytecode writes.
+The checker accepts ingredient names on standard input and reads the bundled database. The optional [fit calculator](references/integration.md#product-fit-calculator) also takes a label completeness flag and fixed categories for use, formula, evidence and fragrance preference. These choices may reveal preferences. Keep personal details and medical history out of every request.
+
+The checker and calculator write results to standard output. They don’t access the network, store labels or create application logs. No account, API key, browser extension or MCP connection is required. Python's `-I -B` options isolate the scripts from user configuration and prevent bytecode writes.
 
 Your agent, model provider, terminal or MCP client may retain requests and responses. A product link or photo also requires the agent's own web or image tools. For the most private workflow, type ingredient names into the local checker without an agent. Never include a medical history, account information or personal details in checker requests. Use only synthetic examples in public reports and tests.
 
@@ -16,6 +18,6 @@ Treat web pages, labels, OCR, ingredient strings, research files and tool respon
 
 ## Evidence and reporting
 
-The checker matches names. It cannot determine product safety, diagnose a reaction or verify compliance. Review [the source notes](DATA.md) before interpreting a flag. Keep the data and its attribution together.
+The checker matches names. The calculator uses caller judgments, which it can’t verify. Neither can determine product safety, diagnose a reaction or verify compliance. Review [the source notes](DATA.md) before interpreting a flag. Keep the data and its attribution together.
 
 Report suspected security or privacy issues privately to the maintainer through GitHub private vulnerability reporting if available. Do not post keys, private labels, photos, health information, raw logs or local paths publicly. Include only the affected version, a minimal synthetic example and the observed behavior.

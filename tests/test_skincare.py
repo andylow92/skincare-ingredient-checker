@@ -26,6 +26,12 @@ def call(identifier, name, arguments):
     return request(identifier, 'tools/call', name=name, arguments=arguments)
 
 
+def fit_request(**changes):
+    return {'ingredients': ['Squalane', 'Tocopherol'], 'label_complete': True,
+            'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+            'fragrance_preference': 'prefer_unlisted', **changes}
+
+
 def label_spellings(alias):
     comma = re.sub(r'(?<=\d)_(?=\d)', ',', alias)
     return {alias.replace('_', ' '), alias.replace('_', '-'),
@@ -617,6 +623,101 @@ class SkincareTests(unittest.TestCase):
                         if normalized not in exact:
                             self.assertEqual(entry['code'], expected_code)
 
+    def test_fit_rubric_and_precedence(self):
+        fragrant = ['Squalane', 'Tocopherol', 'Parfum']
+        cases = [
+            ({}, [8, 9], 'Likely fine', 'match', []),
+            ({'formula_fit': 'strong'}, [9, 10], 'Likely fine', 'strong', ['formula_fit']),
+            ({'ingredients': fragrant}, [6, 7], 'Caution', 'tradeoff', ['listed_fragrance']),
+            ({'ingredients': fragrant, 'fragrance_preference': 'none'},
+             [8, 9], 'Likely fine', 'match', []),
+            ({'ingredients': fragrant, 'use_fit': 'tradeoff'},
+             [4, 5], 'Caution', 'multiple_tradeoffs', ['use_fit', 'listed_fragrance']),
+            ({'ingredients': fragrant, 'formula_fit': 'strong', 'fragrance_preference': 'avoid_listed'},
+             [0, 2], 'Avoid', 'conflict', ['listed_fragrance']),
+            ({'use_fit': 'conflict', 'formula_fit': 'tradeoff'},
+             [0, 2], 'Avoid', 'conflict', ['use_fit']),
+            ({'formula_fit': 'tradeoff', 'evidence': 'limited'},
+             [5, 7], 'Caution', 'tradeoff', ['formula_fit']),
+        ]
+        for changes, band, verdict, reason, drivers in cases:
+            with self.subTest(changes=changes):
+                result = self.cli(fit_request(**changes), 'score')
+                self.assertEqual(result['rubric'], 'subjective-fit-v1')
+                self.assertEqual((result['band'], result['verdict'], result['reason'],
+                                  result['drivers']), (band, verdict, reason, drivers))
+                self.assertIn('not a safety', result['limitation'])
+
+    def test_fit_does_not_count_aliases_flags_or_fragrance_twice(self):
+        expected = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Parfum']), 'score')
+        for names in (['Fragrance', 'Tocopherol', 'Squalane', 'Parfum', 'Limonene'],
+                      ['Tocopherol', 'Tocopherol', 'Squalane', 'Perfume', 'Aqua', 'Water']):
+            self.assertEqual(self.cli(fit_request(ingredients=names), 'score'), expected)
+        no_declaration = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Limonene']), 'score')
+        self.assertEqual(no_declaration['band'], [8, 9])
+
+    def test_fit_withholds_instead_of_guessing(self):
+        gaps = ['Aqua', 'Glycerin', 'Unlisted name']
+        for changes, reason in [
+            ({'label_complete': False}, 'incomplete_label'),
+            ({'ingredients': ['BHA', 'Parfum']}, 'no_matches'),
+            ({'ingredients': ['Aqua']}, 'single_match'),
+            ({'ingredients': ['Aqua', 'Water', 'Aqua']}, 'single_match'),
+            ({'ingredients': gaps}, 'unresolved_names'),
+            ({'ingredients': ['Aqua', 'Glycerin', 'BHA']}, 'unresolved_names'),
+            ({'evidence': 'insufficient'}, 'insufficient_evidence'),
+            ({'use_fit': 'unknown'}, 'insufficient_evidence'),
+            ({'formula_fit': 'unknown'}, 'insufficient_evidence'),
+        ]:
+            with self.subTest(changes=changes):
+                result = self.cli(fit_request(**changes), 'score')
+                self.assertEqual(result['reason'], reason)
+                self.assertIsNone(result['band'])
+                self.assertIsNone(result['verdict'])
+                self.assertEqual(result['drivers'], [])
+        reviewed = self.cli(fit_request(ingredients=gaps, evidence='reviewed_gaps'), 'score')
+        self.assertEqual(reviewed['band'], [7, 9])
+
+    def test_fit_rejects_bad_inputs_and_stays_separate(self):
+        for payload in (None, {}, [], {'ingredients': ['Aqua']}, fit_request(label_complete=1),
+                        fit_request(use_fit=[]), fit_request(evidence={}), fit_request(formula_fit=3),
+                        fit_request(fragrance_preference='guess'), fit_request(ingredients=['']),
+                        fit_request(ingredients=['Aqua'] * 201), fit_request(screening_level=0),
+                        fit_request(score=10), fit_request(notes='private')):
+            with self.subTest(payload=repr(payload)[:100]):
+                self.cli(payload, 'score', bad=True)
+        self.cli(fit_request(), bad=True)
+        self.cli(fit_request(), 'score', 'extra', bad=True)
+        script = self.work / 'scripts' / SCRIPT.name
+        script.parent.mkdir()
+        shutil.copyfile(SCRIPT, script)
+        self.assertIn('database', self.cli(fit_request(), 'score', bad=True, script=script)['error'])
+
+    def test_fit_mcp_cli_parity_and_errors(self):
+        for version in ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'):
+            with self.subTest(version=version):
+                payloads = [fit_request(), fit_request(label_complete=False)]
+                replies = self.mcp(
+                    request(1, 'initialize', protocolVersion=version),
+                    call(2, 'calculate_product_fit', fit_request(label_complete='yes')),
+                    call(3, 'analyze_ingredients', fit_request()),
+                    call(4, 'calculate_product_fit', payloads[0]),
+                    call(5, 'calculate_product_fit', payloads[1]),
+                )
+                for reply in replies[1:3]:
+                    self.assertIn('result', reply)
+                    self.assertTrue(reply['result']['isError'])
+                    self.assertNotIn('structuredContent', reply['result'])
+                for reply, payload in zip(replies[3:], payloads):
+                    result = reply['result']
+                    expected = self.cli(payload, 'score')
+                    self.assertFalse(result['isError'])
+                    self.assertEqual(json.loads(result['content'][0]['text']), expected)
+                    if version >= '2025-06-18':
+                        self.assertEqual(result['structuredContent'], expected)
+                    else:
+                        self.assertNotIn('structuredContent', result)
+
     def test_mcp_discovery_by_protocol(self):
         for version in ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25', 'unknown'):
             with self.subTest(version=version):
@@ -630,7 +731,12 @@ class SkincareTests(unittest.TestCase):
                 self.assertIn('single name', guidance)
                 structured = version in ('2025-06-18', '2025-11-25', 'unknown')
                 for tool in listing['result']['tools']:
-                    self.assertIn('coverage', tool['description'].lower())
+                    is_fit = tool['name'] == 'calculate_product_fit'
+                    if is_fit:
+                        self.assertEqual(set(tool['inputSchema']['required']), set(fit_request()))
+                        self.assertFalse(tool['inputSchema']['additionalProperties'])
+                    else:
+                        self.assertIn('coverage', tool['description'].lower())
                     if version == '2024-11-05':
                         self.assertNotIn('annotations', tool)
                     else:
@@ -641,6 +747,8 @@ class SkincareTests(unittest.TestCase):
                         self.assertEqual(schema['type'], 'object')
                         self.assertFalse(schema['additionalProperties'])
                         self.assertEqual(set(schema['required']), {
+                            'rubric', 'band', 'verdict', 'reason', 'drivers', 'limitation',
+                        } if is_fit else {
                             'schema_version', 'database', 'distinct_inputs', 'coverage',
                             'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
                         })
@@ -664,12 +772,13 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual([r['id'] for r in replies], [0, 1, 2, 3, 4, 'ping', 6, 7, 8])
         self.assertEqual([r['result']['protocolVersion'] for r in replies[:5]],
                          versions[:4] + [versions[0]])
-        self.assertEqual(replies[0]['result']['serverInfo']['version'], '2.1.0')
+        self.assertEqual(replies[0]['result']['serverInfo']['version'], '2.2.0')
         self.assertIn('tools', replies[0]['result']['capabilities'])
         self.assertTrue(replies[0]['result']['instructions'])
         self.assertEqual(replies[5]['result'], {})
         tools = {t['name']: t for t in replies[6]['result']['tools']}
-        self.assertEqual(set(tools), {'analyze_ingredients', 'get_ingredient_info'})
+        self.assertEqual(set(tools), {'analyze_ingredients', 'get_ingredient_info',
+                                      'calculate_product_fit'})
         for tool in tools.values():
             self.assertIn('outputSchema', tool)
         self.assertEqual(tools['analyze_ingredients']['inputSchema']['properties']

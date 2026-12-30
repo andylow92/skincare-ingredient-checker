@@ -30,6 +30,7 @@ class InstallerTests(unittest.TestCase):
             self.assertNotIn(' ready.', result.stdout)
         elif 'uninstall' not in args:
             self.assertIn('Matched 2 of 3 names.', result.stdout)
+            self.assertIn('Example fit: 6-7/10 (Caution)', result.stdout)
         return result
 
     def test_install_verify_update_and_remove_for_each_host(self):
@@ -53,6 +54,13 @@ class InstallerTests(unittest.TestCase):
                     input=b'{"ingredients":["Squalane","Tocopherol"]}', env=self.env, timeout=10))
                 self.assertEqual(report['coverage']['matched_inputs'], 2)
                 self.assertIsNone(report['screening']['highest_level'])
+                payload = {'ingredients': ['Squalane', 'Tocopherol', 'Parfum'],
+                           'label_complete': True, 'evidence': 'supported', 'use_fit': 'match',
+                           'formula_fit': 'match', 'fragrance_preference': 'prefer_unlisted'}
+                score = json.loads(subprocess.check_output(
+                    [sys.executable, '-I', '-S', '-B', str(checker), 'score'], cwd=self.home,
+                    input=json.dumps(payload).encode(), env=self.env, timeout=10))
+                self.assertEqual((score['band'], score['verdict']), ([6, 7], 'Caution'))
                 sibling = target.parent / 'unrelated'
                 sibling.write_text('keep')
                 self.invoke(host, 'uninstall', *options)
