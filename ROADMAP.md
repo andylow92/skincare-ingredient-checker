@@ -60,6 +60,6 @@ Planned improvements to make **Skincare Agent** more accurate on real-world labe
 
 ---
 
-## Follow-ups (not started)
+## Follow-ups
 
-- [ ] **Ship the next release** (`scripts/skincare.py`, `README.md`, release assets): Bump `APP_VERSION` (still `2.2.0`, matching the published release) to reflect Phases 1–6, then build and attach the release ZIP. Update the README download links, demo version text and MCP `serverInfo.version` checks together.
+- [x] **Ship the next release** (`scripts/skincare.py`, `README.md`, release assets): Bumped `APP_VERSION` to `3.0.0` (major, because strict integrators see new required report fields, rubric `subjective-fit-v2` and stricter MCP parameters). Updated the README download links, demo text and `serverInfo.version` checks, and published release `v3.0.0` with a reproducible ZIP and `.sha256`. The release also adds the animated README mascot (`assets/mascot.svg`), which is now part of the installed bundle.

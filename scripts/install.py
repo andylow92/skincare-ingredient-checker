@@ -15,7 +15,7 @@ NAME = 'skincare-agent'
 MARKER = '.skincare-install.json'
 FILES = (
     'DATA.md', 'LICENSE', 'README.md', 'SECURITY.md', 'SKILL.md',
-    'assets/ingredients.json', 'scripts/skincare.py',
+    'assets/ingredients.json', 'assets/mascot.svg', 'scripts/skincare.py',
     'scripts/install.py', 'scripts/build_snapshot.py', 'references/integration.md',
 )
 # Personal skills directories, relative to the home directory, from each host's documentation.

@@ -12,7 +12,7 @@ from typing import Callable, NamedTuple
 
 DATABASE = Path(__file__).resolve().parents[1] / 'assets' / 'ingredients.json'
 SHA256 = '30b7adbf07a0877891306b7643a93ddd267b1b6a3cd1d4131823926239df7d02'
-APP_VERSION = '2.2.0'
+APP_VERSION = '3.0.0'
 # The ingredient report and its pinned snapshot are versioned separately.
 VERSION = '2.2.0'
 DB_VERSION = '2.3.0'
