@@ -121,9 +121,9 @@ You can also pass `--product-file "Name=label.txt"` or send a structured compari
 | `evidence` | Use `supported` if you can justify your choices, `limited` for minor uncertainty or `insufficient` if gaps could change the result. Use `reviewed_gaps` only if you’ve independently checked all unresolved names and they don’t affect the decision. |
 | `use_fit` | Compare where, how often and how long you use it with the directions: `match`, `tradeoff`, `conflict` or `unknown`. |
 | `formula_fit` | Use the same choices for how the formula fits your goals. Use `strong` only with specific evidence in its favor. |
-| `fragrance_preference` | `none` for no preference, `prefer_unlisted` if you’d prefer no listed fragrance, or `avoid_listed` if it’s a dealbreaker. Don’t count it again in `formula_fit` or `use_fit`. |
+| `fragrance_preference` | `none` for no preference, `prefer_unlisted` if you’d prefer no listed fragrance (such as “Parfum”), or `avoid_listed` if it’s a dealbreaker. If essential oils and declared allergens such as Limonene matter too, use `prefer_fragrance_free` or `avoid_all_fragrance`. Don’t count it again in `formula_fit` or `use_fit`. |
 
-`"band":null` means **no score**, not zero. Check `reason` to see why. For example, `incomplete_label` means you need the full ingredient list. Ingredient counts and screening levels don’t earn or lose points. See the [scoring rules and reasons](references/integration.md#product-fit-calculator).
+`"band":null` means **no score**, not zero. Check `reason` to see why. For example, `incomplete_label` means you need the full ingredient list, and `screening_alert` means an ingredient has an EU Annex II (prohibited-list) reference you should verify first. Ingredient counts and screening levels don’t earn or lose points. Every result also lists `fragrance_signals` and `screening_alerts`, so they stay visible even when they don’t change the score. See the [scoring rules and reasons](references/integration.md#product-fit-calculator).
 
 ### Check ingredients without a score
 

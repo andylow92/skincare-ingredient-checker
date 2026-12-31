@@ -381,7 +381,7 @@ def evaluate(payload, expected=None) -> dict:
     return analyze(names, *db)
 
 
-RUBRIC = 'subjective-fit-v1'
+RUBRIC = 'subjective-fit-v2'
 FIT_LIMIT = 'Subjective fit for the stated use, not a safety score or medical advice.'
 FIT_BANDS = {
     'conflict': (0, 2, 'Avoid'),
@@ -392,42 +392,55 @@ FIT_BANDS = {
 }
 RULE_ORDER = {'conflict': 0, 'multiple_tradeoffs': 1, 'tradeoff': 2, 'match': 3, 'strong': 4}
 FIT_GAPS = ('incomplete_label', 'no_matches', 'single_match', 'insufficient_evidence',
-            'unresolved_names')
+            'screening_alert', 'unresolved_names')
 FIT_CHOICES = {
     'evidence': ('supported', 'limited', 'reviewed_gaps', 'insufficient'),
     'use_fit': ('match', 'tradeoff', 'conflict', 'unknown'),
     'formula_fit': ('strong', 'match', 'tradeoff', 'conflict', 'unknown'),
-    'fragrance_preference': ('none', 'prefer_unlisted', 'avoid_listed'),
+    'fragrance_preference': ('none', 'prefer_unlisted', 'avoid_listed',
+                             'prefer_fragrance_free', 'avoid_all_fragrance'),
 }
-COMPARE_VERSION = '1.0.0'
+# Driver, rule and scope per preference. "generic" counts only Parfum-style declarations;
+# "any" also counts declared fragrance allergens and essential oils. Exposure counts once.
+FRAGRANCE_EFFECTS = {
+    'prefer_unlisted': ('listed_fragrance', 'tradeoff', 'generic'),
+    'avoid_listed': ('listed_fragrance', 'conflict', 'generic'),
+    'prefer_fragrance_free': ('fragrance_ingredients', 'tradeoff', 'any'),
+    'avoid_all_fragrance': ('fragrance_ingredients', 'conflict', 'any'),
+}
+FIT_DRIVERS = ('use_fit', 'formula_fit', 'listed_fragrance', 'fragrance_ingredients')
+COMPARE_VERSION = '1.1.0'
 COMPARE_LIMIT = 'Subjective fit comparison for the stated use, not a safety ranking or medical advice.'
 MAX_COMPARE = 10
 MAX_PRODUCT_NAME = 100
 
 
-def fit_gap(payload, report):
+def fit_gap(payload, report, evidence, gaps, alerts):
     if not payload['label_complete']:
         return 'incomplete_label'
     if not report['matches']:
         return 'no_matches'
     if len(report['matches']) == 1:
         return 'single_match'
-    if (payload['evidence'] == 'insufficient'
-            or 'unknown' in (payload['use_fit'], payload['formula_fit'])):
+    if evidence == 'insufficient' or 'unknown' in (payload['use_fit'], payload['formula_fit']):
         return 'insufficient_evidence'
+    # An Annex II reference needs independent identity and rule checks before any fit claim.
+    if evidence != 'reviewed_gaps' and alerts:
+        return 'screening_alert'
     # A generic fragrance declaration establishes presence, not composition.
-    if payload['evidence'] != 'reviewed_gaps' and (
-            report['unknown'] or any(a['code'] != 'fragrance' for a in report['ambiguous'])):
+    if evidence != 'reviewed_gaps' and (gaps['unknown'] or gaps['ambiguous']):
         return 'unresolved_names'
     return None
 
 
-def fit_rule(payload, report):
+def fit_rule(payload, signals):
     factors = {key: payload[key] for key in ('use_fit', 'formula_fit')}
-    if any(a['code'] == 'fragrance' for a in report['ambiguous']):
-        factors['listed_fragrance'] = {
-            'none': 'match', 'prefer_unlisted': 'tradeoff', 'avoid_listed': 'conflict',
-        }[payload['fragrance_preference']]
+    effect = FRAGRANCE_EFFECTS.get(payload['fragrance_preference'])
+    if effect:
+        driver, rule, scope = effect
+        present = signals['generic_declarations'] if scope == 'generic' else any(signals.values())
+        if present:
+            factors[driver] = rule
     # A positive observation cannot cancel an independent mismatch.
     for rule in ('conflict', 'tradeoff', 'strong'):
         drivers = [key for key, value in factors.items() if value == rule]
@@ -450,8 +463,30 @@ def unresolved_gaps(report):
     }
 
 
+def fragrance_signals(report):
+    return {
+        'generic_declarations': [a['name'] for a in report['ambiguous'] if a['code'] == 'fragrance'],
+        'declared_allergens': [m['inci_name'] for m in report['matches'] if m['category'] == 'fragrance'],
+        'essential_oils': [m['inci_name'] for m in report['matches'] if m['category'] == 'essential_oil'],
+    }
+
+
+def screening_alerts(report):
+    return [
+        {'key': m['key'], 'inci_name': m['inci_name'], 'screening_reference': m['screening_reference']}
+        for m in report['matches'] if m['screening_level'] == 4
+    ]
+
+
 def fit_from_report(payload, report):
-    gap = fit_gap(payload, report)
+    gaps = unresolved_gaps(report)
+    alerts = screening_alerts(report)
+    signals = fragrance_signals(report)
+    evidence = payload['evidence']
+    if evidence == 'reviewed_gaps' and not (gaps['unknown'] or gaps['ambiguous'] or alerts):
+        # Nothing was left to review, so do not widen the range on that basis.
+        evidence = 'supported'
+    gap = fit_gap(payload, report, evidence, gaps, alerts)
     result = {
         'rubric': RUBRIC,
         'band': None,
@@ -459,15 +494,18 @@ def fit_from_report(payload, report):
         'reason': gap,
         'drivers': [],
         'coverage': report['coverage'],
-        'unresolved': unresolved_gaps(report),
+        'unresolved': gaps,
+        'evidence_applied': evidence,
+        'fragrance_signals': signals,
+        'screening_alerts': alerts,
         'limitation': FIT_LIMIT,
     }
     if gap:
         return result
 
-    rule, drivers = fit_rule(payload, report)
+    rule, drivers = fit_rule(payload, signals)
     low, high, verdict = FIT_BANDS[rule]
-    if payload['evidence'] in ('limited', 'reviewed_gaps'):
+    if evidence in ('limited', 'reviewed_gaps'):
         # Widen rather than make a more favorable claim on weaker evidence.
         if low:
             low -= 1
@@ -855,15 +893,17 @@ FIT_INPUT = {
     'ingredients': FORMULA_SCHEMA,
     'label_complete': {'type': 'boolean', 'description': 'Verified complete label for this variant.'},
     'evidence': fit_choice('evidence', 'Use insufficient if a gap could change the decision. Use '
-                           'reviewed_gaps only for independently checked, immaterial dictionary gaps. '
-                           'Both limited and reviewed_gaps widen the range.'),
+                           'reviewed_gaps only after independently checking every unresolved name and '
+                           'screening alert. limited and reviewed_gaps widen the range; reviewed_gaps '
+                           'with nothing to review is applied as supported.'),
     'use_fit': fit_choice('use_fit', 'Fit of site, frequency, duration and rinse-off or leave-on use. '
                           'A conflict is a clear mismatch; a tradeoff is a compromise.'),
     'formula_fit': fit_choice('formula_fit', 'Fit to goals and known constraints. A known trigger '
                               'is a conflict. Strong needs positive evidence. Count each issue once.'),
-    'fragrance_preference': fit_choice('fragrance_preference', 'Generic fragrance on label: none '
-                                       'for no preference, prefer_unlisted for a preference, '
-                                       'avoid_listed for a firm exclusion. Do not double count.'),
+    'fragrance_preference': fit_choice('fragrance_preference', 'none; prefer_unlisted or avoid_listed '
+                                       'for a generic declaration such as Parfum; prefer_fragrance_free '
+                                       'or avoid_all_fragrance to also count declared fragrance allergens '
+                                       'and essential oils. Do not double count.'),
 }
 
 UNRESOLVED_SCHEMA = required_object({
@@ -884,9 +924,23 @@ FIT_SCHEMA = required_object({
     'verdict': {'type': ['string', 'null'], 'enum': ['Avoid', 'Caution', 'Likely fine', None]},
     'reason': {'type': 'string', 'enum': [*FIT_BANDS, *FIT_GAPS]},
     'drivers': {'type': 'array', 'uniqueItems': True,
-                'items': {'type': 'string', 'enum': ['use_fit', 'formula_fit', 'listed_fragrance']}},
+                'items': {'type': 'string', 'enum': list(FIT_DRIVERS)}},
     'coverage': REPORT_SCHEMA['properties']['coverage'],
     'unresolved': UNRESOLVED_SCHEMA,
+    'evidence_applied': {'type': 'string', 'enum': list(FIT_CHOICES['evidence'])},
+    'fragrance_signals': required_object({
+        'generic_declarations': {'type': 'array', 'items': {'type': 'string'}},
+        'declared_allergens': {'type': 'array', 'items': {'type': 'string'}},
+        'essential_oils': {'type': 'array', 'items': {'type': 'string'}},
+    }),
+    'screening_alerts': {
+        'type': 'array',
+        'items': required_object({
+            'key': {'type': 'string'},
+            'inci_name': {'type': 'string'},
+            'screening_reference': {'type': 'string'},
+        }),
+    },
     'limitation': {'type': 'string', 'const': FIT_LIMIT},
 })
 
@@ -975,6 +1029,7 @@ TOOLS = {
         'After analyze_ingredients, score subjective fit for one product on a 0–10 scale. '
         'Use the same names and evidence-based categories, never screening levels. '
         'Return the band and verdict unchanged. Null means withhold both and explain why. '
+        'Always report screening_alerts and, when fragrance matters, fragrance_signals. '
         'Not a safety rating. Skip single-name and yes/no checks.',
         required_object(FIT_INPUT), FIT_SCHEMA, calculate_product_fit,
     ),
@@ -1221,6 +1276,33 @@ def _unresolved_summary_parts(unresolved):
     return parts
 
 
+def _fragrance_summary(signals):
+    labels = (('generic_declarations', 'generic declaration'), ('declared_allergens', 'declared allergens'),
+              ('essential_oils', 'essential oils'))
+    return '; '.join(f"{label}: {', '.join(signals[field])}" for field, label in labels if signals.get(field))
+
+
+def _alert_summary(alerts):
+    return ', '.join(f"{alert['inci_name']} ({alert['screening_reference']})" for alert in alerts)
+
+
+def _fit_notes(fit):
+    """Lines that must stay visible whether or not they changed the band."""
+    notes = []
+    alerts = _alert_summary(fit['screening_alerts'])
+    if alerts:
+        notes.append(('Screening alerts (Annex II references; verify identity and current rules)', alerts))
+    fragrance = _fragrance_summary(fit['fragrance_signals'])
+    if fragrance:
+        signals = fit['fragrance_signals']
+        uncounted = ((signals['declared_allergens'] or signals['essential_oils'])
+                     and 'fragrance_ingredients' not in fit['drivers'] and fit['band'] is not None)
+        hint = (' (allergens and essential oils count only under prefer_fragrance_free or avoid_all_fragrance)'
+                if uncounted else '')
+        notes.append(('Fragrance ingredients', fragrance + hint))
+    return notes
+
+
 def format_fit_text(fit, markdown=False):
     lines = []
     cov = fit['coverage']
@@ -1250,6 +1332,10 @@ def format_fit_text(fit, markdown=False):
     if gaps:
         joined = ', '.join(gaps)
         lines.append(f'- **Unresolved:** {joined}' if markdown else f'Unresolved: {joined}')
+    for label, text in _fit_notes(fit):
+        lines.append(f'- **{label}:** {text}' if markdown else f'{label}: {text}')
+    applied = fit['evidence_applied']
+    lines.append(f'- **Evidence applied:** `{applied}`' if markdown else f'Evidence applied: {applied}')
     lines.append(f"_{fit['limitation']}_" if markdown else fit['limitation'])
     return '\n'.join(lines)
 
@@ -1295,6 +1381,11 @@ def format_compare_text(comparison, markdown=False):
                     f"- **{item['name']}**: withheld (`{item['reason']}`) — "
                     f"matched {cov['matched_inputs']}/{entry['distinct_inputs']} names{gap_note}"
                 )
+        notes = [(entry['name'], label, text) for entry in comparison['results'] for label, text in _fit_notes(entry['fit'])]
+        if notes:
+            lines.append('')
+            lines.append('#### Notes')
+            lines.extend(f"- **{_md_escape(name)}** — {label}: {text}" for name, label, text in notes)
         lines.append('')
         lines.append(f"_{comparison['limitation']}_")
     else:
@@ -1330,6 +1421,11 @@ def format_compare_text(comparison, markdown=False):
                     f"  - {item['name']}: withheld ({item['reason']}) — "
                     f"coverage {cov['matched_inputs']}/{entry['distinct_inputs']}{gap_note}"
                 )
+        notes = [(entry['name'], label, text) for entry in comparison['results'] for label, text in _fit_notes(entry['fit'])]
+        if notes:
+            lines.append('')
+            lines.append('Notes:')
+            lines.extend(f"  - {name} — {label}: {text}" for name, label, text in notes)
         lines.append('')
         lines.append(comparison['limitation'])
     return '\n'.join(lines)
