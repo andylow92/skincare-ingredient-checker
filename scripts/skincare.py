@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 DATABASE = Path(__file__).resolve().parents[1] / 'assets' / 'ingredients.json'
-SHA256 = '30b7adbf07a0877891306b7643a93ddd267b1b6a3cd1d4131823926239df7d02'
+SHA256 = '74400644bb1c513509187936f1a6a6f45322abbb690d2481c6d5722630cf68f9'
 APP_VERSION = '3.0.0'
 # The ingredient report and its pinned snapshot are versioned separately.
 VERSION = '2.2.0'
-DB_VERSION = '2.3.0'
+DB_VERSION = '2.4.0'
 AS_OF = '2026-12-31'
 MAX_BYTES = 512 * 1024
 DB_MAX_BYTES = 4 * 1024 * 1024

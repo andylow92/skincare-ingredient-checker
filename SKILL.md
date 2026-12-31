@@ -77,7 +77,7 @@ Withhold ratings and rankings for single names, no resolved matches, incomplete 
 
 ## Interpret the screening summary
 
-For the 2.3.0 database, levels prioritize **what to check**, not how dangerous an ingredient is. None is a safety percentage or a measure of exposure or product fit, and none converts into a practical rating. Read [DATA.md](DATA.md) before interpreting a flag. Cite each record's `screening_reference` (with `source_url` and `source_entry`) without presenting it as current law or a product-specific warning.
+For the 2.4.0 database, levels prioritize **what to check**, not how dangerous an ingredient is. None is a safety percentage or a measure of exposure or product fit, and none converts into a practical rating. Read [DATA.md](DATA.md) before interpreting a flag. Cite each record's `screening_reference` (with `source_url` and `source_entry`) without presenting it as current law or a product-specific warning.
 
 Read `screening` alongside `coverage`. `highest_level` covers screened matched records only and is `null` when none is screened. `unscreened_matches` counts matched records without a level. `unresolved_max_level` is the strongest level among ambiguous candidates, not a confirmed match.
 
