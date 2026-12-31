@@ -18,24 +18,40 @@ FILES = (
     'assets/ingredients.json', 'scripts/skincare.py',
     'scripts/install.py', 'scripts/build_snapshot.py', 'references/integration.md',
 )
+# Personal skills directories, relative to the home directory, from each host's documentation.
+HOME_SKILLS = {
+    'codex': ('.agents', 'skills'),
+    'claude': ('.claude', 'skills'),
+    'opencode': ('.config', 'opencode', 'skills'),
+    'copilot': ('.copilot', 'skills'),
+    'gemini': ('.gemini', 'skills'),
+    'cursor': ('.cursor', 'skills'),
+    'phantom': ('.eigenoid', 'phantom', 'config', 'skills'),
+}
+HOSTS = (*HOME_SKILLS, 'hermes', 'openclaw', 'custom')
+EXPECTED_DEMO = ('Matched 2 of 3 names.', 'Example fit: 6-7/10 (Caution)')
 
 
-def location(agent, workspace):
+def location(agent, workspace, target_dir=None):
+    if workspace is not None and agent != 'openclaw':
+        raise ValueError('Only OpenClaw accepts a workspace path.')
+    if target_dir is not None and agent != 'custom':
+        raise ValueError('Only the custom host accepts a target directory.')
     if agent == 'openclaw':
         if workspace is None or not workspace.is_dir() or not workspace.is_absolute():
             raise ValueError('OpenClaw needs an existing absolute workspace path.')
-        parent = workspace
+        skills = workspace / 'skills'
+    elif agent == 'custom':
+        if target_dir is None or not target_dir.is_absolute() or not target_dir.is_dir():
+            raise ValueError('The custom host needs --target with an existing absolute skills directory.')
+        skills = target_dir
+    elif agent == 'hermes':
+        skills = Path(os.environ.get('HERMES_HOME') or Path.home() / '.hermes') / 'skills'
     else:
-        if workspace is not None:
-            raise ValueError('Only OpenClaw accepts a workspace path.')
-        home = Path.home()
-        parent = {
-            'codex': home / '.agents', 'claude': home / '.claude',
-            'hermes': Path(os.environ.get('HERMES_HOME') or home / '.hermes'),
-        }[agent]
-    if not parent.is_absolute() or '..' in parent.parts:
-        raise ValueError('Use an absolute, normalized profile or workspace directory.')
-    target = parent / 'skills' / NAME
+        skills = Path.home().joinpath(*HOME_SKILLS[agent])
+    if not skills.is_absolute() or '..' in skills.parts:
+        raise ValueError('Use an absolute, normalized profile, workspace or skills directory.')
+    target = skills / NAME
     if any(p.is_symlink() for p in (target, *target.parents)):
         raise ValueError('Refusing a linked install path. Choose a real directory.')
     if target == SOURCE or target in SOURCE.parents or SOURCE in target.parents:
@@ -80,7 +96,7 @@ def check_owned(folder):
 def verify(folder):
     probe = subprocess.run([sys.executable, '-I', '-S', '-B', str(folder / 'scripts/skincare.py'), 'demo'],
                            cwd=folder, capture_output=True, text=True, timeout=15, check=False)
-    if probe.returncode or 'Matched 2 of 3 names.' not in probe.stdout:
+    if probe.returncode or not all(line in probe.stdout for line in EXPECTED_DEMO):
         raise ValueError('Local check failed. Use an intact, trusted release.')
     return probe.stdout.strip()
 
@@ -139,15 +155,17 @@ def manage(target, action):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('agent', choices=('codex', 'claude', 'hermes', 'openclaw'))
+    parser.add_argument('agent', choices=HOSTS)
     parser.add_argument('action', nargs='?', default='install',
                         choices=('install', 'verify', 'update', 'uninstall'))
     parser.add_argument('--workspace', type=Path, help='Absolute OpenClaw workspace path')
+    parser.add_argument('--target', type=Path,
+                        help='Existing absolute skills directory for the custom host')
     args = parser.parse_args()
     if sys.version_info < (3, 10):
         parser.error('Python 3.10 or later is required.')
     try:
-        manage(location(args.agent, args.workspace), args.action)
+        manage(location(args.agent, args.workspace, args.target), args.action)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f'Skincare Agent: {error}\n')
 

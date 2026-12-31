@@ -237,6 +237,10 @@ Run `pwd -P` from the repository root and substitute that absolute directory for
 
 The transport is newline-delimited UTF-8 JSON-RPC 2.0 over stdin and stdout. Send one object per line. Requests use string or integer IDs. Notifications receive no response. Closing stdin ends the server.
 
+`initialize` accepts only `protocolVersion` (required), `capabilities` and `clientInfo` (plus `_meta`); unknown parameters return `-32602`. `tools/list` returns every tool on one page and never issues a cursor, so any supplied `cursor` returns `-32602`. The server answers `ping`, `tools/list` and `tools/call` sent before `initialize` using the newest protocol behaviour, and a repeated `initialize` renegotiates the protocol for later calls. Clients should still initialize first.
+
+The server also sends policy `instructions` from `initialize` once per session. Tool descriptions stay short and task-specific instead of repeating that policy.
+
 ### Discover and verify the server
 
 1. Verify the executable and absolute script path against the trusted working copy.

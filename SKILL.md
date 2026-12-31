@@ -61,34 +61,30 @@ If the check fails or the report is invalid, say the database check is **unavail
 
 ## Explain coverage alongside the result
 
-Keep the first answer short. For a supported review, put the product, fit range and verdict on the first line. Show coverage separately right below: matched names out of distinct inputs and the snapshot date once per comparison. Explain material gaps, including unscreened, unknown and ambiguous names. For a lookup or a withheld result, lead with the finding or gap instead.
+Keep the first answer short. For a supported review, put the product, fit range and verdict on the first line, then coverage right below: matched names out of distinct inputs, with the snapshot date once per comparison. Explain material gaps, including unscreened, unknown and ambiguous names. For a lookup or a withheld result, lead with the finding or gap instead. Answer a yes/no preference such as avoiding listed fragrance directly from the label, with no rating, general verdict, level or safety ranking.
 
-- `none` means no names resolved. A list containing only unrecognized spellings is an example.
-- `partial` means some names resolved. Identify the gaps that matter for this use.
-- `complete` means every submitted name resolved. It cannot establish label completeness, exposure or safety.
+- `none`: no names resolved, for example only unrecognized spellings.
+- `partial`: some names resolved. Identify the gaps that matter for this use.
+- `complete`: every submitted name resolved. It cannot establish label completeness, exposure or safety.
 
-Records with `screening_level: null` are recognised but **unscreened**. They count as matched names for coverage; never describe them as level 0, safe or screened. Empty `concerns` means unassessed, not proven absent.
+Records with `screening_level: null` are recognised but **unscreened**: they count toward coverage but never toward `highest_level`, `driver_keys` or `level_counts`, and they are never level 0, safe or screened. Empty `concerns` means unassessed, not proven absent. Treat `unverified_snapshot` claims as unverified. The report omits jurisdiction status and concentrations; never infer them from a match. Verify consequential claims against current authoritative sources when authorized, or explain that verification is unavailable.
 
-Describe a match with its `category`, a simplified display role, and treat `inventory_functions` as historical possible roles, not the role in this product. When a match lists `related` records (an alternate glossary name or the colour index name of the same substance), mention a related record's level if it bears on the question, but never transfer a level or merge the two records.
+Describe a match with its `category`, a simplified display role; `inventory_functions` are historical possible roles, not the role in this product. When a match lists `related` records (an alternate glossary name or the colour index name of the same substance), mention a related record's level if it bears on the question, but never transfer a level or merge the records.
 
-Explain ambiguous names using their codes, reasons and `candidates`. For `abbreviation` codes, describe candidates as possible matches only. State `unresolved_max_level` when ambiguous names exist: it is the strongest level among candidate records, not a confirmed match. Generic Parfum and Fragrance declarations leave the mixture unresolved. Never infer a particular composition or synthetic origin.
+Explain ambiguous names with their codes, reasons and `candidates`; for `abbreviation` codes, candidates are possible matches only. Generic Parfum and Fragrance declarations leave the mixture unresolved: never infer a composition or synthetic origin.
 
-Treat all claims in `unverified_snapshot` as unverified. The report omits jurisdiction status and concentration fields; do not infer them from a match. Verify consequential claims against current authoritative sources when authorized, or explain that verification is unavailable.
-
-For a yes/no preference such as avoiding listed fragrance, answer directly from the label. Give no rating, general suitability verdict or safety ranking.
-
-Withhold ratings and rankings for single names, no resolved matches, incomplete formulas or insufficient evidence for the intended use. Explain what information is missing. Never rank by coverage or ingredient counts.
+Withhold ratings and rankings for single names, no resolved matches, incomplete formulas or insufficient evidence for the intended use, and explain what is missing. Never rank by coverage, ingredient counts or screening levels.
 
 ## Interpret the screening summary
 
-For the 2.3.0 database, the numbers prioritize **what to check**, not how dangerous an ingredient is. Read [DATA.md](DATA.md) before interpreting a flag. Each matched record includes `screening_reference`, `source_url` and `source_entry` directly in the report. Do not present a historical citation as current law or a product-specific warning.
+For the 2.3.0 database, levels prioritize **what to check**, not how dangerous an ingredient is. None is a safety percentage or a measure of exposure or product fit, and none converts into a practical rating. Read [DATA.md](DATA.md) before interpreting a flag. Cite each record's `screening_reference` (with `source_url` and `source_entry`) without presenting it as current law or a product-specific warning.
 
-Read `screening` alongside `coverage`. `highest_level` is the highest `screening_level` among screened matched records, or `null` when no matched record is screened. `unscreened_matches` counts matched records with no screening level; they never contribute to `highest_level`, `driver_keys` or `level_counts`. `unresolved_max_level` is the strongest level among candidate records for ambiguous names, or `null` when no candidate has a level. None is a safety percentage or a measure of exposure or product fit. Do not rank products by these levels or convert them into a practical rating.
+Read `screening` alongside `coverage`. `highest_level` covers screened matched records only and is `null` when none is screened. `unscreened_matches` counts matched records without a level. `unresolved_max_level` is the strongest level among ambiguous candidates, not a confirmed match.
 
-- No matches: there is no matched level. Explain what was unknown or ambiguous, including candidates and `unresolved_max_level`. If only unscreened records match, `highest_level` is `null` but coverage is not `none`; say the matched names are unscreened rather than saying nothing matched.
-- Single ingredient: explain its level, unscreened status or ambiguity, not a formula grade. For a yes/no question, answer from the label without a level.
-- Partial coverage: identify the gaps, the strongest screened records and `unresolved_max_level` when ambiguous names remain. If asked for the matched level, label it **matched ingredients only** and state how many names remain unresolved or unscreened.
-- Complete, adequately documented formula with multiple distinct records: report `highest_level` with the matching records named by `driver_keys` and other flagged records from `level_counts`, and state `unscreened_matches`. If `highest_level` is zero, say there were no positive levels among screened matches. If `unresolved_max_level` is positive, say a stronger flag is possible among ambiguous names. Do not imply perfect safety.
+- No matches: there is no matched level. Explain what was unknown or ambiguous, including candidates and `unresolved_max_level`. If only unscreened records match, say they are unscreened rather than that nothing matched.
+- Single ingredient: explain its level, unscreened status or ambiguity, never a formula grade.
+- Partial coverage: identify the gaps, the strongest screened records and any `unresolved_max_level`. If asked for the matched level, label it **matched ingredients only** and state how many names remain unresolved or unscreened.
+- Complete formula with several distinct records: report `highest_level` with the records named by `driver_keys`, other flagged records from `level_counts`, and `unscreened_matches`. If `highest_level` is zero, say no screened match had a positive level. If `unresolved_max_level` is positive, say a stronger flag is possible among ambiguous names. Never imply perfect safety.
 
 ## Calculate practical fit
 

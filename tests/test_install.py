@@ -36,11 +36,18 @@ class InstallerTests(unittest.TestCase):
     def test_install_verify_update_and_remove_for_each_host(self):
         workspace = self.home / 'my workspace'
         workspace.mkdir()
-        for host, parent in [('codex', '.agents'), ('claude', '.claude'),
-                             ('hermes', 'selected profile'), ('openclaw', 'my workspace')]:
+        custom = self.home / 'custom skills'
+        custom.mkdir()
+        hosts = [
+            ('codex', [], self.home / '.agents' / 'skills'),
+            ('claude', [], self.home / '.claude' / 'skills'),
+            ('hermes', [], self.home / 'selected profile' / 'skills'),
+            ('openclaw', ['--workspace', str(workspace)], workspace / 'skills'),
+            ('custom', ['--target', str(custom)], custom),
+        ]
+        for host, options, skills in hosts:
             with self.subTest(host=host):
-                options = ['--workspace', str(workspace)] if host == 'openclaw' else []
-                target = self.home / parent / 'skills' / NAME
+                target = skills / NAME
                 self.invoke(host, *options)
                 self.assertIn('Already installed', self.invoke(host, *options).stdout)
                 self.invoke(host, 'verify', *options)
@@ -67,6 +74,46 @@ class InstallerTests(unittest.TestCase):
                 self.assertFalse(target.exists())
                 self.assertEqual(sibling.read_text(), 'keep')
         self.assertFalse((self.home / '.hermes').exists())
+
+    def test_documented_host_presets(self):
+        presets = {
+            'opencode': self.home / '.config' / 'opencode' / 'skills',
+            'copilot': self.home / '.copilot' / 'skills',
+            'gemini': self.home / '.gemini' / 'skills',
+            'cursor': self.home / '.cursor' / 'skills',
+            'phantom': self.home / '.eigenoid' / 'phantom' / 'config' / 'skills',
+        }
+        for host, skills in presets.items():
+            with self.subTest(host=host):
+                result = self.invoke(host)
+                self.assertIn(str(skills / NAME), result.stdout)
+                self.assertEqual((skills / NAME / 'SKILL.md').read_bytes(), (ROOT / 'SKILL.md').read_bytes())
+                self.invoke(host, 'verify')
+                self.invoke(host, 'uninstall')
+                self.assertFalse((skills / NAME).exists())
+
+    def test_custom_target_rules(self):
+        self.invoke('custom', bad=True)
+        self.invoke('custom', '--target', 'relative/skills', bad=True)
+        self.invoke('custom', '--target', str(self.home / 'missing'), bad=True)
+        self.invoke('custom', '--target', str(ROOT), bad=True)
+        self.invoke('codex', '--target', str(self.home), bad=True)
+        self.invoke('custom', '--workspace', str(self.home), bad=True)
+        self.assertFalse((ROOT / NAME).exists())
+        self.assertFalse((self.home / '.agents').exists())
+
+    def test_verify_requires_the_expected_example_fit(self):
+        self.invoke('hermes')
+        source = self.home / 'tampered release'
+        shutil.copytree(self.home / 'selected profile' / 'skills' / NAME, source)
+        checker = source / 'scripts' / 'skincare.py'
+        text = checker.read_text(encoding='utf-8')
+        self.assertIn("Example fit: {low}-{high}/10", text)
+        checker.write_text(text.replace("Example fit: {low}-{high}/10", "Example fit: {high}-{low}/10"),
+                           encoding='utf-8')
+        installer = source / 'scripts' / 'install.py'
+        self.invoke('claude', script=installer, bad=True)
+        self.assertFalse((self.home / '.claude' / 'skills' / NAME).exists())
 
     def test_unmanaged_and_modified_directories_stay_intact(self):
         target = self.home / '.agents' / 'skills' / NAME
