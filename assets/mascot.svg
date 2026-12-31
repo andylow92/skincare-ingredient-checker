@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1250" width="512" height="512" role="img" aria-labelledby="mascot-title">
+  <title id="mascot-title">Skincare Agent mascot: a mint droplet with a visor whose eyes look around, next to a yellow star</title>
+  <style>
+    .eyes { animation: look 8s ease-in-out infinite; }
+    .eye { transform-box: fill-box; transform-origin: center; animation: blink 8s linear infinite; }
+    .star { transform-box: fill-box; transform-origin: center; animation: twinkle 8s ease-in-out infinite; }
+    @keyframes look {
+      0%, 20% { transform: translate(0, 0); }
+      24%, 40% { transform: translate(-28px, 0); }
+      44%, 57% { transform: translate(28px, 0); }
+      61%, 74% { transform: translate(28px, 18px); }
+      79%, 100% { transform: translate(0, 0); }
+    }
+    @keyframes blink {
+      0%, 13.5%, 15.5%, 87%, 89%, 100% { transform: scaleY(1); }
+      14.5%, 88% { transform: scaleY(0.1); }
+    }
+    @keyframes twinkle {
+      0%, 62%, 72%, 100% { transform: scale(1) rotate(0deg); }
+      66% { transform: scale(1.1) rotate(-8deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eyes, .eye, .star { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="body-fill" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#8af7e0"/>
+      <stop offset="1" stop-color="#6defd3"/>
+    </linearGradient>
+    <path id="body-shape" d="M790 168C845 160 870 205 830 240C780 285 750 330 760 375C770 440 850 520 900 610C950 700 970 830 930 940C880 1070 720 1140 560 1138C400 1135 270 1060 220 940C180 840 195 720 240 615C300 480 420 365 540 275C640 205 720 172 790 168Z"/>
+    <polygon id="star-shape" points="872,810 927.8,891.1 1022.3,919.2 962.4,997.4 964.9,1095.8 872,1063 779.1,1095.8 781.6,997.4 721.7,919.2 816.2,891.1"/>
+    <clipPath id="body-clip">
+      <use href="#body-shape"/>
+    </clipPath>
+  </defs>
+
+  <g fill="none" stroke="#490a3d" stroke-width="65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M124 322V217A85 85 0 0 1 209 132H340"/>
+    <path d="M910 132H1041A85 85 0 0 1 1126 217V322"/>
+    <path d="M124 968V1073A85 85 0 0 0 209 1158H310"/>
+    <path d="M1126 968V1073A85 85 0 0 1 1041 1158H945"/>
+  </g>
+
+  <use href="#body-shape" fill="url(#body-fill)"/>
+  <path clip-path="url(#body-clip)" fill="#14d5bd" d="M250 930C380 1030 600 1070 790 990L900 1300H150Z"/>
+  <path d="M406 492C424 440 478 394 530 366C562 349 584 386 557 409C514 444 487 471 463 506C441 539 396 526 406 492Z" fill="#f9fcfb"/>
+
+  <rect x="300" y="563" width="562" height="222" rx="111" fill="#490a3d"/>
+  <g class="eyes" fill="#c7f8c7">
+    <rect class="eye" x="432" y="606" width="62" height="134" rx="31"/>
+    <rect class="eye" x="674" y="606" width="62" height="134" rx="31"/>
+  </g>
+
+  <g fill="#f77aa0">
+    <ellipse cx="373" cy="842" rx="60" ry="40"/>
+    <ellipse cx="725" cy="842" rx="60" ry="40"/>
+  </g>
+  <path d="M508 832C512 872 540 886 557 886C574 886 602 872 606 832" fill="none" stroke="#490a3d" stroke-width="26" stroke-linecap="round"/>
+
+  <use href="#body-shape" fill="none" stroke="#490a3d" stroke-width="40" stroke-linejoin="round"/>
+
+  <g class="star" stroke-linejoin="round">
+    <use href="#star-shape" fill="#490a3d" stroke="#490a3d" stroke-width="88"/>
+    <use href="#star-shape" fill="#fddf4e" stroke="#fddf4e" stroke-width="24"/>
+  </g>
+</svg>

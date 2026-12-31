@@ -53,6 +53,8 @@ class InstallerTests(unittest.TestCase):
                 self.invoke(host, 'verify', *options)
                 self.invoke(host, 'update', *options)
                 self.assertEqual((target / 'SKILL.md').read_bytes(), (ROOT / 'SKILL.md').read_bytes())
+                self.assertEqual((target / 'assets' / 'mascot.svg').read_bytes(),
+                                 (ROOT / 'assets' / 'mascot.svg').read_bytes())
                 self.assertFalse((target / '.git').exists())
                 self.assertFalse((target / 'tests').exists())
                 checker = target / 'scripts' / 'skincare.py'

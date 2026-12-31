@@ -22,6 +22,7 @@ Key files:
 - `scripts/build_snapshot.py` — Reproducible offline builder for `assets/ingredients.json` from 4 pinned EUR-Lex XHTML editions.
 - `scripts/install.py` — Safe staged installer/verifier/updater/uninstaller for supported agent skill directories.
 - `assets/ingredients.json` — SHA-256-pinned ingredient database snapshot.
+- `assets/mascot.svg` — README mascot with CSS-only eye animation (no scripts; honors reduced motion), shipped in the installed bundle.
 - `SKILL.md` — Runtime behavior and reporting rules for AI agents using the installed skill.
 - `references/integration.md` — Authoritative CLI, MCP, report schema, and fit calculator contract.
 - `DATA.md` & `SECURITY.md` — Provenance, EU reuse attribution, SHA-256 pin, and privacy/security rules.

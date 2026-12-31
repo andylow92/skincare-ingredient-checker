@@ -245,7 +245,7 @@ The server also sends policy `instructions` from `initialize` once per session. 
 
 1. Verify the executable and absolute script path against the trusted working copy.
 2. Send `initialize`. Supported protocol versions are `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. An unsupported version receives `2025-11-25`. Continue only if the client supports the negotiated version.
-3. Verify `serverInfo.name` is `skincare-agent` and `serverInfo.version` is `2.2.0`. Send `notifications/initialized`, then `tools/list`.
+3. Verify `serverInfo.name` is `skincare-agent` and `serverInfo.version` is `3.0.0`. Send `notifications/initialized`, then `tools/list`.
 4. Verify that `analyze_ingredients` requires `ingredients` and `get_ingredient_info` requires `ingredient`, with the types and bounds in [request limits](#request-limits). Check `calculate_product_fit` against the [calculator contract](#product-fit-calculator) and `compare_products` against the [comparison contract](#side-by-side-comparison-compare--compare_products). All four input schemas require `additionalProperties: false`.
 5. From protocol `2025-06-18` onward, verify the `outputSchema` for each tool: the ingredient report for lookups, the fit result for `calculate_product_fit` and the comparison result for `compare_products`.
 

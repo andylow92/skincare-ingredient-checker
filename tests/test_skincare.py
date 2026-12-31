@@ -1131,7 +1131,7 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual([r['id'] for r in replies], [0, 1, 2, 3, 4, 'ping', 6, 7, 8])
         self.assertEqual([r['result']['protocolVersion'] for r in replies[:5]],
                          versions[:4] + [versions[0]])
-        self.assertEqual(replies[0]['result']['serverInfo']['version'], '2.2.0')
+        self.assertEqual(replies[0]['result']['serverInfo']['version'], '3.0.0')
         self.assertIn('tools', replies[0]['result']['capabilities'])
         self.assertTrue(replies[0]['result']['instructions'])
         self.assertEqual(replies[5]['result'], {})
@@ -1234,7 +1234,7 @@ class SkincareTests(unittest.TestCase):
             proc = self.run_raw(flag)
             self.assertEqual(proc.returncode, 0)
             self.assertEqual(proc.stderr, b'')
-            self.assertIn('Skincare Agent 2.2.0', proc.stdout.decode('utf-8'))
+            self.assertIn('Skincare Agent 3.0.0', proc.stdout.decode('utf-8'))
             self.assertIn('database 2.3.0', proc.stdout.decode('utf-8'))
         for subcmd in ('check', 'score', 'compare', 'demo', 'mcp'):
             with self.subTest(subcmd=subcmd):

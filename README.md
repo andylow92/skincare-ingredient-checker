@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/mascot.svg" width="200" alt="Skincare Agent mascot: a mint droplet whose eyes look around behind a dark visor, next to a yellow star">
+</p>
+
 # Skincare score calculator and ingredient checker for AI agents
 
 Use **Skincare Agent** to compare products like moisturizers, cleansers and face oils. Paste the full ingredient list and tell your agent how you’ll use the product. You get a **fit score out of 10**, a verdict and the reasons behind it.
@@ -6,7 +10,7 @@ In [this comparison](#try-a-comparison), one face oil scores **8–9/10** and th
 
 [Install the skill](#ask-your-agent-to-install-it) · [Use the calculator](#how-to-use-the-calculator) · [Compare two products](#try-a-comparison) · [Run it in a terminal](#try-it-without-installing)
 
-The [skincare-agent skill](SKILL.md) works with Codex, Claude Code, Hermes and OpenClaw. It combines an offline skincare ingredient checker, an [INCI decoder](#what-the-results-mean) and a product fit calculator. You can also look up cosmetic ingredients or check a label for fragrance without scoring it.
+The [skincare-agent skill](SKILL.md) works with Codex, Claude Code, OpenCode, GitHub Copilot, Gemini CLI, Cursor, Phantom, Hermes, OpenClaw and any agent that reads a skills directory. It combines an offline skincare ingredient checker, an [INCI decoder](#what-the-results-mean) and a product fit calculator. You can also look up cosmetic ingredients or check a label for fragrance without scoring it.
 
 The [Python CLI](references/integration.md#cli) (`score`) and [local MCP server](references/integration.md#mcp-over-stdio) (`calculate_product_fit`) use the same [scoring rules](references/integration.md#product-fit-calculator). Both run on Python 3.10 or later without an account, API key or extra packages.
 
@@ -36,7 +40,7 @@ Copy this request into your agent:
 
 > Install Skincare Agent from <https://github.com/andylow92/skincare-ingredient-checker> using the setup rules in the README. Verify the installed copy, then tell me where it’s installed and whether you can find the skill. Don’t replace existing work or change my settings.
 
-If you already extracted the [release ZIP](https://github.com/andylow92/skincare-ingredient-checker/releases/tag/v2.2.0), substitute the folder path for the repository URL. Start a fresh session after installation. If your agent can’t run local commands, [try the calculator yourself](#try-it-without-installing).
+If you already extracted the [release ZIP](https://github.com/andylow92/skincare-ingredient-checker/releases/tag/v3.0.0), substitute the folder path for the repository URL. Start a fresh session after installation. If your agent can’t run local commands, [try the calculator yourself](#try-it-without-installing).
 
 ## Try a comparison
 
@@ -59,13 +63,13 @@ The December 31, 2026 database matches 2 of 2 names for A and 2 of 3 for B. It r
 
 ## Try it without installing
 
-Download and extract [skincare-agent-2.2.0.zip](https://github.com/andylow92/skincare-ingredient-checker/releases/download/v2.2.0/skincare-agent-2.2.0.zip) or use a trusted checkout. Open a terminal in the folder containing this README. With Python 3.10 or later, run:
+Download and extract [skincare-agent-3.0.0.zip](https://github.com/andylow92/skincare-ingredient-checker/releases/download/v3.0.0/skincare-agent-3.0.0.zip) or use a trusted checkout. Open a terminal in the folder containing this README. With Python 3.10 or later, run:
 
 ```sh
 python3 -I -B scripts/skincare.py demo
 ```
 
-Expect `Skincare Agent 2.2.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. If you see 2.1.0, switch to the 2.2.0 folder. If you also installed the skill, [update it](#verify-update-or-remove).
+Expect `Skincare Agent 3.0.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. If you see an older version, switch to the 3.0.0 folder. If you also installed the skill, [update it](#verify-update-or-remove).
 
 ### Calculate a product score
 
