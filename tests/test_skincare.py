@@ -848,11 +848,31 @@ class SkincareTests(unittest.TestCase):
                 self.assertIn('Never rank by coverage', guidance)
                 self.assertIn('single name', guidance)
                 structured = version in ('2025-06-18', '2025-11-25', 'unknown')
+                expected_outputs = {
+                    'analyze_ingredients': {
+                        'schema_version', 'database', 'distinct_inputs', 'coverage',
+                        'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
+                    },
+                    'get_ingredient_info': {
+                        'schema_version', 'database', 'distinct_inputs', 'coverage',
+                        'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
+                    },
+                    'calculate_product_fit': {
+                        'rubric', 'band', 'verdict', 'reason', 'drivers', 'limitation',
+                    },
+                    'compare_products': {
+                        'schema_version', 'rubric', 'database', 'fragrance_preference',
+                        'results', 'ranking', 'unranked', 'limitation',
+                    },
+                }
                 for tool in listing['result']['tools']:
-                    is_fit = tool['name'] == 'calculate_product_fit'
-                    if is_fit:
+                    name = tool['name']
+                    self.assertFalse(tool['inputSchema']['additionalProperties'])
+                    if name == 'calculate_product_fit':
                         self.assertEqual(set(tool['inputSchema']['required']), set(fit_request()))
-                        self.assertFalse(tool['inputSchema']['additionalProperties'])
+                    elif name == 'compare_products':
+                        self.assertEqual(set(tool['inputSchema']['required']),
+                                         {'fragrance_preference', 'products'})
                     else:
                         self.assertIn('coverage', tool['description'].lower())
                     if version == '2024-11-05':
@@ -864,12 +884,7 @@ class SkincareTests(unittest.TestCase):
                         schema = tool['outputSchema']
                         self.assertEqual(schema['type'], 'object')
                         self.assertFalse(schema['additionalProperties'])
-                        self.assertEqual(set(schema['required']), {
-                            'rubric', 'band', 'verdict', 'reason', 'drivers', 'limitation',
-                        } if is_fit else {
-                            'schema_version', 'database', 'distinct_inputs', 'coverage',
-                            'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
-                        })
+                        self.assertEqual(set(schema['required']), expected_outputs[name])
                     else:
                         self.assertNotIn('outputSchema', tool)
 
@@ -896,7 +911,7 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual(replies[5]['result'], {})
         tools = {t['name']: t for t in replies[6]['result']['tools']}
         self.assertEqual(set(tools), {'analyze_ingredients', 'get_ingredient_info',
-                                      'calculate_product_fit'})
+                                      'calculate_product_fit', 'compare_products'})
         for tool in tools.values():
             self.assertIn('outputSchema', tool)
         self.assertEqual(tools['analyze_ingredients']['inputSchema']['properties']
@@ -939,6 +954,289 @@ class SkincareTests(unittest.TestCase):
             self.assertIn('error', json.loads(reply['result']['content'][0]['text']))
             self.assertNotIn('structuredContent', reply['result'])
         self.assertEqual(replies[-1], {'jsonrpc': '2.0', 'id': 11, 'result': {}})
+
+    def run_raw(self, *args, data=b'', script=SCRIPT):
+        return subprocess.run(
+            [sys.executable, '-I', '-B', str(script), *args],
+            input=data, capture_output=True, cwd=self.work, timeout=10, check=False,
+        )
+
+    def test_cli_help_and_version(self):
+        for flag in ('--help', '-h'):
+            proc = self.run_raw(flag)
+            self.assertEqual(proc.returncode, 0)
+            self.assertEqual(proc.stderr, b'')
+            text = proc.stdout.decode('utf-8')
+            for subcmd in ('check', 'score', 'compare', 'demo', 'mcp'):
+                self.assertIn(subcmd, text)
+        for flag in ('--version', '-V'):
+            proc = self.run_raw(flag)
+            self.assertEqual(proc.returncode, 0)
+            self.assertEqual(proc.stderr, b'')
+            self.assertIn('Skincare Agent 2.2.0', proc.stdout.decode('utf-8'))
+            self.assertIn('database 2.2.0', proc.stdout.decode('utf-8'))
+        for subcmd in ('check', 'score', 'compare', 'demo', 'mcp'):
+            with self.subTest(subcmd=subcmd):
+                proc = self.run_raw(subcmd, '--help')
+                self.assertEqual(proc.returncode, 0)
+                self.assertEqual(proc.stderr, b'')
+                self.assertIn(f'skincare.py {subcmd}', proc.stdout.decode('utf-8'))
+
+    def test_raw_label_parser_and_check_cli(self):
+        parse = runpy.run_path(str(SCRIPT))['parse_label_text']
+        cases = [
+            (
+                'Ingredients: Aqua, Glycerin, Polysorbate 20, 1,2-Hexanediol, 1,3-Benzenediol, '
+                'Benzene-1,4-diol, Diethylhexyl 2,6-Naphthalate, Tocopherol.',
+                ['Aqua', 'Glycerin', 'Polysorbate 20', '1,2-Hexanediol', '1,3-Benzenediol',
+                 'Benzene-1,4-diol', 'Diethylhexyl 2,6-Naphthalate', 'Tocopherol'],
+            ),
+            (
+                'INCI: Polysorbate 20,1,2-Hexanediol; PEG-40, 1,2-Hexanediol • Alcohol Denat.',
+                ['Polysorbate 20', '1,2-Hexanediol', 'PEG-40', '1,2-Hexanediol', 'Alcohol Denat.'],
+            ),
+            (
+                '1, 2-Hexanediol, Hydrogenated Poly(C6-14 Olefin), Diethylamino Hydroxybenzoyl\nHexyl Benzoate',
+                ['1, 2-Hexanediol', 'Hydrogenated Poly(C6-14 Olefin)',
+                 'Diethylamino Hydroxybenzoyl Hexyl Benzoate'],
+            ),
+            (
+                'Aqua\nGlycerin\n- 1,2-Hexanediol\n• Parfum\n',
+                ['Aqua', 'Glycerin', '1,2-Hexanediol', 'Parfum'],
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw[:50]):
+                parsed, err = parse(raw)
+                self.assertIsNone(err)
+                self.assertEqual(parsed, expected)
+
+        label = 'Full Ingredients: Aqua / Water / Eau, Glycerin, Polysorbate 20, 1,2-Hexanediol, Parfum.'
+        from_text = self.cli(b'', 'check', '--text', label)
+        self.assert_coverage(from_text, 'partial', matched=4, ambiguous=1, unique=4)
+        self.assertEqual([m['key'] for m in from_text['matches']],
+                         ['aqua', 'glycerin', 'polysorbate_20', '1_2_hexanediol'])
+
+        label_file = self.work / 'label.txt'
+        label_file.write_text(label, encoding='utf-8')
+        self.assertEqual(self.cli(b'', 'check', '--file', str(label_file)), from_text)
+        self.assertEqual(self.cli(label.encode('utf-8'), 'check', '--label-stdin'), from_text)
+
+        single = self.cli(b'', 'check', '--ingredient', 'Retinol')
+        self.assertEqual(single, self.cli({'ingredient': 'Retinol'}))
+
+        # Error cases: conflicting flags, empty label, missing file, oversized file.
+        self.cli(b'', 'check', '--text', 'Aqua', '--ingredient', 'Aqua', bad=True)
+        self.cli(b'', 'check', '--text', '   ', bad=True)
+        self.cli(b'', 'check', '--file', str(self.work / 'missing.txt'), bad=True)
+        big_file = self.work / 'big.txt'
+        big_file.write_bytes(b'A' * (512 * 1024 + 10))
+        self.cli(b'', 'check', '--file', str(big_file), bad=True)
+
+    def test_cli_output_formats_and_pretty_json(self):
+        proc = self.run_raw('--pretty', data=encoded({'ingredients': ['Aqua', 'Retinol']}))
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stderr, b'')
+        raw_out = proc.stdout.decode('utf-8')
+        self.assertIn('\n  "schema_version": "2.0.0"', raw_out)
+        self.assertEqual(json.loads(raw_out), self.cli({'ingredients': ['Aqua', 'Retinol']}))
+
+        for fmt in ('text', 'markdown'):
+            with self.subTest(fmt=fmt):
+                check_proc = self.run_raw(
+                    'check', '--text', 'Aqua, Retinol, Parfum, MysteryName', '--format', fmt,
+                )
+                self.assertEqual(check_proc.returncode, 0)
+                self.assertEqual(check_proc.stderr, b'')
+                out = check_proc.stdout.decode('utf-8')
+                self.assertIn('Retinol', out)
+                self.assertIn('level 3', out)
+                self.assertIn('unscreened', out.lower())
+                self.assertIn('Parfum', out)
+                self.assertIn('MysteryName', out)
+
+                fit_proc = self.run_raw(
+                    'score', '--text', 'Squalane, Tocopherol, Parfum', '--complete',
+                    '--use', 'match', '--formula', 'match', '--fragrance', 'prefer_unlisted',
+                    '--format', fmt,
+                )
+                self.assertEqual(fit_proc.returncode, 0)
+                fit_out = fit_proc.stdout.decode('utf-8')
+                self.assertIn('Caution', fit_out)
+                self.assertIn('listed_fragrance', fit_out)
+
+                withheld_proc = self.run_raw(
+                    'score', '--text', 'Squalane, Tocopherol', '--incomplete',
+                    '--use', 'match', '--formula', 'match', '--format', fmt,
+                )
+                self.assertEqual(withheld_proc.returncode, 0)
+                self.assertIn('incomplete_label', withheld_proc.stdout.decode('utf-8'))
+
+        bad_pretty = self.run_raw('check', '--text', 'Aqua', '--format', 'text', '--pretty')
+        self.assertEqual(bad_pretty.returncode, 1)
+        self.assertIn('Error:', bad_pretty.stdout.decode('utf-8'))
+
+    def test_score_cli_flags_and_interactive(self):
+        expected = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Parfum']), 'score')
+        via_flags = self.cli(
+            b'', 'score', '--text', 'Squalane, Tocopherol, Parfum.', '--complete',
+            '--use', 'match', '--formula', 'match', '--fragrance', 'prefer_unlisted',
+            '--evidence', 'supported',
+        )
+        self.assertEqual(via_flags, expected)
+
+        incomplete = self.cli(
+            b'', 'score', '--text', 'Squalane, Tocopherol', '--incomplete',
+            '--use', 'match', '--formula', 'match',
+        )
+        self.assertEqual(incomplete['reason'], 'incomplete_label')
+        self.assertIsNone(incomplete['band'])
+
+        # Missing required flags rejected cleanly.
+        self.cli(b'', 'score', '--text', 'Squalane, Tocopherol', '--use', 'match', '--formula', 'match', bad=True)
+        self.cli(b'', 'score', '--text', 'Squalane, Tocopherol', '--complete', '--use', 'match', bad=True)
+        self.cli(b'', 'score', '--complete', '--use', 'match', '--formula', 'match', bad=True)
+
+        # Interactive mode with invalid choice re-prompting, default JSON override, and EOF handling.
+        answers = b'Squalane, Tocopherol, Parfum\ny\ninvalid_choice\nmatch\nmatch\nprefer_unlisted\n\n'
+        proc = self.run_raw('score', '--interactive', data=answers)
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn('6-7/10 (Caution)', proc.stdout.decode('utf-8'))
+        self.assertIn('Please choose one of:', proc.stderr.decode('utf-8'))
+
+        proc_json = self.run_raw('score', '--interactive', '--format', 'json',
+                                 data=b'Squalane, Tocopherol, Parfum\ny\nmatch\nmatch\nprefer_unlisted\nsupported\n')
+        self.assertEqual(proc_json.returncode, 0)
+        self.assertEqual(json.loads(proc_json.stdout), expected)
+
+        proc_eof = self.run_raw('score', '--interactive', '--format', 'json', data=b'Squalane, Tocopherol\n')
+        self.assertEqual(proc_eof.returncode, 1)
+        self.assertIn('error', json.loads(proc_eof.stdout))
+
+    def test_compare_products_ranking_ties_unranked_and_mcp_parity(self):
+        payload = {
+            'fragrance_preference': 'prefer_unlisted',
+            'products': [
+                {
+                    'name': 'Oil A', 'ingredients': ['Squalane', 'Tocopherol'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+                {
+                    'name': 'Oil B', 'ingredients': ['Squalane', 'Tocopherol', 'Parfum'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+            ],
+        }
+        result = self.cli(payload, 'compare')
+        self.assertEqual(result['schema_version'], '1.0.0')
+        self.assertEqual(result['rubric'], 'subjective-fit-v1')
+        self.assertEqual(result['ranking'], [
+            {'rank': 1, 'name': 'Oil A', 'band': [8, 9], 'verdict': 'Likely fine', 'tied': False},
+            {'rank': 2, 'name': 'Oil B', 'band': [6, 7], 'verdict': 'Caution', 'tied': False},
+        ])
+        self.assertEqual(result['unranked'], [])
+
+        # Flag mode (--product and --product-file) matches JSON stdin exactly.
+        file_b = self.work / 'oil_b.txt'
+        file_b.write_text('Squalane, Tocopherol, Parfum.', encoding='utf-8')
+        via_flags = self.cli(
+            b'', 'compare', '--product', 'Oil A=Squalane, Tocopherol',
+            '--product-file', f'Oil B={file_b}', '--complete', '--fragrance', 'prefer_unlisted',
+        )
+        self.assertEqual(via_flags, result)
+
+        # Ties (competition ranking 1, 1, 3), unranked withheld item, and no coverage/level tie-breaking.
+        complex_payload = {
+            'fragrance_preference': 'prefer_unlisted',
+            'products': [
+                {
+                    'name': 'Simple', 'ingredients': ['Squalane', 'Tocopherol'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+                {
+                    'name': 'FlaggedTie', 'ingredients': ['Aqua', 'Glycerin', 'Retinol', 'Phenoxyethanol'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+                {
+                    'name': 'Fragrant', 'ingredients': ['Squalane', 'Tocopherol', 'Parfum'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+                {
+                    'name': 'Incomplete', 'ingredients': ['Squalane', 'Tocopherol'],
+                    'label_complete': False, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match',
+                },
+            ],
+        }
+        multi = self.cli(complex_payload, 'compare')
+        self.assertEqual([(r['rank'], r['name'], r['tied']) for r in multi['ranking']], [
+            (1, 'Simple', True), (1, 'FlaggedTie', True), (3, 'Fragrant', False),
+        ])
+        self.assertEqual(multi['unranked'], [{'name': 'Incomplete', 'reason': 'incomplete_label'}])
+        self.assertIsNone(multi['results'][3]['rank'])
+
+        # Limited-evidence conflict [0, 3] must NOT outrank supported conflict [0, 2].
+        conflicts = self.cli({
+            'fragrance_preference': 'none',
+            'products': [
+                {
+                    'name': 'SupportedAvoid', 'ingredients': ['Squalane', 'Tocopherol'],
+                    'label_complete': True, 'evidence': 'supported', 'use_fit': 'conflict', 'formula_fit': 'match',
+                },
+                {
+                    'name': 'LimitedAvoid', 'ingredients': ['Squalane', 'Tocopherol'],
+                    'label_complete': True, 'evidence': 'limited', 'use_fit': 'conflict', 'formula_fit': 'match',
+                },
+            ],
+        }, 'compare')
+        self.assertEqual([(r['rank'], r['name'], r['band'], r['tied']) for r in conflicts['ranking']], [
+            (1, 'SupportedAvoid', [0, 2], True), (1, 'LimitedAvoid', [0, 3], True),
+        ])
+
+        # Human-readable compare formats.
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw('compare', '--format', fmt, data=encoded(complex_payload))
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('#1 (tie)', out)
+            self.assertIn('FlaggedTie', out)
+            self.assertIn('Incomplete', out)
+            self.assertIn('incomplete_label', out)
+
+        # MCP parity across protocol versions.
+        for version in ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'):
+            with self.subTest(version=version):
+                replies = self.mcp(
+                    request(1, 'initialize', protocolVersion=version),
+                    call(2, 'compare_products', payload),
+                    call(3, 'compare_products', {'fragrance_preference': 'none', 'products': [payload['products'][0]]}),
+                )
+                ok = replies[1]['result']
+                self.assertFalse(ok['isError'])
+                self.assertEqual(json.loads(ok['content'][0]['text']), result)
+                if version >= '2025-06-18':
+                    self.assertEqual(ok['structuredContent'], result)
+                else:
+                    self.assertNotIn('structuredContent', ok)
+                err = replies[2]['result']
+                self.assertTrue(err['isError'])
+                self.assertNotIn('structuredContent', err)
+
+        # Invalid compare payloads and flag errors.
+        bad_payloads = [
+            {},
+            {'fragrance_preference': 'none', 'products': [payload['products'][0]]},
+            {'fragrance_preference': 'none', 'products': [{**payload['products'][0], 'name': f'P{i}'} for i in range(11)]},
+            {'fragrance_preference': 'none', 'products': [payload['products'][0], {**payload['products'][1], 'name': ' oil a '}]},
+            {'fragrance_preference': 'guess', 'products': payload['products']},
+            {'fragrance_preference': 'none', 'products': [payload['products'][0], {**payload['products'][1], 'ingredients': ['']}]},
+            {'fragrance_preference': 'none', 'products': payload['products'], 'extra': True},
+        ]
+        for bad in bad_payloads:
+            with self.subTest(bad=repr(bad)[:80]):
+                self.cli(bad, 'compare', bad=True)
+        self.cli(b'', 'compare', '--product', 'MissingEquals', '--product', 'B=Aqua, Glycerin', '--complete', bad=True)
+        self.cli(b'', 'compare', '--product', 'A=Aqua, Glycerin', '--product', 'B=Squalane, Tocopherol', bad=True)
+        self.cli(b'', 'compare', '--fragrance', 'prefer_unlisted', bad=True)
 
 
 if __name__ == '__main__':

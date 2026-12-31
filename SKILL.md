@@ -110,4 +110,4 @@ Require `rubric: subjective-fit-v1` and a valid [calculator result](references/i
 
 Show the returned band as **subjective fit, 6–7/10** (example), the verdict for this use, up to four reasons and the main uncertainty. Explain the `drivers` in plain language. Higher means closer fit, not safer. Avoid guarantees, blanket avoidance advice and clinical or legal conclusions.
 
-Compare like uses with the same criteria. Keep a running ranking of supported products within the conversation, preserve ties where differences are weak and leave unsupported products unranked. Explain meaningful differences and reassess all candidates when the user's criteria change.
+Compare like uses with the same criteria. For 2–10 products, you may call `compare_products` (or `['python3', '-I', '-B', 'scripts/skincare.py', 'compare']` with JSON on stdin) after inspecting each formula’s `analyze_ingredients` report. Keep a running ranking of supported products within the conversation, preserve ties where differences are weak and leave unsupported products unranked. Explain meaningful differences and reassess all candidates when the user's criteria change.

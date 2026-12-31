@@ -1,5 +1,6 @@
 '''Offline skincare label screening and product fit scoring for the CLI and MCP.'''
 
+import argparse
 import hashlib
 import json
 import math
@@ -299,33 +300,54 @@ def load_database():
     return records, synonyms, exact
 
 
-def evaluate(payload, expected=None) -> dict:
-    shape_error = {'error': 'Supply exactly one field, ingredient or ingredients.'}
-    if not isinstance(payload, dict) or len(payload) != 1:
-        return shape_error
-    field, values = next(iter(payload.items()))
-    if field not in ('ingredient', 'ingredients'):
-        return shape_error
-    if expected is not None and field != expected:
-        return {'error': f'This tool requires the {expected} field.'}
-    if field == 'ingredient':
-        values = [values]
+def valid_text(value, max_chars=MAX_CHARS):
+    return (isinstance(value, str) and len(value) <= max_chars and bool(value.strip())
+            and not any(unicodedata.category(c) in ('Cc', 'Cf', 'Cs', 'Zl', 'Zp') for c in value))
+
+
+def validate_ingredients_list(values):
     if not isinstance(values, list) or not 1 <= len(values) <= MAX_ITEMS:
-        return {'error': f'Provide an array of 1 to {MAX_ITEMS} ingredient names.'}
+        return None, {'error': f'Provide an array of 1 to {MAX_ITEMS} ingredient names.'}
     names = {}
     for index, name in enumerate(values, 1):
-        if (not isinstance(name, str) or len(name) > MAX_CHARS or not name.strip()
-                or any(unicodedata.category(c) in ('Cc', 'Cf', 'Cs', 'Zl', 'Zp') for c in name)):
-            return {'error': (
+        if not valid_text(name, MAX_CHARS):
+            return None, {'error': (
                 f'Item {index} must be nonblank text of at most {MAX_CHARS} characters '
                 'without control or format characters.'
             )}
         names.setdefault(name.lower().strip(), name)
+    return names, None
 
+
+def validate_lookup_payload(payload, expected=None):
+    shape_error = {'error': 'Supply exactly one field, ingredient or ingredients.'}
+    if not isinstance(payload, dict) or len(payload) != 1:
+        return None, shape_error
+    field, values = next(iter(payload.items()))
+    if field not in ('ingredient', 'ingredients'):
+        return None, shape_error
+    if expected is not None and field != expected:
+        return None, {'error': f'This tool requires the {expected} field.'}
+    if field == 'ingredient':
+        values = [values]
+    return validate_ingredients_list(values)
+
+
+def safe_load_database():
     try:
-        return analyze(names, *load_database())
+        return load_database(), None
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
-        return {'error': 'Ingredient database missing, changed or invalid.'}
+        return None, {'error': 'Ingredient database missing, changed or invalid.'}
+
+
+def evaluate(payload, expected=None) -> dict:
+    names, error = validate_lookup_payload(payload, expected)
+    if error:
+        return error
+    db, error = safe_load_database()
+    if error:
+        return error
+    return analyze(names, *db)
 
 
 RUBRIC = 'subjective-fit-v1'
@@ -337,6 +359,7 @@ FIT_BANDS = {
     'match': (8, 9, 'Likely fine'),
     'strong': (9, 10, 'Likely fine'),
 }
+RULE_ORDER = {'conflict': 0, 'multiple_tradeoffs': 1, 'tradeoff': 2, 'match': 3, 'strong': 4}
 FIT_GAPS = ('incomplete_label', 'no_matches', 'single_match', 'insufficient_evidence',
             'unresolved_names')
 FIT_CHOICES = {
@@ -345,6 +368,10 @@ FIT_CHOICES = {
     'formula_fit': ('strong', 'match', 'tradeoff', 'conflict', 'unknown'),
     'fragrance_preference': ('none', 'prefer_unlisted', 'avoid_listed'),
 }
+COMPARE_VERSION = '1.0.0'
+COMPARE_LIMIT = 'Subjective fit comparison for the stated use, not a safety ranking or medical advice.'
+MAX_COMPARE = 10
+MAX_PRODUCT_NAME = 100
 
 
 def fit_gap(payload, report):
@@ -380,19 +407,7 @@ def fit_rule(payload, report):
     return 'match', []
 
 
-def calculate_product_fit(payload) -> dict:
-    if not isinstance(payload, dict) or payload.keys() != FIT_INPUT.keys():
-        return {'error': 'Supply exactly: ' + ', '.join(FIT_INPUT) + '.'}
-    if type(payload['label_complete']) is not bool:
-        return {'error': 'label_complete must be a boolean.'}
-    for key, options in FIT_CHOICES.items():
-        if payload[key] not in options:
-            return {'error': f'{key} must be one of: {", ".join(options)}.'}
-
-    # Recheck the label locally. Never accept caller-supplied counts or levels.
-    report = evaluate({'ingredients': payload['ingredients']})
-    if 'error' in report:
-        return report
+def fit_from_report(payload, report):
     gap = fit_gap(payload, report)
     result = {'rubric': RUBRIC, 'band': None, 'verdict': None, 'reason': gap,
               'drivers': [], 'limitation': FIT_LIMIT}
@@ -408,6 +423,220 @@ def calculate_product_fit(payload) -> dict:
         else:
             high += 1
     return {**result, 'band': [low, high], 'verdict': verdict, 'reason': rule, 'drivers': drivers}
+
+
+def calculate_product_fit(payload) -> dict:
+    if not isinstance(payload, dict) or payload.keys() != FIT_INPUT.keys():
+        return {'error': 'Supply exactly: ' + ', '.join(FIT_INPUT) + '.'}
+    if type(payload['label_complete']) is not bool:
+        return {'error': 'label_complete must be a boolean.'}
+    for key, options in FIT_CHOICES.items():
+        if payload[key] not in options:
+            return {'error': f'{key} must be one of: {", ".join(options)}.'}
+
+    # Recheck the label locally. Never accept caller-supplied counts or levels.
+    names, error = validate_ingredients_list(payload['ingredients'])
+    if error:
+        return error
+    db, error = safe_load_database()
+    if error:
+        return error
+    return fit_from_report(payload, analyze(names, *db))
+
+
+def compare_products(payload) -> dict:
+    if not isinstance(payload, dict) or payload.keys() != COMPARE_INPUT.keys():
+        return {'error': 'Supply exactly: ' + ', '.join(COMPARE_INPUT) + '.'}
+    preference = payload['fragrance_preference']
+    if preference not in FIT_CHOICES['fragrance_preference']:
+        options = ', '.join(FIT_CHOICES['fragrance_preference'])
+        return {'error': f'fragrance_preference must be one of: {options}.'}
+    products = payload['products']
+    if not isinstance(products, list) or not 2 <= len(products) <= MAX_COMPARE:
+        return {'error': f'Provide an array of 2 to {MAX_COMPARE} products to compare.'}
+
+    prepared = []
+    seen_names = set()
+    for index, item in enumerate(products, 1):
+        if not isinstance(item, dict) or item.keys() != COMPARE_PRODUCT_INPUT.keys():
+            return {'error': f'Product {index} must supply exactly: ' + ', '.join(COMPARE_PRODUCT_INPUT) + '.'}
+        name = item['name']
+        if not valid_text(name, MAX_PRODUCT_NAME):
+            return {'error': (
+                f'Product {index} name must be nonblank text of at most {MAX_PRODUCT_NAME} characters '
+                'without control or format characters.'
+            )}
+        canonical_name = name.strip().lower()
+        if canonical_name in seen_names:
+            return {'error': f'Product {index} duplicates an earlier product name.'}
+        seen_names.add(canonical_name)
+        if type(item['label_complete']) is not bool:
+            return {'error': f'Product {index}: label_complete must be a boolean.'}
+        for key in ('evidence', 'use_fit', 'formula_fit'):
+            if item[key] not in FIT_CHOICES[key]:
+                return {'error': f'Product {index}: {key} must be one of: {", ".join(FIT_CHOICES[key])}.'}
+        names, error = validate_ingredients_list(item['ingredients'])
+        if error:
+            return {'error': f'Product {index}: {error["error"]}'}
+        prepared.append((item, names))
+
+    db, error = safe_load_database()
+    if error:
+        return error
+
+    entries = []
+    for item, names in prepared:
+        report = analyze(names, *db)
+        fit_payload = {**item, 'fragrance_preference': preference}
+        fit = fit_from_report(fit_payload, report)
+        entries.append({
+            'name': item['name'].strip(),
+            'rank': None,
+            'tied': False,
+            'distinct_inputs': report['distinct_inputs'],
+            'coverage': report['coverage'],
+            'screening': report['screening'],
+            'fit': fit,
+        })
+
+    # Rank only products with a supported band; never break ties by coverage or screening level.
+    ranked_indices = [i for i, e in enumerate(entries) if e['fit']['band'] is not None]
+
+    def rank_key(index):
+        fit = entries[index]['fit']
+        return (RULE_ORDER[fit['reason']], fit['band'][0])
+
+    ranked_indices.sort(key=rank_key, reverse=True)
+    counts = {}
+    ranks = {}
+    previous_key = None
+    current_rank = 0
+    for position, index in enumerate(ranked_indices, 1):
+        key = rank_key(index)
+        if key != previous_key:
+            current_rank = position
+            previous_key = key
+        ranks[index] = current_rank
+        counts[current_rank] = counts.get(current_rank, 0) + 1
+
+    ranking = []
+    for index in ranked_indices:
+        entry = entries[index]
+        rank = ranks[index]
+        tied = counts[rank] > 1
+        entry['rank'] = rank
+        entry['tied'] = tied
+        ranking.append({
+            'rank': rank,
+            'name': entry['name'],
+            'band': entry['fit']['band'],
+            'verdict': entry['fit']['verdict'],
+            'tied': tied,
+        })
+
+    unranked = [
+        {'name': entry['name'], 'reason': entry['fit']['reason']}
+        for entry in entries
+        if entry['fit']['band'] is None
+    ]
+    return {
+        'schema_version': COMPARE_VERSION,
+        'rubric': RUBRIC,
+        'database': {'version': DB_VERSION, 'last_updated': AS_OF, 'entry_count': len(db[0])},
+        'fragrance_preference': preference,
+        'results': entries,
+        'ranking': ranking,
+        'unranked': unranked,
+        'limitation': COMPARE_LIMIT,
+    }
+
+
+def _is_locant_comma(buf, rest):
+    """Detect chemical locant commas such as 1,2-Hexanediol or Benzene-1,4-diol."""
+    # Case 1: no space around comma (e.g. 1,2-Hexanediol, Diethylhexyl 2,6-Naphthalate, C12,13 Pareth-9).
+    left = re.search(r'(?:^|[\s\-,C])(\d+)$', buf)
+    if left:
+        right = re.match(r'^(\d+)(?:[-,\u2010-\u2015\u2212]|\b)', rest)
+        if right and int(left.group(1)) < int(right.group(1)):
+            after_digits = rest[len(right.group(1)):]
+            if after_digits[:1] in ('-', ',', '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015', '\u2212'):
+                return True
+            if re.search(r'(?:^|\s)C\d+$', buf) and after_digits[:1] in (' ', '\t', '-'):
+                return True
+    # Case 2: lone leading locant digit followed by a space (e.g. "1, 2-Hexanediol").
+    stripped = buf.strip()
+    if stripped.isdigit():
+        right = re.match(r'^\s+(\d+)[-\u2010-\u2015\u2212,]', rest)
+        if right and int(stripped) < int(right.group(1)):
+            return True
+    return False
+
+
+def _has_inline_separator(text):
+    depth = 0
+    buf = []
+    for index, ch in enumerate(text):
+        if ch in '([':
+            depth += 1
+        elif ch in ')]' and depth:
+            depth -= 1
+        elif depth == 0:
+            if ch == ';' or (ch in '•·' and ''.join(buf).strip()):
+                return True
+            if ch == ',' and not _is_locant_comma(''.join(buf), text[index + 1:]):
+                return True
+        if ch in '\r\n':
+            buf = []
+        else:
+            buf.append(ch)
+    return False
+
+
+def parse_label_text(text):
+    """Split a pasted raw ingredient list into individual INCI names without breaking chemical commas."""
+    if not isinstance(text, str):
+        return None, {'error': 'Expected UTF-8 label text.'}
+    if len(text.encode('utf-8')) > MAX_BYTES:
+        return None, {'error': 'Label text exceeds maximum size.'}
+    cleaned = re.sub(r'^\s*(?:full\s+)?(?:ingredients|inci)\s*:\s*', '', text.strip(), count=1, flags=re.IGNORECASE)
+    if not cleaned:
+        return None, {'error': 'No ingredient names found in label text.'}
+
+    raw_items = []
+    if _has_inline_separator(cleaned):
+        flat = re.sub(r'[\r\n\t]+', ' ', cleaned)
+        depth = 0
+        buf = []
+        for index, ch in enumerate(flat):
+            if ch in '([':
+                depth += 1
+                buf.append(ch)
+            elif ch in ')]' and depth:
+                depth -= 1
+                buf.append(ch)
+            elif depth == 0 and (ch in ';•·' or (ch == ',' and not _is_locant_comma(''.join(buf), flat[index + 1:]))):
+                raw_items.append(''.join(buf))
+                buf = []
+            else:
+                buf.append(ch)
+        raw_items.append(''.join(buf))
+    else:
+        for line in cleaned.splitlines():
+            item = re.sub(r'^\s*[-*•·]\s+', '', line.replace('\t', ' '))
+            raw_items.append(item)
+
+    ingredients = []
+    for raw in raw_items:
+        item = re.sub(r' +', ' ', raw).strip()
+        if not item:
+            continue
+        if item.endswith('.') and not item.endswith('..') and not item.lower().endswith('denat.'):
+            item = item[:-1].strip()
+        if item:
+            ingredients.append(item)
+    if not ingredients:
+        return None, {'error': 'No ingredient names found in label text.'}
+    return ingredients, None
 
 
 PROTOCOLS = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05')
@@ -579,6 +808,66 @@ FIT_SCHEMA = required_object({
 })
 
 
+COMPARE_PRODUCT_INPUT = {
+    'name': {'type': 'string', 'minLength': 1, 'maxLength': MAX_PRODUCT_NAME,
+             'description': 'Unique product label within this comparison.'},
+    'ingredients': FORMULA_SCHEMA,
+    'label_complete': FIT_INPUT['label_complete'],
+    'evidence': FIT_INPUT['evidence'],
+    'use_fit': FIT_INPUT['use_fit'],
+    'formula_fit': FIT_INPUT['formula_fit'],
+}
+COMPARE_INPUT = {
+    'fragrance_preference': FIT_INPUT['fragrance_preference'],
+    'products': {
+        'type': 'array',
+        'minItems': 2,
+        'maxItems': MAX_COMPARE,
+        'items': required_object(COMPARE_PRODUCT_INPUT),
+        'description': 'Two to ten products compared under the same routine and fragrance preference.',
+    },
+}
+COMPARE_SCHEMA = required_object({
+    'schema_version': {'type': 'string', 'const': COMPARE_VERSION},
+    'rubric': {'type': 'string', 'const': RUBRIC},
+    'database': REPORT_SCHEMA['properties']['database'],
+    'fragrance_preference': FIT_INPUT['fragrance_preference'],
+    'results': {
+        'type': 'array',
+        'minItems': 2,
+        'maxItems': MAX_COMPARE,
+        'items': required_object({
+            'name': {'type': 'string'},
+            'rank': {'type': ['integer', 'null'], 'minimum': 1},
+            'tied': {'type': 'boolean'},
+            'distinct_inputs': REPORT_SCHEMA['properties']['distinct_inputs'],
+            'coverage': REPORT_SCHEMA['properties']['coverage'],
+            'screening': REPORT_SCHEMA['properties']['screening'],
+            'fit': FIT_SCHEMA,
+        }),
+    },
+    'ranking': {
+        'type': 'array',
+        'items': required_object({
+            'rank': {'type': 'integer', 'minimum': 1},
+            'name': {'type': 'string'},
+            'band': {'type': 'array', 'minItems': 2, 'maxItems': 2,
+                     'items': {'type': 'integer', 'minimum': 0, 'maximum': 10}},
+            'verdict': {'type': 'string', 'enum': ['Avoid', 'Caution', 'Likely fine']},
+            'tied': {'type': 'boolean'},
+        }),
+    },
+    'unranked': {
+        'type': 'array',
+        'items': required_object({
+            'name': {'type': 'string'},
+            'reason': {'type': 'string', 'enum': list(FIT_GAPS)},
+        }),
+    },
+    'limitation': {'type': 'string', 'const': COMPARE_LIMIT},
+})
+
+
 class Tool(NamedTuple):
     description: str
     input_schema: dict
@@ -605,6 +894,12 @@ TOOLS = {
         'Return the band and verdict unchanged. Null means withhold both and explain why. '
         'Not a safety rating. Skip single-name and yes/no checks.',
         required_object(FIT_INPUT), FIT_SCHEMA, calculate_product_fit,
+    ),
+    'compare_products': Tool(
+        'Compare 2 to 10 products side-by-side under one shared fragrance_preference. '
+        'Rechecks every label offline, ranks only supported products, preserves ties and leaves '
+        'withheld products unranked. Never rank by coverage or screening level. Not a safety ranking.',
+        required_object(COMPARE_INPUT), COMPARE_SCHEMA, compare_products,
     ),
 }
 
@@ -735,21 +1030,589 @@ def demo():
     return 0
 
 
-def main():
-    if sys.argv[1:] == ['demo']:
-        return demo()
-    if sys.argv[1:] == ['mcp']:
-        return serve()
-    if sys.argv[1:] not in ([], ['score']):
-        result = {'error': 'Use JSON on stdin for a lookup or score, demo for a check, or mcp for stdio.'}
+def _format_level(level):
+    return 'unscreened' if level is None else f'level {level}'
+
+
+def _md_escape(text):
+    return str(text).replace('|', '\\|')
+
+
+def format_report_text(report, markdown=False):
+    db = report['database']
+    cov = report['coverage']
+    scr = report['screening']
+    lines = []
+    if markdown:
+        lines.append('### Ingredient Check')
+        lines.append(
+            f"- **Coverage:** `{cov['status']}` — matched **{cov['matched_inputs']}/{report['distinct_inputs']}** "
+            f"distinct names ({cov['unique_matches']} unique records; {cov['ambiguous_inputs']} ambiguous, "
+            f"{cov['unknown_inputs']} unknown)"
+        )
+        lines.append(f"- **Database:** v{db['version']} ({db['last_updated']}, {db['entry_count']:,} entries)")
     else:
-        try:
-            payload = decode(sys.stdin.buffer.read(MAX_BYTES + 1))
-        except (ValueError, RecursionError, OverflowError, OSError):
-            result = {'error': 'Expected one bounded UTF-8 JSON object.'}
+        lines.append(
+            f"Coverage: {cov['status']} — matched {cov['matched_inputs']}/{report['distinct_inputs']} "
+            f"distinct names ({cov['unique_matches']} unique records; {cov['ambiguous_inputs']} ambiguous, "
+            f"{cov['unknown_inputs']} unknown)"
+        )
+        lines.append(f"Database: v{db['version']} ({db['last_updated']}, {db['entry_count']:,} entries)")
+
+    highest = 'none (no screened matches)' if scr['highest_level'] is None else f"level {scr['highest_level']}"
+    scr_parts = [f'highest matched={highest}', f"unscreened={scr['unscreened_matches']}"]
+    if scr['unresolved_max_level'] is not None:
+        scr_parts.append(f"unresolved candidate max=level {scr['unresolved_max_level']}")
+    if scr['driver_keys']:
+        scr_parts.append(f"drivers={', '.join(scr['driver_keys'])}")
+    lines.append(('- **Screening:** ' if markdown else 'Screening: ') + '; '.join(scr_parts))
+
+    flagged = [m for m in report['matches'] if m['screening_level'] is not None]
+    unscreened = [m for m in report['matches'] if m['screening_level'] is None]
+
+    if flagged:
+        lines.append('')
+        lines.append('#### Flagged matches (review prompts)' if markdown else 'Flagged matches (review prompts):')
+        for match in sorted(flagged, key=lambda m: (-m['screening_level'], m['inci_name'])):
+            concerns = '; '.join(match['unverified_snapshot']['concerns']) or 'no snapshot notes'
+            if markdown:
+                lines.append(
+                    f"- **{match['inci_name']}** (`{match['category']}`, level {match['screening_level']}): {concerns}"
+                )
+            else:
+                lines.append(
+                    f"  - {match['inci_name']} [{match['category']}, level {match['screening_level']}]: {concerns}"
+                )
+
+    if unscreened:
+        lines.append('')
+        header = ('#### Recognized, unscreened matches (not level 0 or safe)'
+                  if markdown else 'Recognized, unscreened matches (not level 0 or safe):')
+        lines.append(header)
+        names = ', '.join(f"{m['inci_name']} ({m['category']})" for m in unscreened)
+        lines.append(f'- {names}' if markdown else f'  {names}')
+
+    if report['ambiguous']:
+        lines.append('')
+        lines.append('#### Ambiguous names (unresolved)' if markdown else 'Ambiguous names (unresolved):')
+        for entry in report['ambiguous']:
+            cands = ', '.join(f"{c['key']} ({_format_level(c['screening_level'])})" for c in entry['candidates'])
+            if markdown:
+                lines.append(f"- **{entry['name']}** (`{entry['code']}`): {entry['reason']} Candidates: {cands}")
+            else:
+                lines.append(f"  - {entry['name']} [{entry['code']}]: {entry['reason']} Candidates: {cands}")
+
+    if report['unknown']:
+        lines.append('')
+        lines.append('#### Unknown names' if markdown else 'Unknown names:')
+        joined = ', '.join(report['unknown'])
+        lines.append(f'- {joined}' if markdown else f'  {joined}')
+
+    lines.append('')
+    note = 'Note: Levels prioritize reference checks, not toxicity, safety, or current legal status.'
+    lines.append(f'_{note}_' if markdown else note)
+    return '\n'.join(lines)
+
+
+def format_fit_text(fit, markdown=False):
+    lines = []
+    if fit['band'] is not None:
+        low, high = fit['band']
+        if markdown:
+            lines.append(f"**Subjective fit:** {low}–{high}/10 (**{fit['verdict']}**)")
+            lines.append(f"- **Reason:** `{fit['reason']}`")
+            if fit['drivers']:
+                lines.append(f"- **Drivers:** {', '.join(f'`{d}`' for d in fit['drivers'])}")
         else:
-            result = calculate_product_fit(payload) if sys.argv[1:] == ['score'] else evaluate(payload)
-    emit(result)
+            lines.append(f"Subjective fit: {low}-{high}/10 ({fit['verdict']})")
+            lines.append(f"Reason: {fit['reason']}")
+            if fit['drivers']:
+                lines.append(f"Drivers: {', '.join(fit['drivers'])}")
+    else:
+        if markdown:
+            lines.append(f"**Subjective fit:** Withheld (`{fit['reason']}`) — no score.")
+        else:
+            lines.append(f"Subjective fit: Withheld ({fit['reason']}) — no score.")
+    lines.append(f"_{fit['limitation']}_" if markdown else fit['limitation'])
+    return '\n'.join(lines)
+
+
+def format_compare_text(comparison, markdown=False):
+    db = comparison['database']
+    by_name = {entry['name']: entry for entry in comparison['results']}
+    lines = []
+    if markdown:
+        lines.append('### Product Comparison')
+        lines.append(
+            f"- **Fragrance preference:** `{comparison['fragrance_preference']}` · "
+            f"**Database:** v{db['version']} ({db['last_updated']})"
+        )
+        lines.append('')
+        if comparison['ranking']:
+            lines.append('| Rank | Product | Subjective fit | Verdict | Coverage | Highest flag | Drivers |')
+            lines.append('| :--- | :--- | :--- | :--- | :--- | :--- | :--- |')
+            for row in comparison['ranking']:
+                entry = by_name[row['name']]
+                cov = entry['coverage']
+                scr = entry['screening']
+                rank_str = f"#{row['rank']} (tie)" if row['tied'] else f"#{row['rank']}"
+                band_str = f"{row['band'][0]}–{row['band'][1]}/10"
+                cov_str = f"{cov['matched_inputs']}/{entry['distinct_inputs']} ({cov['status']})"
+                flag_str = 'unscreened' if scr['highest_level'] is None else f"level {scr['highest_level']}"
+                drivers_str = ', '.join(entry['fit']['drivers']) or '—'
+                lines.append(
+                    f"| {rank_str} | {_md_escape(row['name'])} | **{band_str}** | {row['verdict']} | "
+                    f"{cov_str} | {flag_str} | {_md_escape(drivers_str)} |"
+                )
+        else:
+            lines.append('_No products received a supported fit score._')
+        if comparison['unranked']:
+            lines.append('')
+            lines.append('#### Unranked (withheld)')
+            for item in comparison['unranked']:
+                entry = by_name[item['name']]
+                cov = entry['coverage']
+                lines.append(
+                    f"- **{item['name']}**: withheld (`{item['reason']}`) — "
+                    f"matched {cov['matched_inputs']}/{entry['distinct_inputs']} names"
+                )
+        lines.append('')
+        lines.append(f"_{comparison['limitation']}_")
+    else:
+        lines.append(
+            f"Product Comparison (fragrance preference: {comparison['fragrance_preference']}; "
+            f"database v{db['version']}, {db['last_updated']})"
+        )
+        if comparison['ranking']:
+            lines.append('')
+            for row in comparison['ranking']:
+                entry = by_name[row['name']]
+                cov = entry['coverage']
+                scr = entry['screening']
+                rank_str = f"#{row['rank']} (tie)" if row['tied'] else f"#{row['rank']}"
+                band_str = f"{row['band'][0]}-{row['band'][1]}/10"
+                flag_str = 'no screened matches' if scr['highest_level'] is None else f"highest level {scr['highest_level']}"
+                drivers = f"; drivers: {', '.join(entry['fit']['drivers'])}" if entry['fit']['drivers'] else ''
+                lines.append(
+                    f"  {rank_str:<10} {row['name']}: {band_str} ({row['verdict']}) — "
+                    f"coverage {cov['matched_inputs']}/{entry['distinct_inputs']} ({cov['status']}), {flag_str}{drivers}"
+                )
+        else:
+            lines.append('  No products received a supported fit score.')
+        if comparison['unranked']:
+            lines.append('')
+            lines.append('Unranked (withheld):')
+            for item in comparison['unranked']:
+                entry = by_name[item['name']]
+                cov = entry['coverage']
+                lines.append(
+                    f"  - {item['name']}: withheld ({item['reason']}) — "
+                    f"coverage {cov['matched_inputs']}/{entry['distinct_inputs']}"
+                )
+        lines.append('')
+        lines.append(comparison['limitation'])
+    return '\n'.join(lines)
+
+
+def format_output(result, fmt='json', pretty=False):
+    if fmt == 'json':
+        return json.dumps(result, allow_nan=False, indent=2) if pretty else compact(result)
+    markdown = fmt == 'markdown'
+    if 'error' in result:
+        return f"**Error:** {result['error']}" if markdown else f"Error: {result['error']}"
+    if 'ranking' in result and 'results' in result:
+        return format_compare_text(result, markdown=markdown)
+    if 'rubric' in result and 'band' in result:
+        return format_fit_text(result, markdown=markdown)
+    if 'matches' in result and 'coverage' in result:
+        return format_report_text(result, markdown=markdown)
+    return compact(result)
+
+
+def emit_formatted(value, fmt='json', pretty=False):
+    sys.stdout.buffer.write((format_output(value, fmt=fmt, pretty=pretty) + '\n').encode('utf-8'))
+    sys.stdout.buffer.flush()
+
+
+class _CliError(Exception):
+    pass
+
+
+class SilentArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise _CliError(message)
+
+
+class _AppendProduct(argparse.Action):
+    def __init__(self, option_strings, dest, source_kind='text', **kwargs):
+        self.source_kind = source_kind
+        super().__init__(option_strings, dest, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        items = list(getattr(namespace, self.dest, None) or [])
+        items.append((self.source_kind, values))
+        setattr(namespace, self.dest, items)
+
+
+def read_bounded_file(path_str):
+    try:
+        path = Path(path_str)
+        with path.open('rb') as handle:
+            raw = handle.read(MAX_BYTES + 1)
+    except OSError:
+        return None, {'error': 'Unable to read label file.'}
+    if len(raw) > MAX_BYTES:
+        return None, {'error': 'Label file exceeds maximum size.'}
+    try:
+        return raw.decode('utf-8'), None
+    except UnicodeDecodeError:
+        return None, {'error': 'Label file must be valid UTF-8 text.'}
+
+
+def read_bounded_stdin_text():
+    try:
+        raw = sys.stdin.buffer.read(MAX_BYTES + 1)
+    except OSError:
+        return None, {'error': 'Unable to read label text from stdin.'}
+    if len(raw) > MAX_BYTES:
+        return None, {'error': 'Label text exceeds maximum size.'}
+    try:
+        return raw.decode('utf-8'), None
+    except UnicodeDecodeError:
+        return None, {'error': 'Expected valid UTF-8 label text on stdin.'}
+
+
+def read_stdin_json():
+    try:
+        return decode(sys.stdin.buffer.read(MAX_BYTES + 1)), None
+    except (ValueError, RecursionError, OverflowError, OSError):
+        return None, {'error': 'Expected one bounded UTF-8 JSON object.'}
+
+
+def add_format_args(parser):
+    parser.add_argument(
+        '--format', choices=('json', 'text', 'markdown'), default=None,
+        help='Output format (default: json; text for score --interactive).',
+    )
+    parser.add_argument(
+        '--pretty', action='store_true',
+        help='Pretty-print JSON output (only valid with JSON format).',
+    )
+
+
+def resolve_format(args, default='json'):
+    fmt = args.format or default
+    if args.pretty and fmt != 'json':
+        raise _CliError('--pretty can only be used with --format json.')
+    return fmt, args.pretty
+
+
+def load_label_from_args(args):
+    sources = sum(bool(x) for x in (args.text is not None, args.file is not None, args.label_stdin))
+    if sources > 1:
+        return None, {'error': 'Choose only one of --text, --file, or --label-stdin.'}
+    if args.text is not None:
+        return parse_label_text(args.text)
+    if args.file is not None:
+        text, error = read_bounded_file(args.file)
+        return (None, error) if error else parse_label_text(text)
+    if args.label_stdin:
+        text, error = read_bounded_stdin_text()
+        return (None, error) if error else parse_label_text(text)
+    return None, None
+
+
+def _prompt_line(prompt):
+    sys.stderr.write(prompt)
+    sys.stderr.flush()
+    line = sys.stdin.readline()
+    if not line:
+        raise EOFError
+    return line.rstrip('\r\n')
+
+
+def _prompt_choice(label, options, default):
+    choices_str = '/'.join(options)
+    while True:
+        answer = _prompt_line(f'{label} [{choices_str}] (default: {default}): ').strip().lower()
+        if not answer:
+            return default
+        if answer in options:
+            return answer
+        sys.stderr.write(f'Please choose one of: {", ".join(options)}.\n')
+
+
+def _prompt_bool(label, default=True):
+    hint = 'Y/n' if default else 'y/N'
+    while True:
+        answer = _prompt_line(f'{label} [{hint}]: ').strip().lower()
+        if not answer:
+            return default
+        if answer in ('y', 'yes', 'true', '1'):
+            return True
+        if answer in ('n', 'no', 'false', '0'):
+            return False
+        sys.stderr.write('Please answer y or n.\n')
+
+
+def run_interactive_score(args):
+    try:
+        ingredients, error = load_label_from_args(args)
+        if error:
+            return error
+        if ingredients is None:
+            raw_label = _prompt_line('Paste full ingredient list (comma/semicolon separated): ')
+            ingredients, error = parse_label_text(raw_label)
+            if error:
+                return error
+        complete = (args.complete if args.complete is not None
+                    else _prompt_bool('Is this the complete ingredient label for this variant?', default=True))
+        use_fit = args.use or _prompt_choice('Use fit (site/frequency/duration)', FIT_CHOICES['use_fit'], 'match')
+        formula_fit = args.formula or _prompt_choice('Formula fit (goals/sensitivities)', FIT_CHOICES['formula_fit'], 'match')
+        fragrance = args.fragrance or _prompt_choice(
+            'Fragrance preference', FIT_CHOICES['fragrance_preference'], 'none',
+        )
+        evidence = args.evidence or _prompt_choice('Evidence level', FIT_CHOICES['evidence'], 'supported')
+    except EOFError:
+        return {'error': 'Interactive input ended before all fields were provided.'}
+    return calculate_product_fit({
+        'ingredients': ingredients,
+        'label_complete': complete,
+        'evidence': evidence,
+        'use_fit': use_fit,
+        'formula_fit': formula_fit,
+        'fragrance_preference': fragrance,
+    })
+
+
+def build_root_parser():
+    parser = SilentArgumentParser(
+        prog='skincare.py',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            'Skincare Agent — offline INCI ingredient checker, subjective product fit\n'
+            'calculator, side-by-side comparator, and local stdio MCP server.'
+        ),
+        epilog=(
+            'Subcommands:\n'
+            '  check     Check a raw pasted label, file, or single ingredient name\n'
+            '  score     Calculate a 0-10 subjective fit band (JSON stdin, flags, or --interactive)\n'
+            '  compare   Compare 2 to 10 products side-by-side (JSON stdin or --product flags)\n'
+            '  demo      Run the offline self-check and worked example\n'
+            '  mcp       Start the local MCP server over stdio\n\n'
+            'Default stdin mode (no subcommand):\n'
+            '  Reads one UTF-8 JSON lookup object on stdin ({"ingredients":[...]} or {"ingredient":"..."}).\n\n'
+            'Examples:\n'
+            '  python3 -I -B scripts/skincare.py demo\n'
+            '  python3 -I -B scripts/skincare.py check --text "Aqua, Glycerin, 1,2-Hexanediol, Parfum" --format text\n'
+            '  python3 -I -B scripts/skincare.py score --text "Squalane, Tocopherol, Parfum" --complete \\\n'
+            '      --use match --formula match --fragrance prefer_unlisted --format text\n'
+            '  python3 -I -B scripts/skincare.py compare \\\n'
+            '      --product "Oil A=Squalane, Tocopherol" --product "Oil B=Squalane, Tocopherol, Parfum" \\\n'
+            '      --complete --fragrance prefer_unlisted --format markdown\n'
+        ),
+    )
+    parser.add_argument(
+        '-V', '--version', action='version',
+        version=f'Skincare Agent {APP_VERSION} (database {DB_VERSION}, schema {VERSION})',
+    )
+    add_format_args(parser)
+    return parser
+
+
+def build_check_parser():
+    parser = SilentArgumentParser(
+        prog='skincare.py check',
+        description='Check a raw ingredient label, file, single ingredient, or JSON on stdin.',
+    )
+    parser.add_argument('--text', help='Raw pasted ingredient list (comma/semicolon/newline separated).')
+    parser.add_argument('--file', help='Read raw ingredient list from a UTF-8 text file.')
+    parser.add_argument('--label-stdin', action='store_true', help='Read raw ingredient list text from stdin.')
+    parser.add_argument('--ingredient', help='Check a single ingredient name.')
+    add_format_args(parser)
+    return parser
+
+
+def build_score_parser():
+    parser = SilentArgumentParser(
+        prog='skincare.py score',
+        description='Calculate a 0-10 subjective product fit band from JSON stdin, CLI flags, or interactive prompts.',
+    )
+    parser.add_argument('--text', help='Raw pasted ingredient list (comma/semicolon/newline separated).')
+    parser.add_argument('--file', help='Read raw ingredient list from a UTF-8 text file.')
+    parser.add_argument('--label-stdin', action='store_true', help='Read raw ingredient list text from stdin.')
+    completeness = parser.add_mutually_exclusive_group()
+    completeness.add_argument('--complete', dest='complete', action='store_true', default=None,
+                              help='Confirm the full ingredient list for this product variant.')
+    completeness.add_argument('--incomplete', dest='complete', action='store_false',
+                              help='Mark the ingredient list as incomplete.')
+    parser.add_argument('--use', choices=FIT_CHOICES['use_fit'], help='Fit of site, frequency and duration.')
+    parser.add_argument('--formula', choices=FIT_CHOICES['formula_fit'], help='Fit of formula to goals/triggers.')
+    parser.add_argument('--fragrance', choices=FIT_CHOICES['fragrance_preference'],
+                        help='Preference regarding generic listed fragrance (default: none in flag mode).')
+    parser.add_argument('--evidence', choices=FIT_CHOICES['evidence'],
+                        help='Evidence confidence (default: supported in flag mode).')
+    parser.add_argument('-i', '--interactive', action='store_true',
+                        help='Prompt interactively for the label and fit choices.')
+    add_format_args(parser)
+    return parser
+
+
+def build_compare_parser():
+    parser = SilentArgumentParser(
+        prog='skincare.py compare',
+        description='Compare 2 to 10 products side-by-side from JSON stdin or --product flags.',
+    )
+    parser.add_argument(
+        '--product', dest='products', action=_AppendProduct, source_kind='text', metavar='NAME=LABEL',
+        help='Add a product using raw label text (repeat 2-10 times).',
+    )
+    parser.add_argument(
+        '--product-file', dest='products', action=_AppendProduct, source_kind='file', metavar='NAME=PATH',
+        help='Add a product reading raw label text from a UTF-8 file (repeat 2-10 times).',
+    )
+    completeness = parser.add_mutually_exclusive_group()
+    completeness.add_argument('--complete', dest='complete', action='store_true', default=None,
+                              help='Confirm full labels for all flag-mode products.')
+    completeness.add_argument('--incomplete', dest='complete', action='store_false',
+                              help='Mark labels as incomplete for all flag-mode products.')
+    parser.add_argument('--use', choices=FIT_CHOICES['use_fit'], default=None,
+                        help='Shared use_fit in flag mode (default: match).')
+    parser.add_argument('--formula', choices=FIT_CHOICES['formula_fit'], default=None,
+                        help='Shared formula_fit in flag mode (default: match).')
+    parser.add_argument('--fragrance', choices=FIT_CHOICES['fragrance_preference'], default=None,
+                        help='Shared fragrance_preference in flag mode (default: none).')
+    parser.add_argument('--evidence', choices=FIT_CHOICES['evidence'], default=None,
+                        help='Shared evidence level in flag mode (default: supported).')
+    add_format_args(parser)
+    return parser
+
+
+def handle_check(argv):
+    args = build_check_parser().parse_args(argv)
+    fmt, pretty = resolve_format(args)
+    if args.ingredient is not None:
+        if any(x for x in (args.text is not None, args.file is not None, args.label_stdin)):
+            return {'error': 'Do not combine --ingredient with --text, --file, or --label-stdin.'}, fmt, pretty
+        return evaluate({'ingredient': args.ingredient}), fmt, pretty
+    ingredients, error = load_label_from_args(args)
+    if error:
+        return error, fmt, pretty
+    if ingredients is not None:
+        return evaluate({'ingredients': ingredients}), fmt, pretty
+    payload, error = read_stdin_json()
+    return (error if error else evaluate(payload)), fmt, pretty
+
+
+def handle_score(argv):
+    args = build_score_parser().parse_args(argv)
+    default_fmt = 'text' if args.interactive else 'json'
+    fmt, pretty = resolve_format(args, default=default_fmt)
+    if args.interactive:
+        return run_interactive_score(args), fmt, pretty
+    flag_mode = any(x is not None for x in (args.text, args.file, args.complete, args.use,
+                                            args.formula, args.fragrance, args.evidence)) or args.label_stdin
+    if not flag_mode:
+        payload, error = read_stdin_json()
+        return (error if error else calculate_product_fit(payload)), fmt, pretty
+    ingredients, error = load_label_from_args(args)
+    if error:
+        return error, fmt, pretty
+    if ingredients is None:
+        return {'error': 'Provide a label with --text, --file, or --label-stdin (or use --interactive).'}, fmt, pretty
+    if args.complete is None:
+        return {'error': 'Specify --complete or --incomplete when scoring with CLI flags.'}, fmt, pretty
+    if args.use is None or args.formula is None:
+        return {'error': 'Specify both --use and --formula when scoring with CLI flags.'}, fmt, pretty
+    payload = {
+        'ingredients': ingredients,
+        'label_complete': args.complete,
+        'evidence': args.evidence or 'supported',
+        'use_fit': args.use,
+        'formula_fit': args.formula,
+        'fragrance_preference': args.fragrance or 'none',
+    }
+    return calculate_product_fit(payload), fmt, pretty
+
+
+def handle_compare(argv):
+    args = build_compare_parser().parse_args(argv)
+    fmt, pretty = resolve_format(args)
+    raw_products = args.products or []
+    flag_mode = any(x is not None for x in (args.complete, args.use, args.formula, args.fragrance, args.evidence))
+    if not raw_products:
+        if flag_mode:
+            return {'error': 'Supply at least two --product or --product-file arguments.'}, fmt, pretty
+        payload, error = read_stdin_json()
+        return (error if error else compare_products(payload)), fmt, pretty
+    if args.complete is None:
+        return {'error': 'Specify --complete or --incomplete when comparing with CLI flags.'}, fmt, pretty
+    products = []
+    for index, (kind, spec) in enumerate(raw_products, 1):
+        if '=' not in spec:
+            return {'error': f'Product {index} must use NAME=LABEL or NAME=PATH format.'}, fmt, pretty
+        name, value = spec.split('=', 1)
+        if kind == 'file':
+            text, error = read_bounded_file(value)
+            if error:
+                return {'error': f'Product {index}: {error["error"]}'}, fmt, pretty
+            ingredients, error = parse_label_text(text)
+        else:
+            ingredients, error = parse_label_text(value)
+        if error:
+            return {'error': f'Product {index}: {error["error"]}'}, fmt, pretty
+        products.append({
+            'name': name,
+            'ingredients': ingredients,
+            'label_complete': args.complete,
+            'evidence': args.evidence or 'supported',
+            'use_fit': args.use or 'match',
+            'formula_fit': args.formula or 'match',
+        })
+    return compare_products({'fragrance_preference': args.fragrance or 'none', 'products': products}), fmt, pretty
+
+
+def _detect_requested_format(argv):
+    for index, token in enumerate(argv):
+        if token == '--format' and index + 1 < len(argv) and argv[index + 1] in ('json', 'text', 'markdown'):
+            return argv[index + 1]
+        if token.startswith('--format='):
+            candidate = token.split('=', 1)[1]
+            if candidate in ('json', 'text', 'markdown'):
+                return candidate
+    return 'json'
+
+
+def main():
+    argv = sys.argv[1:]
+    fmt, pretty = _detect_requested_format(argv), False
+    try:
+        if argv and argv[0] == 'demo':
+            SilentArgumentParser(
+                prog='skincare.py demo',
+                description='Run the offline self-check and worked example.',
+            ).parse_args(argv[1:])
+            return demo()
+        if argv and argv[0] == 'mcp':
+            SilentArgumentParser(
+                prog='skincare.py mcp',
+                description='Run the local Skincare Agent MCP server over stdio.',
+            ).parse_args(argv[1:])
+            return serve()
+        if argv and argv[0] == 'check':
+            result, fmt, pretty = handle_check(argv[1:])
+        elif argv and argv[0] == 'score':
+            result, fmt, pretty = handle_score(argv[1:])
+        elif argv and argv[0] == 'compare':
+            result, fmt, pretty = handle_compare(argv[1:])
+        else:
+            args = build_root_parser().parse_args(argv)
+            fmt, pretty = resolve_format(args)
+            payload, error = read_stdin_json()
+            result = error if error else evaluate(payload)
+    except _CliError as error:
+        result = {'error': str(error)}
+    emit_formatted(result, fmt=fmt, pretty=pretty)
     return int('error' in result)
 
 
