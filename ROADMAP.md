@@ -54,6 +54,12 @@ Planned improvements to make **Skincare Agent** more accurate on real-world labe
 
 ## Phase 6: Installer, MCP Polish & Agent Efficiency
 
-- [ ] **Support custom install targets & additional agent hosts** (`scripts/install.py`, `README.md`, `tests/test_install.py`): Add `--target <dir>` (and optional presets for OpenCode, Cursor, Windsurf, Copilot, Gemini CLI, Phantom, etc.) while preserving all symlink, conflict, and checksum safety checks.
-- [ ] **Tighten MCP protocol consistency & installer verification** (`scripts/skincare.py`, `scripts/install.py`, `tests/test_skincare.py`, `tests/test_install.py`): Reject unexpected extra keys in `initialize`, validate `tools/list` cursors consistently, decide/test pre-initialize request behavior, and assert the `Example fit:` line in `install.py`'s `verify()`.
-- [ ] **Reduce duplicate policy prompt overhead** (`SKILL.md`, `scripts/skincare.py`): Trim repeated policy wording across `SKILL.md`, MCP `INSTRUCTIONS`, and tool descriptions so agents spend fewer context tokens without losing any safety or reporting rules.
+- [x] **Support custom install targets & additional agent hosts** (`scripts/install.py`, `README.md`, `tests/test_install.py`): Added `custom --target <existing absolute skills dir>` plus presets for OpenCode (`~/.config/opencode/skills`), GitHub Copilot (`~/.copilot/skills`), Gemini CLI (`~/.gemini/skills`) and Cursor (`~/.cursor/skills`), each from the host's documentation, and Phantom (`~/.eigenoid/phantom/config/skills`). Windsurf has no preset because its documentation couldn't be confirmed; it reads `~/.agents/skills` via `codex`. All symlink, conflict, containment and checksum checks apply to every host.
+- [x] **Tighten MCP protocol consistency & installer verification** (`scripts/skincare.py`, `scripts/install.py`, `tests/test_skincare.py`, `tests/test_install.py`): `initialize` rejects unknown parameters, `tools/list` rejects every cursor (none is ever issued), and pre-initialize requests are documented and tested as served with the newest protocol. `verify()` now also requires `Example fit: 6-7/10 (Caution)`.
+- [x] **Reduce duplicate policy prompt overhead** (`SKILL.md`, `scripts/skincare.py`): The reporting policy now lives once in MCP `instructions` (tool descriptions are task-specific), comparison fields reuse the calculator's descriptions instead of repeating them, and SKILL.md's overlapping coverage and screening sections were merged. MCP context per session is 20% smaller (7,652 → 6,120 characters) with every rule kept, and a test enforces the budget.
+
+---
+
+## Follow-ups (not started)
+
+- [ ] **Ship the next release** (`scripts/skincare.py`, `README.md`, release assets): Bump `APP_VERSION` (still `2.2.0`, matching the published release) to reflect Phases 1–6, then build and attach the release ZIP. Update the README download links, demo version text and MCP `serverInfo.version` checks together.

@@ -148,7 +148,7 @@ The [JSON report](references/integration.md#read-a-report) shows two matches (`A
 ## Setup rules for agents
 
 1. Install only on request. Use the exact source the user shared. Inspect [the installer](scripts/install.py) and [the checker](scripts/skincare.py). Check `python3 --version` for Python 3.10 or later. Don’t install dependencies, ask for keys or use administrator access.
-2. Identify one local agent and the intended profile or workspace. Ask if the destination is unclear. State the path before writing. If the agent isn’t listed below, use the [local checker](#try-it-without-installing) instead of guessing a destination.
+2. Identify one local agent and the intended profile or workspace. Ask if the destination is unclear. State the path before writing. If the agent isn’t listed below, ask for its documented skills directory and use `custom --target`, or use the [local checker](#try-it-without-installing). Never guess a destination.
 3. Run the matching command below, then [verify](#verify-update-or-remove) from the same source folder. Both commands must exit successfully and print `Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. Stop on conflicts or a failed check.
 4. Report the version, path and verification result. Check whether the host lists `skincare-agent` in a fresh session if possible. Report discovery separately from the local test. Don’t enable MCP or change settings.
 5. Update or remove only on explicit request. Use the same host and destination. Verify after updating. After removal, check that the managed folder is gone. Leave the source folder and other skills alone.
@@ -161,16 +161,22 @@ Choose **one** command below. Run it from the extracted folder, outside your ski
 | :--- | :--- | :--- |
 | Codex | `python3 -I -B scripts/install.py codex` | `~/.agents/skills/skincare-agent` |
 | Claude Code | `python3 -I -B scripts/install.py claude` | `~/.claude/skills/skincare-agent` |
+| OpenCode | `python3 -I -B scripts/install.py opencode` | `~/.config/opencode/skills/skincare-agent` |
+| GitHub Copilot | `python3 -I -B scripts/install.py copilot` | `~/.copilot/skills/skincare-agent` |
+| Gemini CLI | `python3 -I -B scripts/install.py gemini` | `~/.gemini/skills/skincare-agent` |
+| Cursor | `python3 -I -B scripts/install.py cursor` | `~/.cursor/skills/skincare-agent` |
+| Phantom | `python3 -I -B scripts/install.py phantom` | `~/.eigenoid/phantom/config/skills/skincare-agent` |
 | Hermes | `python3 -I -B scripts/install.py hermes` | `$HERMES_HOME/skills/skincare-agent` or `~/.hermes/skills/skincare-agent` by default |
 | OpenClaw | `python3 -I -B scripts/install.py openclaw --workspace "$HOME/.openclaw/workspace"` | `skills/skincare-agent` inside the specified workspace |
+| Any other agent | `python3 -I -B scripts/install.py custom --target "/absolute/path/to/skills"` | `skincare-agent` inside that existing skills directory |
 
-Use your actual OpenClaw workspace if it differs. For Hermes, check that the shell targets the intended profile. Other agents can also read the Codex skills directory. If you need isolation, [run the checker in place](#try-it-without-installing).
+Use your actual OpenClaw workspace if it differs. For Hermes, check that the shell targets the intended profile. OpenCode, Copilot, Gemini CLI, Cursor and many other agents also read the shared Codex directory `~/.agents/skills`, so one `codex` install often serves several agents. If an agent reads more than one of these directories, install into only one of them to avoid duplicate skills. If you need isolation, [run the checker in place](#try-it-without-installing).
 
 The installer checks the copy, prints its path and exits successfully only if the demo passes. Start a new session and ask the agent to use `skincare-agent` for the comparison above. The demo checks the local files, not whether your agent has loaded them.
 
 ## Verify, update or remove
 
-Keep the extracted source folder for verification and removal. The examples use `codex` for Codex. Substitute `claude` for Claude Code, `hermes` for Hermes or `openclaw` for OpenClaw. For OpenClaw, include the same workspace option after the action.
+Keep the extracted source folder for verification and removal. The examples use `codex` for Codex; substitute the host name you installed with. For OpenClaw, include the same `--workspace` option after the action, and for `custom`, the same `--target`.
 
 To update, extract the new release into a separate folder outside your skills directory and review it. From that new folder, run `update` and then `verify` for the same host and destination.
 

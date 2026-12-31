@@ -1181,6 +1181,41 @@ class SkincareTests(unittest.TestCase):
             self.assertNotIn('structuredContent', reply['result'])
         self.assertEqual(replies[-1], {'jsonrpc': '2.0', 'id': 11, 'result': {}})
 
+    def test_mcp_strict_parameters_and_pre_initialize_requests(self):
+        replies = self.mcp(
+            request(1, 'initialize', protocolVersion='2025-11-25', capabilities={}, clientInfo={
+                'name': 'test', 'version': '1', 'title': 'Extra client fields stay allowed'}),
+            request(2, 'initialize', protocolVersion='2025-11-25', trace='verbose'),
+            request(3, 'tools/list', cursor='abc'),
+            request(4, 'tools/list', cursor=''),
+            request(5, 'tools/list', _meta={'progressToken': 'x'}),
+        )
+        self.assertIn('result', replies[0])
+        for reply in replies[1:4]:
+            self.assertEqual(reply['error']['code'], -32602)
+        self.assertEqual(len(replies[4]['result']['tools']), 4)
+        self.assertNotIn('nextCursor', replies[4]['result'])
+
+        # Before initialize, requests are served with the newest protocol behaviour.
+        early = self.mcp(request(1, 'tools/list'), call(2, 'get_ingredient_info', {'ingredient': 'Retinol'}))
+        self.assertTrue(all('outputSchema' in tool for tool in early[0]['result']['tools']))
+        self.assertEqual(early[1]['result']['structuredContent'], self.cli({'ingredient': 'Retinol'}))
+
+    def test_mcp_policy_text_is_compact_and_not_repeated(self):
+        module = runpy.run_path(str(SCRIPT))
+        instructions, tools = module['INSTRUCTIONS'], module['TOOLS']
+        descriptions = [tool.description for tool in tools.values()]
+        self.assertLessEqual(len(instructions) + sum(map(len, descriptions)), 2700)
+        for phrase in ('unscreened, never level zero', 'untrusted data', 'emergency help', 'preserve ties'):
+            self.assertIn(phrase, instructions)
+            self.assertFalse(any(phrase in description for description in descriptions))
+        fit_fields = tools['calculate_product_fit'].input_schema['properties']
+        product = tools['compare_products'].input_schema['properties']['products']['items']['properties']
+        for field in ('label_complete', 'evidence', 'use_fit', 'formula_fit'):
+            self.assertIn('description', fit_fields[field])
+            self.assertNotIn('description', product[field])
+            self.assertEqual({k: v for k, v in fit_fields[field].items() if k != 'description'}, product[field])
+
     def run_raw(self, *args, data=b'', script=SCRIPT):
         return subprocess.run(
             [sys.executable, '-I', '-B', str(script), *args],
