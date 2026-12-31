@@ -31,8 +31,8 @@ Planned improvements to make **Skincare Agent** more accurate on real-world labe
 
 ## Phase 3: Richer Output & Citations
 
-- [ ] **Include source citations directly in lookup `matches`** (`scripts/skincare.py`, `references/integration.md`, `SKILL.md`, `tests/test_skincare.py`): Expose `screening_reference`, `source_url`, and `source_entry` in each matched record (updating report schema version cleanly if needed) so CLI users and MCP-only agents do not have to read `assets/ingredients.json` directly.
-- [ ] **Return actionable gap details from `calculate_product_fit` / `score`** (`scripts/skincare.py`, `references/integration.md`, `tests/test_skincare.py`): When a score is withheld for `unresolved_names` (or in general), surface the specific unresolved/ambiguous names (and optionally a compact coverage/screening summary) so callers do not have to cross-reference two separate responses.
+- [x] **Include source citations directly in lookup `matches`** (`scripts/skincare.py`, `references/integration.md`, `SKILL.md`, `tests/test_skincare.py`): Exposed `screening_reference`, `source_url`, and `source_entry` directly in every lookup match (report `schema_version` bumped to `2.1.0`) and displayed `ref:` citations in text/markdown CLI output so CLI users and MCP-only agents no longer need direct file access to `assets/ingredients.json`.
+- [x] **Return actionable gap details from `calculate_product_fit` / `score`** (`scripts/skincare.py`, `references/integration.md`, `tests/test_skincare.py`): Added `coverage` and `unresolved` (`unknown` names and non-fragrance `ambiguous` `{name, code}` entries) to `FIT_SCHEMA` and formatted them in text/markdown `score` and `compare` output.
 
 ---
 
