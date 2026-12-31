@@ -68,13 +68,14 @@ Choose `tradeoff` for a compromise and `conflict` for a known trigger or substan
 
 ### Read the result
 
-The eleven result fields are:
+The twelve result fields are:
 
-- `rubric`: `subjective-fit-v2`.
+- `rubric`: `subjective-fit-v3`.
 - `band`: an inclusive integer pair out of 10, or `null`.
 - `verdict`, `reason` and `drivers`.
+- `score_basis`: `complete` (every name resolved), `reviewed` (the caller independently reviewed the unresolved names with `reviewed_gaps`), `matched_only` (unresolved names weren't assessed; the score covers matched ingredients only), or `null` when withheld.
 - `coverage`: the same shape as an ingredient report’s `coverage`.
-- `unresolved`: `unknown` name strings and non-fragrance `ambiguous` `{name, code}` items that need review before scoring.
+- `unresolved`: `unknown` name strings and non-fragrance `ambiguous` `{name, code, candidate_max_level}` items. `candidate_max_level` is the strongest screening level among that name’s candidates, or `null`.
 - `evidence_applied`: the evidence level actually used. `reviewed_gaps` with nothing to review is applied as `supported`, so it never widens the range.
 - `fragrance_signals`: `generic_declarations` (submitted names), `declared_allergens` and `essential_oils` (INCI names). It is reported whether or not the preference counted them.
 - `screening_alerts`: `{key, inci_name, screening_reference}` for each matched level-4 (Annex II) record.
@@ -88,7 +89,10 @@ First check for a withheld result. `band` and `verdict` are both `null`, `driver
 - `no_matches` or `single_match`: fewer than two distinct database records resolved. Duplicates and aliases don’t qualify.
 - `insufficient_evidence`: evidence is insufficient or either fit judgment is `unknown`.
 - `screening_alert`: a matched record has an Annex II (level 4) reference. Verify its identity, exceptions and current local rules independently. Only then use `reviewed_gaps`, and report the alert with the result.
-- `unresolved_names`: unknown names or ambiguities other than a generic fragrance declaration remain. Use `reviewed_gaps` only after checking each gap independently. If the fragrance composition matters, mark evidence `insufficient` even when all other names resolve.
+- `unresolved_high_concern`: an unresolved ambiguous name could be a level 3 or 4 record (for example `paraben`, `D4` or `Kathon CG`), or the preference is `avoid_all_fragrance` and an unresolved name could be an undeclared fragrance ingredient. Resolve or independently check the names, then use `reviewed_gaps`.
+- `unresolved_names`: fewer than 3 of every 4 distinct names resolved. Use `reviewed_gaps` only after checking each gap independently. If the fragrance composition matters, mark evidence `insufficient` even when all other names resolve.
+
+Unresolved names don’t always withhold the score. When no reason above applies and at least 3 of every 4 distinct names resolve, the calculator scores the matched ingredients only. It sets `score_basis` to `matched_only`, widens the band by one step and lists the unresolved names. Unknown names and non-fragrance ambiguous names count as unresolved; a generic fragrance declaration counts as resolved because `fragrance_preference` handles it. `fragrance_signals` and `screening_alerts` can only describe resolved names.
 
 Screening levels still never add or remove points. An alert only withholds the band until it is reviewed.
 
@@ -102,9 +106,9 @@ Otherwise, use the first applicable row. `prefer_unlisted` and `avoid_listed` ad
 | Strong formula fit | `strong` | 9–10 | Likely fine |
 | Both assessments match | `match` | 8–9 | Likely fine |
 
-For an applied `limited` or `reviewed_gaps`, the lower bound drops by one. At zero, the upper bound rises by one instead. The verdict doesn’t change. `drivers` lists the factors behind the winning rule (`use_fit`, `formula_fit`, `listed_fragrance` or `fragrance_ingredients`), or none for a plain match. `limitation` states that the result describes subjective fit, not safety or medical advice.
+For an applied `limited` or `reviewed_gaps`, the lower bound drops by one, and a `matched_only` basis drops it by one more; for example, a match scored on matched ingredients with limited evidence becomes 6–9. At zero, the upper bound rises by one instead. The verdict doesn’t change. `drivers` lists the factors behind the winning rule (`use_fit`, `formula_fit`, `listed_fragrance` or `fragrance_ingredients`), or none for a plain match. `limitation` states that the result describes subjective fit, not safety or medical advice.
 
-Report the band unchanged, explain the decisive factors and keep the ingredient findings separate. Always report `screening_alerts`, and report `fragrance_signals` whenever fragrance matters to the user, even if they didn’t change the band. A withheld result is a successful call, not a score of zero. If the request fails or the result is inconsistent, omit the rating and ranking. Never estimate a replacement.
+Report the band unchanged, explain the decisive factors and keep the ingredient findings separate. Always report `screening_alerts`, and report `fragrance_signals` whenever fragrance matters to the user, even if they didn’t change the band. For a `matched_only` basis, say the score covers matched ingredients only and name the unresolved ones. A withheld result is a successful call, not a score of zero. If the request fails or the result is inconsistent, omit the rating and ranking. Never estimate a replacement.
 
 ## Side-by-side comparison (`compare` / `compare_products`)
 
@@ -113,7 +117,7 @@ Run `python3 -I -B scripts/skincare.py compare` with one JSON object on stdin, o
 - `fragrance_preference`: one of the five calculator preferences, applied to every product in the comparison.
 - `products`: array of **2 to 10** product objects, each requiring unique nonblank `name` (1–100 chars), `ingredients`, `label_complete`, `evidence`, `use_fit` and `formula_fit`.
 
-The response (`schema_version: "1.1.0"`) returns `rubric`, `database`, `fragrance_preference`, `results` (per-product `coverage`, `screening`, `fit`, `rank` and `tied` in input order), `ranking` (sorted best-to-worst using competition ranking `1, 1, 3` on ties, never breaking ties by coverage or screening level), `unranked` (`{name, reason}` for products whose `fit.band` is `null`) and `limitation`.
+The response (`schema_version: "1.2.0"`) returns `rubric`, `database`, `fragrance_preference`, `results` (per-product `coverage`, `screening`, `fit`, `rank` and `tied` in input order), `ranking` (sorted best-to-worst by rule and then the band’s lower bound, using competition ranking `1, 1, 3` on ties and never breaking ties by coverage or screening level; a band widened by limited evidence or a `matched_only` basis can therefore rank just below an equally good, more certain one), `unranked` (`{name, reason}` for products whose `fit.band` is `null`) and `limitation`.
 
 ## Read a report
 

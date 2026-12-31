@@ -372,7 +372,7 @@ def evaluate(payload, expected=None) -> dict:
     return analyze(names, *db)
 
 
-RUBRIC = 'subjective-fit-v2'
+RUBRIC = 'subjective-fit-v3'
 FIT_LIMIT = 'Subjective fit for the stated use, not a safety score or medical advice.'
 FIT_BANDS = {
     'conflict': (0, 2, 'Avoid'),
@@ -383,7 +383,12 @@ FIT_BANDS = {
 }
 RULE_ORDER = {'conflict': 0, 'multiple_tradeoffs': 1, 'tradeoff': 2, 'match': 3, 'strong': 4}
 FIT_GAPS = ('incomplete_label', 'no_matches', 'single_match', 'insufficient_evidence',
-            'screening_alert', 'unresolved_names')
+            'screening_alert', 'unresolved_high_concern', 'unresolved_names')
+# Unreviewed dictionary gaps still allow a matched-only score when at least 3 of 4 distinct names
+# resolve and no ambiguous name could be a record at HIGH_CONCERN_LEVEL or above.
+PARTIAL_COVERAGE = (3, 4)
+HIGH_CONCERN_LEVEL = 3
+SCORE_BASES = ('complete', 'reviewed', 'matched_only')
 FIT_CHOICES = {
     'evidence': ('supported', 'limited', 'reviewed_gaps', 'insufficient'),
     'use_fit': ('match', 'tradeoff', 'conflict', 'unknown'),
@@ -400,7 +405,7 @@ FRAGRANCE_EFFECTS = {
     'avoid_all_fragrance': ('fragrance_ingredients', 'conflict', 'any'),
 }
 FIT_DRIVERS = ('use_fit', 'formula_fit', 'listed_fragrance', 'fragrance_ingredients')
-COMPARE_VERSION = '1.1.0'
+COMPARE_VERSION = '1.2.0'
 COMPARE_LIMIT = 'Subjective fit comparison for the stated use, not a safety ranking or medical advice.'
 MAX_COMPARE = 10
 MAX_PRODUCT_NAME = 100
@@ -418,8 +423,26 @@ def fit_gap(payload, report, evidence, gaps, alerts):
     # An Annex II reference needs independent identity and rule checks before any fit claim.
     if evidence != 'reviewed_gaps' and alerts:
         return 'screening_alert'
-    # A generic fragrance declaration establishes presence, not composition.
-    if evidence != 'reviewed_gaps' and (gaps['unknown'] or gaps['ambiguous']):
+    if evidence != 'reviewed_gaps' and has_gaps(gaps):
+        return partial_gap(payload, report, gaps)
+    return None
+
+
+def has_gaps(gaps):
+    return bool(gaps['unknown'] or gaps['ambiguous'])
+
+
+def partial_gap(payload, report, gaps):
+    """Withhold unreviewed gaps that are risky or too many; otherwise allow a matched-only score."""
+    if (payload['fragrance_preference'] == 'avoid_all_fragrance'
+            or any((item['candidate_max_level'] or 0) >= HIGH_CONCERN_LEVEL for item in gaps['ambiguous'])):
+        # A firm fragrance exclusion or a possible level 3-4 record can't be confirmed from matches alone.
+        return 'unresolved_high_concern'
+    # A generic fragrance declaration is handled by fragrance_preference, so it counts as resolved here.
+    distinct = report['distinct_inputs']
+    resolved = distinct - len(gaps['unknown']) - len(gaps['ambiguous'])
+    needed, out_of = PARTIAL_COVERAGE
+    if resolved * out_of < distinct * needed:
         return 'unresolved_names'
     return None
 
@@ -447,7 +470,9 @@ def unresolved_gaps(report):
     return {
         'unknown': list(report['unknown']),
         'ambiguous': [
-            {'name': entry['name'], 'code': entry['code']}
+            {'name': entry['name'], 'code': entry['code'],
+             'candidate_max_level': max((c['screening_level'] for c in entry['candidates']
+                                         if c['screening_level'] is not None), default=None)}
             for entry in report['ambiguous']
             if entry['code'] != 'fragrance'
         ],
@@ -474,16 +499,20 @@ def fit_from_report(payload, report):
     alerts = screening_alerts(report)
     signals = fragrance_signals(report)
     evidence = payload['evidence']
-    if evidence == 'reviewed_gaps' and not (gaps['unknown'] or gaps['ambiguous'] or alerts):
+    if evidence == 'reviewed_gaps' and not (has_gaps(gaps) or alerts):
         # Nothing was left to review, so do not widen the range on that basis.
         evidence = 'supported'
     gap = fit_gap(payload, report, evidence, gaps, alerts)
+    basis = None
+    if not gap:
+        basis = 'complete' if not has_gaps(gaps) else ('reviewed' if evidence == 'reviewed_gaps' else 'matched_only')
     result = {
         'rubric': RUBRIC,
         'band': None,
         'verdict': None,
         'reason': gap,
         'drivers': [],
+        'score_basis': basis,
         'coverage': report['coverage'],
         'unresolved': gaps,
         'evidence_applied': evidence,
@@ -496,8 +525,10 @@ def fit_from_report(payload, report):
 
     rule, drivers = fit_rule(payload, signals)
     low, high, verdict = FIT_BANDS[rule]
-    if evidence in ('limited', 'reviewed_gaps'):
-        # Widen rather than make a more favorable claim on weaker evidence.
+    # Widen rather than make a more favorable claim on weaker evidence. Limited judgments and an
+    # unreviewed matched-only basis are independent uncertainties, so each widens by one step.
+    steps = (evidence in ('limited', 'reviewed_gaps')) + (basis == 'matched_only')
+    for _ in range(steps):
         if low:
             low -= 1
         else:
@@ -906,6 +937,7 @@ UNRESOLVED_SCHEMA = required_object({
         'items': required_object({
             'name': {'type': 'string'},
             'code': {'type': 'string', 'enum': ['abbreviation', 'family', 'inexact']},
+            'candidate_max_level': LEVEL_SCHEMA,
         }),
     },
 })
@@ -918,6 +950,7 @@ FIT_SCHEMA = required_object({
     'reason': {'type': 'string', 'enum': [*FIT_BANDS, *FIT_GAPS]},
     'drivers': {'type': 'array', 'uniqueItems': True,
                 'items': {'type': 'string', 'enum': list(FIT_DRIVERS)}},
+    'score_basis': {'type': ['string', 'null'], 'enum': [*SCORE_BASES, None]},
     'coverage': REPORT_SCHEMA['properties']['coverage'],
     'unresolved': UNRESOLVED_SCHEMA,
     'evidence_applied': {'type': 'string', 'enum': list(FIT_CHOICES['evidence'])},
@@ -1027,8 +1060,8 @@ TOOLS = {
     'calculate_product_fit': Tool(
         'After analyze_ingredients, score subjective 0–10 fit for one product from evidence-based '
         'categories, never screening levels. Return band and verdict unchanged; null means withhold '
-        'both and explain why. Report screening_alerts, and fragrance_signals when fragrance matters. '
-        'Not a safety rating.',
+        'and explain. Report screening_alerts, fragrance_signals when fragrance matters, and when '
+        'score_basis is matched_only, that unresolved names were not assessed. Not a safety rating.',
         required_object(FIT_INPUT), FIT_SCHEMA, calculate_product_fit,
     ),
     'compare_products': Tool(
@@ -1271,7 +1304,10 @@ def format_report_text(report, markdown=False):
 
 def _unresolved_summary_parts(unresolved):
     parts = list(unresolved.get('unknown', ()))
-    parts.extend(f"{item['name']} [{item['code']}]" for item in unresolved.get('ambiguous', ()))
+    for item in unresolved.get('ambiguous', ()):
+        level = item.get('candidate_max_level')
+        extra = f', candidates up to level {level}' if level is not None else ''
+        parts.append(f"{item['name']} [{item['code']}{extra}]")
     return parts
 
 
@@ -1288,6 +1324,14 @@ def _alert_summary(alerts):
 def _fit_notes(fit):
     """Lines that must stay visible whether or not they changed the band."""
     notes = []
+    gaps = _unresolved_summary_parts(fit['unresolved'])
+    if fit['score_basis'] == 'matched_only':
+        cov = fit['coverage']
+        distinct = cov['matched_inputs'] + cov['unknown_inputs'] + cov['ambiguous_inputs']
+        notes.append(('Score basis', f"matched ingredients only ({distinct - len(gaps)} of {distinct} names "
+                      'resolved); unresolved names were not assessed and the range is one step wider'))
+    elif fit['score_basis'] == 'reviewed':
+        notes.append(('Score basis', 'unresolved names reviewed independently by the caller'))
     alerts = _alert_summary(fit['screening_alerts'])
     if alerts:
         notes.append(('Screening alerts (Annex II references; verify identity and current rules)', alerts))

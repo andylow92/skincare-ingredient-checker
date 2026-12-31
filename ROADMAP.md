@@ -60,6 +60,14 @@ Planned improvements to make **Skincare Agent** more accurate on real-world labe
 
 ---
 
+## Phase 7: Partial Labels
+
+- [x] **Score high-coverage partial labels on matched ingredients** (`scripts/skincare.py`, `references/integration.md`, `SKILL.md`, `README.md`, `tests/test_skincare.py`): Unreviewed unknown or ambiguous names no longer withhold every score. When at least 3 of every 4 distinct names resolve, the calculator scores the matched ingredients only, sets the new `score_basis` to `matched_only`, widens the band one step and lists the unresolved names; text and Markdown output add a "Score basis" line. It still withholds below that coverage (`unresolved_names`), and when an ambiguous name could be a level 3–4 record or the preference is `avoid_all_fragrance` (new reason `unresolved_high_concern`). Unresolved ambiguous items now report `candidate_max_level`. The Hydra Serum example (15 of 20 names resolved) now scores `7-9/10 (Likely fine)` instead of being withheld. Rubric `subjective-fit-v3`, comparison schema `1.2.0`.
+
+---
+
 ## Follow-ups
 
+- [ ] **Add the Hydra Serum's missing glossary names** (`scripts/build_snapshot.py`, `assets/ingredients.json`, `DATA.md`, `SECURITY.md`, `scripts/skincare.py`, `tests/test_skincare.py`): Xylitylglucoside, Glycosaminoglycans, Anhydroxylitol, Malachite Extract and Glyceryl Acrylate/Acrylic Acid Copolymer are all in the 2025 EU glossary (`32025D1175`) but not in `NAMES`. Add them and rebuild reproducibly, then update the SHA-256 pin, database version, counts and snapshot tests together so the example resolves completely.
+- [ ] **Ship a release with rubric `subjective-fit-v3`** (`scripts/skincare.py`, `README.md`, release assets): `main` still reports `APP_VERSION` `3.0.0`, but partial-label scoring changes results for the same inputs and adds `score_basis` and `candidate_max_level`. Pick the new version, update the README download links, demo text and `serverInfo.version` checks together, then publish the ZIP and `.sha256`.
 - [x] **Ship the next release** (`scripts/skincare.py`, `README.md`, release assets): Bumped `APP_VERSION` to `3.0.0` (major, because strict integrators see new required report fields, rubric `subjective-fit-v2` and stricter MCP parameters). Updated the README download links, demo text and `serverInfo.version` checks, and published release `v3.0.0` with a reproducible ZIP and `.sha256`. The release also adds the animated README mascot (`assets/mascot.svg`), which is now part of the installed bundle.
