@@ -14,7 +14,7 @@ DATABASE = Path(__file__).resolve().parents[1] / 'assets' / 'ingredients.json'
 SHA256 = 'be5430f140dde3307a3a036e4359673468e72b0db3882e725e6aa0917abac491'
 APP_VERSION = '2.2.0'
 # The ingredient report and its pinned snapshot are versioned separately.
-VERSION = '2.0.0'
+VERSION = '2.1.0'
 DB_VERSION = '2.2.0'
 AS_OF = '2026-12-31'
 MAX_BYTES = 512 * 1024
@@ -164,6 +164,9 @@ def evidence(key, originals, record):
         'inci_name': record['inci_name'],
         'category': record['category'],
         'screening_level': record['screening_level'],
+        'screening_reference': record.get('screening_reference'),
+        'source_url': record['source_url'],
+        'source_entry': record['source_entry'],
         'unverified_snapshot': {
             'as_of': AS_OF,
             'concerns': record['concerns'],
@@ -407,10 +410,30 @@ def fit_rule(payload, report):
     return 'match', []
 
 
+def unresolved_gaps(report):
+    """List dictionary gaps that require review before scoring (excludes generic fragrance)."""
+    return {
+        'unknown': list(report['unknown']),
+        'ambiguous': [
+            {'name': entry['name'], 'code': entry['code']}
+            for entry in report['ambiguous']
+            if entry['code'] != 'fragrance'
+        ],
+    }
+
+
 def fit_from_report(payload, report):
     gap = fit_gap(payload, report)
-    result = {'rubric': RUBRIC, 'band': None, 'verdict': None, 'reason': gap,
-              'drivers': [], 'limitation': FIT_LIMIT}
+    result = {
+        'rubric': RUBRIC,
+        'band': None,
+        'verdict': None,
+        'reason': gap,
+        'drivers': [],
+        'coverage': report['coverage'],
+        'unresolved': unresolved_gaps(report),
+        'limitation': FIT_LIMIT,
+    }
     if gap:
         return result
 
@@ -718,6 +741,9 @@ REPORT_SCHEMA = {
                     'inci_name': {'type': 'string'},
                     'category': {'type': 'string'},
                     'screening_level': LEVEL_SCHEMA,
+                    'screening_reference': {'type': ['string', 'null']},
+                    'source_url': {'type': 'string'},
+                    'source_entry': {'type': ['integer', 'string']},
                     'unverified_snapshot': {
                         'type': 'object',
                         'properties': {
@@ -729,7 +755,8 @@ REPORT_SCHEMA = {
                     },
                 },
                 'required': ['key', 'original_names', 'inci_name', 'category',
-                             'screening_level', 'unverified_snapshot'],
+                             'screening_level', 'screening_reference', 'source_url',
+                             'source_entry', 'unverified_snapshot'],
                 'additionalProperties': False,
             },
         },
@@ -796,6 +823,17 @@ FIT_INPUT = {
                                        'avoid_listed for a firm exclusion. Do not double count.'),
 }
 
+UNRESOLVED_SCHEMA = required_object({
+    'unknown': {'type': 'array', 'items': {'type': 'string'}},
+    'ambiguous': {
+        'type': 'array',
+        'items': required_object({
+            'name': {'type': 'string'},
+            'code': {'type': 'string', 'enum': ['abbreviation', 'family', 'inexact']},
+        }),
+    },
+})
+
 FIT_SCHEMA = required_object({
     'rubric': {'type': 'string', 'const': RUBRIC},
     'band': {'type': ['array', 'null'], 'minItems': 2, 'maxItems': 2,
@@ -804,6 +842,8 @@ FIT_SCHEMA = required_object({
     'reason': {'type': 'string', 'enum': [*FIT_BANDS, *FIT_GAPS]},
     'drivers': {'type': 'array', 'uniqueItems': True,
                 'items': {'type': 'string', 'enum': ['use_fit', 'formula_fit', 'listed_fragrance']}},
+    'coverage': REPORT_SCHEMA['properties']['coverage'],
+    'unresolved': UNRESOLVED_SCHEMA,
     'limitation': {'type': 'string', 'const': FIT_LIMIT},
 })
 
@@ -1075,13 +1115,16 @@ def format_report_text(report, markdown=False):
         lines.append('#### Flagged matches (review prompts)' if markdown else 'Flagged matches (review prompts):')
         for match in sorted(flagged, key=lambda m: (-m['screening_level'], m['inci_name'])):
             concerns = '; '.join(match['unverified_snapshot']['concerns']) or 'no snapshot notes'
+            ref = match.get('screening_reference')
             if markdown:
+                ref_part = f', ref `{ref}`' if ref else ''
                 lines.append(
-                    f"- **{match['inci_name']}** (`{match['category']}`, level {match['screening_level']}): {concerns}"
+                    f"- **{match['inci_name']}** (`{match['category']}`, level {match['screening_level']}{ref_part}): {concerns}"
                 )
             else:
+                ref_part = f', ref: {ref}' if ref else ''
                 lines.append(
-                    f"  - {match['inci_name']} [{match['category']}, level {match['screening_level']}]: {concerns}"
+                    f"  - {match['inci_name']} [{match['category']}, level {match['screening_level']}{ref_part}]: {concerns}"
                 )
 
     if unscreened:
@@ -1114,25 +1157,41 @@ def format_report_text(report, markdown=False):
     return '\n'.join(lines)
 
 
+def _unresolved_summary_parts(unresolved):
+    parts = list(unresolved.get('unknown', ()))
+    parts.extend(f"{item['name']} [{item['code']}]" for item in unresolved.get('ambiguous', ()))
+    return parts
+
+
 def format_fit_text(fit, markdown=False):
     lines = []
+    cov = fit['coverage']
+    total = cov['matched_inputs'] + cov['unknown_inputs'] + cov['ambiguous_inputs']
     if fit['band'] is not None:
         low, high = fit['band']
         if markdown:
             lines.append(f"**Subjective fit:** {low}–{high}/10 (**{fit['verdict']}**)")
+            lines.append(f"- **Coverage:** `{cov['status']}` ({cov['matched_inputs']}/{total} matched, {cov['unique_matches']} unique)")
             lines.append(f"- **Reason:** `{fit['reason']}`")
             if fit['drivers']:
                 lines.append(f"- **Drivers:** {', '.join(f'`{d}`' for d in fit['drivers'])}")
         else:
             lines.append(f"Subjective fit: {low}-{high}/10 ({fit['verdict']})")
+            lines.append(f"Coverage: {cov['status']} ({cov['matched_inputs']}/{total} matched, {cov['unique_matches']} unique)")
             lines.append(f"Reason: {fit['reason']}")
             if fit['drivers']:
                 lines.append(f"Drivers: {', '.join(fit['drivers'])}")
     else:
         if markdown:
             lines.append(f"**Subjective fit:** Withheld (`{fit['reason']}`) — no score.")
+            lines.append(f"- **Coverage:** `{cov['status']}` ({cov['matched_inputs']}/{total} matched, {cov['unique_matches']} unique)")
         else:
             lines.append(f"Subjective fit: Withheld ({fit['reason']}) — no score.")
+            lines.append(f"Coverage: {cov['status']} ({cov['matched_inputs']}/{total} matched, {cov['unique_matches']} unique)")
+    gaps = _unresolved_summary_parts(fit['unresolved'])
+    if gaps:
+        joined = ', '.join(gaps)
+        lines.append(f'- **Unresolved:** {joined}' if markdown else f'Unresolved: {joined}')
     lines.append(f"_{fit['limitation']}_" if markdown else fit['limitation'])
     return '\n'.join(lines)
 
@@ -1172,9 +1231,11 @@ def format_compare_text(comparison, markdown=False):
             for item in comparison['unranked']:
                 entry = by_name[item['name']]
                 cov = entry['coverage']
+                gaps = _unresolved_summary_parts(entry['fit']['unresolved'])
+                gap_note = f"; unresolved: {', '.join(gaps)}" if gaps else ''
                 lines.append(
                     f"- **{item['name']}**: withheld (`{item['reason']}`) — "
-                    f"matched {cov['matched_inputs']}/{entry['distinct_inputs']} names"
+                    f"matched {cov['matched_inputs']}/{entry['distinct_inputs']} names{gap_note}"
                 )
         lines.append('')
         lines.append(f"_{comparison['limitation']}_")
@@ -1205,9 +1266,11 @@ def format_compare_text(comparison, markdown=False):
             for item in comparison['unranked']:
                 entry = by_name[item['name']]
                 cov = entry['coverage']
+                gaps = _unresolved_summary_parts(entry['fit']['unresolved'])
+                gap_note = f"; unresolved: {', '.join(gaps)}" if gaps else ''
                 lines.append(
                     f"  - {item['name']}: withheld ({item['reason']}) — "
-                    f"coverage {cov['matched_inputs']}/{entry['distinct_inputs']}"
+                    f"coverage {cov['matched_inputs']}/{entry['distinct_inputs']}{gap_note}"
                 )
         lines.append('')
         lines.append(comparison['limitation'])

@@ -83,7 +83,7 @@ class SkincareTests(unittest.TestCase):
             'schema_version', 'database', 'distinct_inputs', 'coverage', 'screening',
             'matches', 'ambiguous', 'unknown', 'limitations',
         })
-        self.assertEqual(result['schema_version'], '2.0.0')
+        self.assertEqual(result['schema_version'], '2.1.0')
         self.assertEqual(len(result['matches']), unique)
         self.assertEqual(len(result['unknown']), unknown)
         self.assertEqual(len(result['ambiguous']), ambiguous)
@@ -92,10 +92,21 @@ class SkincareTests(unittest.TestCase):
             'driver_keys', 'level_counts',
         })
         for match in result['matches']:
+            self.assertEqual(set(match), {
+                'key', 'original_names', 'inci_name', 'category', 'screening_level',
+                'screening_reference', 'source_url', 'source_entry', 'unverified_snapshot',
+            })
             self.assertTrue(match['screening_level'] is None
                             or isinstance(match['screening_level'], int))
+            self.assertIsInstance(match['source_url'], str)
+            self.assertTrue(match['source_url'].startswith('https://'))
+            self.assertIsInstance(match['source_entry'], (int, str))
             if match['screening_level'] is not None:
                 self.assertTrue(0 <= match['screening_level'] <= 4)
+                self.assertIsInstance(match['screening_reference'], str)
+                self.assertTrue(match['screening_reference'])
+            else:
+                self.assertIsNone(match['screening_reference'])
         self.assertEqual(
             sum(result['screening']['level_counts']) + result['screening']['unscreened_matches'],
             unique,
@@ -186,11 +197,17 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual([m['key'] for m in result['matches']], ['methylparaben', 'tocopherol'])
         match = result['matches'][0]
         self.assertEqual(set(match), {'original_names', 'key', 'inci_name', 'screening_level',
+                                      'screening_reference', 'source_url', 'source_entry',
                                       'category', 'unverified_snapshot'})
         self.assertEqual(match['original_names'], ['Methylparaben'])
         self.assertEqual(match['inci_name'], 'Methylparaben')
         self.assertEqual(match['category'], 'preservative')
         self.assertEqual(match['screening_level'], 1)
+        self.assertEqual(match['screening_reference'], '32014R1004 V/12')
+        self.assertEqual(match['source_url'],
+                         'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175')
+        self.assertIsInstance(match['source_entry'], int)
+        self.assertIsNone(result['matches'][1]['screening_reference'])
         snapshot = match['unverified_snapshot']
         self.assertEqual(set(snapshot), {'as_of', 'concerns'})
         self.assertIn('Check the intended use and concentration for this function.', snapshot['concerns'])
@@ -768,9 +785,12 @@ class SkincareTests(unittest.TestCase):
 
     def test_fit_does_not_count_aliases_flags_or_fragrance_twice(self):
         expected = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Parfum']), 'score')
+        decision_keys = ('rubric', 'band', 'verdict', 'reason', 'drivers', 'unresolved', 'limitation')
         for names in (['Fragrance', 'Tocopherol', 'Squalane', 'Parfum', 'Limonene'],
                       ['Tocopherol', 'Tocopherol', 'Squalane', 'Perfume', 'Aqua', 'Water']):
-            self.assertEqual(self.cli(fit_request(ingredients=names), 'score'), expected)
+            got = self.cli(fit_request(ingredients=names), 'score')
+            self.assertEqual({k: got[k] for k in decision_keys},
+                             {k: expected[k] for k in decision_keys})
         no_declaration = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Limonene']), 'score')
         self.assertEqual(no_declaration['band'], [8, 9])
 
@@ -858,7 +878,8 @@ class SkincareTests(unittest.TestCase):
                         'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
                     },
                     'calculate_product_fit': {
-                        'rubric', 'band', 'verdict', 'reason', 'drivers', 'limitation',
+                        'rubric', 'band', 'verdict', 'reason', 'drivers',
+                        'coverage', 'unresolved', 'limitation',
                     },
                     'compare_products': {
                         'schema_version', 'rubric', 'database', 'fragrance_preference',
@@ -1038,7 +1059,7 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(proc.stderr, b'')
         raw_out = proc.stdout.decode('utf-8')
-        self.assertIn('\n  "schema_version": "2.0.0"', raw_out)
+        self.assertIn('\n  "schema_version": "2.1.0"', raw_out)
         self.assertEqual(json.loads(raw_out), self.cli({'ingredients': ['Aqua', 'Retinol']}))
 
         for fmt in ('text', 'markdown'):
@@ -1237,6 +1258,82 @@ class SkincareTests(unittest.TestCase):
         self.cli(b'', 'compare', '--product', 'MissingEquals', '--product', 'B=Aqua, Glycerin', '--complete', bad=True)
         self.cli(b'', 'compare', '--product', 'A=Aqua, Glycerin', '--product', 'B=Squalane, Tocopherol', bad=True)
         self.cli(b'', 'compare', '--fragrance', 'prefer_unlisted', bad=True)
+
+    def test_match_citations_in_cli_mcp_and_text_formats(self):
+        formula = {'ingredients': ['Aqua', 'Retinol', 'Benzene']}
+        report = self.cli(formula)
+        self.assert_coverage(report, 'complete', matched=3, unique=3)
+        by_key = {m['key']: m for m in report['matches']}
+        self.assertIsNone(by_key['aqua']['screening_reference'])
+        self.assertEqual(by_key['aqua']['source_url'],
+                         'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175')
+        self.assertIsInstance(by_key['aqua']['source_entry'], int)
+        self.assertEqual(by_key['retinol']['screening_reference'], '32024R0996 III/376')
+        self.assertIsInstance(by_key['retinol']['source_entry'], int)
+        self.assertEqual(by_key['benzene']['screening_reference'], '32009R1223 II/47')
+        self.assertEqual(by_key['benzene']['source_url'],
+                         'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009R1223')
+        self.assertEqual(by_key['benzene']['source_entry'], 'II/47')
+
+        reply, = self.mcp(call(1, 'analyze_ingredients', formula))
+        self.assertFalse(reply['result']['isError'])
+        self.assertEqual(reply['result']['structuredContent'], report)
+
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw('check', '--text', 'Aqua, Retinol, Benzene', '--format', fmt)
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('32024R0996 III/376', out)
+            self.assertIn('32009R1223 II/47', out)
+
+    def test_fit_reports_coverage_and_unresolved_details(self):
+        withheld = self.cli(fit_request(
+            ingredients=['Aqua', 'Glycerin', 'Parfum', 'BHA', 'MysteryExtract'],
+        ), 'score')
+        self.assertIsNone(withheld['band'])
+        self.assertEqual(withheld['reason'], 'unresolved_names')
+        self.assertEqual(withheld['coverage'], {
+            'status': 'partial', 'matched_inputs': 2, 'unknown_inputs': 1,
+            'ambiguous_inputs': 2, 'unique_matches': 2,
+        })
+        # Generic Parfum is tracked via fragrance_preference, not listed as a dictionary gap.
+        self.assertEqual(withheld['unresolved'], {
+            'unknown': ['MysteryExtract'],
+            'ambiguous': [{'name': 'BHA', 'code': 'abbreviation'}],
+        })
+
+        reviewed = self.cli(fit_request(
+            ingredients=['Aqua', 'Glycerin', 'Parfum', 'BHA', 'MysteryExtract'],
+            evidence='reviewed_gaps',
+        ), 'score')
+        self.assertEqual(reviewed['band'], [5, 7])
+        self.assertEqual(reviewed['unresolved'], withheld['unresolved'])
+
+        single = self.cli(fit_request(ingredients=['Aqua', 'Water']), 'score')
+        self.assertEqual(single['reason'], 'single_match')
+        self.assertEqual(single['coverage']['unique_matches'], 1)
+        self.assertEqual(single['unresolved'], {'unknown': [], 'ambiguous': []})
+
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw(
+                'score', '--text', 'Aqua, Glycerin, BHA, MysteryExtract', '--complete',
+                '--use', 'match', '--formula', 'match', '--format', fmt,
+            )
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('MysteryExtract', out)
+            self.assertIn('BHA [abbreviation]', out)
+            self.assertIn('2/4 matched', out)
+
+            cmp_proc = self.run_raw(
+                'compare', '--product', 'Clean=Squalane, Tocopherol',
+                '--product', 'Gaps=Aqua, Glycerin, BHA, MysteryExtract',
+                '--complete', '--format', fmt,
+            )
+            self.assertEqual(cmp_proc.returncode, 0)
+            cmp_out = cmp_proc.stdout.decode('utf-8')
+            self.assertIn('MysteryExtract', cmp_out)
+            self.assertIn('BHA [abbreviation]', cmp_out)
 
 
 if __name__ == '__main__':

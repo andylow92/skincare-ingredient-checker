@@ -55,7 +55,7 @@ Each lookup requires exactly the property shown. Use 1–200 nonblank names of u
 
 Require a successful CLI exit or MCP tool call. Reject JSON-RPC errors and require `result.isError` to be false. Parse CLI stdout or MCP `result.content[0].text` as JSON unless the host has already decoded it. From MCP protocol `2025-06-18` onward, successful calls also provide the same report in `result.structuredContent`; it must match the text block and satisfy the tool’s `outputSchema`.
 
-For ingredient reports, require `schema_version` to be `2.0.0`. Validate the fields, snapshot metadata and counts against the [report contract](references/integration.md#read-a-report). The calculator has a separate result format.
+For ingredient reports, require `schema_version` to be `2.1.0`. Validate the fields, snapshot metadata and counts against the [report contract](references/integration.md#read-a-report). The calculator has a separate result format.
 
 If the check fails or the report is invalid, say the database check is **unavailable**. Omit database findings, ratings and rankings. Never classify unchecked names as unknown or reconstruct missing results.
 
@@ -79,7 +79,7 @@ Withhold ratings and rankings for single names, no resolved matches, incomplete 
 
 ## Interpret the screening summary
 
-For the 2.2.0 database, the numbers prioritize **what to check**, not how dangerous an ingredient is. Read [DATA.md](DATA.md) before interpreting a flag. Locate the record by `key` in `assets/ingredients.json` for its source and reference. Do not present a historical citation as current law or a product-specific warning.
+For the 2.2.0 database, the numbers prioritize **what to check**, not how dangerous an ingredient is. Read [DATA.md](DATA.md) before interpreting a flag. Each matched record includes `screening_reference`, `source_url` and `source_entry` directly in the report. Do not present a historical citation as current law or a product-specific warning.
 
 Read `screening` alongside `coverage`. `highest_level` is the highest `screening_level` among screened matched records, or `null` when no matched record is screened. `unscreened_matches` counts matched records with no screening level; they never contribute to `highest_level`, `driver_keys` or `level_counts`. `unresolved_max_level` is the strongest level among candidate records for ambiguous names, or `null` when no candidate has a level. None is a safety percentage or a measure of exposure or product fit. Do not rank products by these levels or convert them into a practical rating.
 

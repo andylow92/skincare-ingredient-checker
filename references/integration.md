@@ -68,7 +68,7 @@ Choose `tradeoff` for a compromise and `conflict` for a known trigger or substan
 
 ### Read the result
 
-The six result fields are `rubric` (`subjective-fit-v1`), `band` (inclusive integer pair out of 10 or `null`), `verdict`, `reason`, `drivers` and `limitation`. The calculator trusts the caller’s categories. The same inputs produce the same result, but the categories involve judgment. This is an editorial rubric, not a validated safety measure.
+The eight result fields are `rubric` (`subjective-fit-v1`), `band` (inclusive integer pair out of 10 or `null`), `verdict`, `reason`, `drivers`, `coverage` (same shape as an ingredient report’s `coverage`), `unresolved` (`unknown` name strings and non-fragrance `ambiguous` `{name, code}` items that require review before scoring) and `limitation`. The calculator trusts the caller’s categories. The same inputs produce the same result, but the categories involve judgment. This is an editorial rubric, not a validated safety measure.
 
 First check for a withheld result. `band` and `verdict` are both `null`, `drivers` is empty and `reason` explains the gap:
 
@@ -106,7 +106,7 @@ The response (`schema_version: "1.0.0"`) returns `rubric`, `database`, `fragranc
 
 ```json
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "database": {
     "version": "2.2.0",
     "last_updated": "2026-12-31",
@@ -137,7 +137,7 @@ SLS and Sodium Lauryl Sulfate resolve to one record. Both that record and Aqua a
 
 Every successful ingredient lookup contains exactly these nine top-level fields.
 
-- `schema_version` is the string `"2.0.0"`.
+- `schema_version` is the string `"2.1.0"`.
 - `database` contains `version` (`"2.2.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1111). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
 - `distinct_inputs` is the number of distinct submitted names after trimming and lowercasing.
 - `coverage` contains the status and four counts defined below.
@@ -180,12 +180,14 @@ If only level-0 records resolve, `highest_level` is 0 even if most inputs are un
 
 ### Matches
 
-Each item in `matches` contains exactly six fields.
+Each item in `matches` contains exactly nine fields.
 
 - `key` is the canonical database key string. Each key occurs once.
 - `original_names` is a nonempty array of distinct submitted names resolving to that key, in input order.
 - `inci_name` and `category` are strings from the record.
 - `screening_level` is the record’s unverified integer level from 0 to 4, or `null` when the record is recognised but unscreened.
+- `screening_reference` is the dated CELEX document and provision behind the review prompt (for example, `"32024R0996 III/376"`), or `null` when `screening_level` is `null`.
+- `source_url` and `source_entry` identify the source document URL and glossary/annex entry locating the ingredient name.
 - `unverified_snapshot` contains exactly `as_of` (the string `"2026-12-31"`) and `concerns` (an array of strings). Empty `concerns` means unassessed, not proven absent. The snapshot omits jurisdiction and concentration fields; never infer them from a match.
 
 ### Ambiguity codes
