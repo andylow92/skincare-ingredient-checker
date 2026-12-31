@@ -106,11 +106,11 @@ The response (`schema_version: "1.0.0"`) returns `rubric`, `database`, `fragranc
 
 ```json
 {
-  "schema_version": "2.1.0",
+  "schema_version": "2.2.0",
   "database": {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "last_updated": "2026-12-31",
-    "entry_count": 1111
+    "entry_count": 1112
   },
   "distinct_inputs": 4,
   "coverage": {
@@ -137,8 +137,8 @@ SLS and Sodium Lauryl Sulfate resolve to one record. Both that record and Aqua a
 
 Every successful ingredient lookup contains exactly these nine top-level fields.
 
-- `schema_version` is the string `"2.1.0"`.
-- `database` contains `version` (`"2.2.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1111). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
+- `schema_version` is the string `"2.2.0"`.
+- `database` contains `version` (`"2.3.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1112). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
 - `distinct_inputs` is the number of distinct submitted names after trimming and lowercasing.
 - `coverage` contains the status and four counts defined below.
 - `screening` is the [screening summary](#screening-summary) for resolved records and ambiguous candidates.
@@ -180,14 +180,16 @@ If only level-0 records resolve, `highest_level` is 0 even if most inputs are un
 
 ### Matches
 
-Each item in `matches` contains exactly nine fields.
+Each item in `matches` contains exactly eleven fields.
 
 - `key` is the canonical database key string. Each key occurs once.
 - `original_names` is a nonempty array of distinct submitted names resolving to that key, in input order.
-- `inci_name` and `category` are strings from the record.
+- `inci_name` is a string from the record. `category` is one simplified display role, such as `uv_filter`, `emollient`, `exfoliant` or `unclassified` (see [DATA.md](../DATA.md#categories-and-functions)).
+- `inventory_functions` is an array of the historical functions the 2006 EU inventory lists for that exact name, in source order. It is empty when the name is not in that inventory. A function is a possible role, not the role in a specific product.
 - `screening_level` is the record’s unverified integer level from 0 to 4, or `null` when the record is recognised but unscreened.
 - `screening_reference` is the dated CELEX document and provision behind the review prompt (for example, `"32024R0996 III/376"`), or `null` when `screening_level` is `null`.
 - `source_url` and `source_entry` identify the source document URL and glossary/annex entry locating the ingredient name.
+- `related` is an array of linked records, each with exactly `key`, `inci_name`, `relation` (`alternate_name` for another glossary name of the same material, or `colorant_name` for the colour index name of the same substance) and that record’s own `screening_level`. Related records are not matches: they never change coverage or screening counts, and a level never transfers between them.
 - `unverified_snapshot` contains exactly `as_of` (the string `"2026-12-31"`) and `concerns` (an array of strings). Empty `concerns` means unassessed, not proven absent. The snapshot omits jurisdiction and concentration fields; never infer them from a match.
 
 ### Ambiguity codes

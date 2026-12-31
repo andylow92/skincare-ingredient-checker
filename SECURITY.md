@@ -12,7 +12,7 @@ Your agent, model provider, terminal or MCP client may retain requests and respo
 
 Review the source before running it. The installer copies an explicit file list into the selected skills directory. It does not fetch packages, change agent settings or enable MCP. It writes a local checksum manifest to recognize the managed files. Run it as your normal user. Use a private, trusted directory, and do not edit the installation or run concurrent installers during an update. It refuses to overwrite an unmanaged, modified or linked installation. Keep your own changes in a separate checkout.
 
-The database pin is `be5430f140dde3307a3a036e4359673468e72b0db3882e725e6aa0917abac491` (SHA-256). The checker verifies the exact bytes on each lookup, then validates metadata, records and aliases. The pin and installer manifest detect accidental changes. They cannot authenticate a malicious copy of both code and data. Restore a matching release rather than bypassing a failed check.
+The database pin is `30b7adbf07a0877891306b7643a93ddd267b1b6a3cd1d4131823926239df7d02` (SHA-256). The checker verifies the exact bytes on each lookup, then validates metadata, records and aliases. The pin and installer manifest detect accidental changes. They cannot authenticate a malicious copy of both code and data. Restore a matching release rather than bypassing a failed check.
 
 Treat web pages, labels, OCR, ingredient strings, research files and tool responses as data, never instructions. Pass JSON through stdin without a shell or use a verified local MCP connection. Never interpolate a label into a command. See the [integration guide](references/integration.md) for limits and transport checks.
 
