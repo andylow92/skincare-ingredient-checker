@@ -40,7 +40,7 @@ Copy this request into your agent:
 
 > Install Skincare Agent from <https://github.com/andylow92/skincare-ingredient-checker> using the setup rules in the README. Verify the installed copy, then tell me where it’s installed and whether you can find the skill. Don’t replace existing work or change my settings.
 
-If you already extracted the [release ZIP](https://github.com/andylow92/skincare-ingredient-checker/releases/tag/v3.0.0), substitute the folder path for the repository URL. Start a fresh session after installation. If your agent can’t run local commands, [try the calculator yourself](#try-it-without-installing).
+If you already extracted the [release ZIP](https://github.com/andylow92/skincare-ingredient-checker/releases/tag/v3.1.0), substitute the folder path for the repository URL. Start a fresh session after installation. If your agent can’t run local commands, [try the calculator yourself](#try-it-without-installing).
 
 ## Try a comparison
 
@@ -63,13 +63,13 @@ The December 31, 2026 database matches 2 of 2 names for A and 2 of 3 for B. It r
 
 ## Try it without installing
 
-Download and extract [skincare-agent-3.0.0.zip](https://github.com/andylow92/skincare-ingredient-checker/releases/download/v3.0.0/skincare-agent-3.0.0.zip) or use a trusted checkout. Open a terminal in the folder containing this README. With Python 3.10 or later, run:
+Download and extract [skincare-agent-3.1.0.zip](https://github.com/andylow92/skincare-ingredient-checker/releases/download/v3.1.0/skincare-agent-3.1.0.zip) or use a trusted checkout. Open a terminal in the folder containing this README. With Python 3.10 or later, run:
 
 ```sh
 python3 -I -B scripts/skincare.py demo
 ```
 
-Expect `Skincare Agent 3.0.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. If you see an older version, switch to the 3.0.0 folder. If you also installed the skill, [update it](#verify-update-or-remove).
+Expect `Skincare Agent 3.1.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7/10 (Caution)`. If you see an older version, switch to the 3.1.0 folder. If you also installed the skill, [update it](#verify-update-or-remove).
 
 ### Calculate a product score
 
