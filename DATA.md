@@ -1,10 +1,10 @@
 # Ingredient data and reuse notice
 
-Version 2.3.0, built December 31, 2026. The [snapshot](assets/ingredients.json) has 1,112 entries and 171 lookup shortcuts. Of the entries, 198 have review prompts and 914 have no screening level. This is a selection, not a complete ingredient inventory.
+Version 2.4.0, built December 31, 2026. The [snapshot](assets/ingredients.json) has 1,117 entries and 171 lookup shortcuts. Of the entries, 198 have review prompts and 919 have no screening level. This is a selection, not a complete ingredient inventory.
 
 ## What the sources establish
 
-The 2025 EU glossary supplies 1,109 label names and their entry numbers.[19] A glossary listing is not authorization to use an ingredient.[15] The other three names come from the original Cosmetics Regulation: Benzene (II/47), Mercury and its compounds (II/221) and Dichloromethane (III/7).[15]
+The 2025 EU glossary supplies 1,114 label names and their entry numbers.[19] A glossary listing is not authorization to use an ingredient.[15] The other three names come from the original Cosmetics Regulation: Benzene (II/47), Mercury and its compounds (II/221) and Dichloromethane (III/7).[15]
 
 ## Categories and functions
 
@@ -40,7 +40,7 @@ The numbers are editorial priorities for checking a reference. They are **not** 
 
 | Value | Entries | What to check |
 | :--- | ---: | :--- |
-| `null` | 914 | No screening decision. A recognized name is not evidence of safety. |
+| `null` | 919 | No screening decision. A recognized name is not evidence of safety. |
 | 1 | 40 | Function and concentration, such as a preservative or UV filter |
 | 2 | 34 | Product type, use conditions such as inhalation or spray limits, age, application site or an unspecified mixture |
 | 3 | 107 | Fragrance labeling, a warning or a sensitization question |

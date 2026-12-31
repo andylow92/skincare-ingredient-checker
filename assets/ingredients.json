@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "last_updated": "2026-12-31",
-  "total_ingredients": 1112,
+  "total_ingredients": 1117,
   "ingredients": {
     "1_2_hexanediol": {
       "inci_name": "1,2-Hexanediol",
@@ -698,6 +698,18 @@
       "inventory_functions": [],
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
       "source_entry": 1956,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "related": [],
+      "category_source": "project"
+    },
+    "anhydroxylitol": {
+      "inci_name": "Anhydroxylitol",
+      "category": "humectant",
+      "inventory_functions": [],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 2005,
       "license": "EU legal documents (see DATA.md)",
       "screening_level": null,
       "concerns": [],
@@ -6222,6 +6234,18 @@
       "related": [],
       "category_source": "32006D0257: GLYCERIN"
     },
+    "glyceryl_acrylate_acrylic_acid_copolymer": {
+      "inci_name": "Glyceryl Acrylate/Acrylic Acid Copolymer",
+      "category": "humectant",
+      "inventory_functions": [],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11118,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "related": [],
+      "category_source": "project"
+    },
     "glyceryl_behenate": {
       "inci_name": "Glyceryl Behenate",
       "category": "emollient",
@@ -6552,6 +6576,22 @@
       "concerns": [],
       "related": [],
       "category_source": "project"
+    },
+    "glycosaminoglycans": {
+      "inci_name": "Glycosaminoglycans",
+      "category": "emollient",
+      "inventory_functions": [
+        "emollient",
+        "film_forming",
+        "skin_conditioning"
+      ],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 11344,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "related": [],
+      "category_source": "32006D0257: GLYCOSAMINOGLYCANS"
     },
     "glycyrrhetinic_acid": {
       "inci_name": "Glycyrrhetinic Acid",
@@ -8931,6 +8971,18 @@
       "concerns": [],
       "related": [],
       "category_source": "32006D0257: MAGNESIUM SULFATE"
+    },
+    "malachite_extract": {
+      "inci_name": "Malachite Extract",
+      "category": "antioxidant",
+      "inventory_functions": [],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 15870,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "related": [],
+      "category_source": "project"
     },
     "malic_acid": {
       "inci_name": "Malic Acid",
@@ -16016,6 +16068,18 @@
       "concerns": [],
       "related": [],
       "category_source": "32006D0257: XYLITOL"
+    },
+    "xylitylglucoside": {
+      "inci_name": "Xylitylglucoside",
+      "category": "humectant",
+      "inventory_functions": [],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025D1175",
+      "source_entry": 30179,
+      "license": "EU legal documents (see DATA.md)",
+      "screening_level": null,
+      "concerns": [],
+      "related": [],
+      "category_source": "project"
     },
     "zea_mays_oil": {
       "inci_name": "Zea Mays Oil",

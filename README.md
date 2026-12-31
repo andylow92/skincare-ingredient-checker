@@ -196,7 +196,7 @@ The installer stops if it finds an unmanaged folder, links, extra files or local
 
 INCI is the standard naming system for cosmetic ingredients. For example, “Aqua” on a label means water.
 
-The [database](assets/ingredients.json) covers 1,112 entries. Of these, 198 have a reference to check and 914 are unscreened. Each match shows a simplified category (such as `uv_filter`, `emollient` or `exfoliant`), its historical EU functions and related names such as `CI 77891` for titanium dioxide. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
+The [database](assets/ingredients.json) covers 1,117 entries. Of these, 198 have a reference to check and 919 are unscreened. Each match shows a simplified category (such as `uv_filter`, `emollient` or `exfoliant`), its historical EU functions and related names such as `CI 77891` for titanium dioxide. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
 
 ## Use the calculator with an MCP server
 

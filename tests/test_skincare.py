@@ -36,9 +36,9 @@ def fit_request(**changes):
             'fragrance_preference': 'prefer_unlisted', **changes}
 
 
-def comparison_products(hydra):
+def comparison_products(label):
     return [
-        {'name': 'Hydra', 'ingredients': hydra, 'label_complete': True, 'evidence': 'supported',
+        {'name': 'Partial', 'ingredients': label, 'label_complete': True, 'evidence': 'supported',
          'use_fit': 'match', 'formula_fit': 'match'},
         {'name': 'Plain', 'ingredients': ['Squalane', 'Tocopherol'], 'label_complete': True,
          'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
@@ -208,7 +208,7 @@ class SkincareTests(unittest.TestCase):
         result = self.cli({'ingredients': ['Aqua (Filtered)', 'Methylparaben', 'Tocopherol']})
         self.assert_coverage(result, 'partial', matched=2, unknown=1, unique=2)
         self.assertEqual(result['database'], {
-            'version': '2.3.0', 'last_updated': '2026-12-31', 'entry_count': 1112,
+            'version': '2.4.0', 'last_updated': '2026-12-31', 'entry_count': 1117,
         })
         self.assertEqual(result['unknown'], ['Aqua (Filtered)'])
         self.assertEqual([m['key'] for m in result['matches']], ['methylparaben', 'tocopherol'])
@@ -688,9 +688,9 @@ class SkincareTests(unittest.TestCase):
 
         original = json.loads(ASSET.read_bytes())
         self.assertEqual(load_fixture(original)[0], original['ingredients'])
-        self.assertEqual(len(original['ingredients']), 1112)
+        self.assertEqual(len(original['ingredients']), 1117)
         self.assertEqual(sum(1 for record in original['ingredients'].values()
-                             if record['screening_level'] is None), 914)
+                             if record['screening_level'] is None), 919)
         for record in original['ingredients'].values():
             self.assertTrue({'eu_status', 'us_status', 'max_concentration'}.isdisjoint(record))
         with self.assertRaisesRegex(ValueError, 'total_ingredients'):
@@ -761,6 +761,10 @@ class SkincareTests(unittest.TestCase):
             'silica': 'absorbent', 'melaleuca_alternifolia_leaf_oil': 'essential_oil',
             'camellia_sinensis_leaf_extract': 'botanical_extract', 'palmitoyl_tripeptide_1': 'peptide',
             'beeswax': 'emollient', 'cera_alba': 'emollient',
+            # Newer glossary names without 2006 functions use curated categories; 2006 roles still apply.
+            'xylitylglucoside': 'humectant', 'anhydroxylitol': 'humectant',
+            'glyceryl_acrylate_acrylic_acid_copolymer': 'humectant', 'malachite_extract': 'antioxidant',
+            'glycosaminoglycans': 'emollient',
             # Declared fragrance allergens keep the fragrance category.
             'lavandula_angustifolia_oil': 'fragrance', 'limonene': 'fragrance',
         }
@@ -771,6 +775,11 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual(records['zinc_oxide']['inventory_functions'], ['bulking', 'uv_absorber', 'skin_protecting'])
         self.assertEqual(records['panthenol']['inventory_functions'],
                          ['antistatic', 'hair_conditioning', 'skin_conditioning'])
+        self.assertEqual((records['xylitylglucoside']['inventory_functions'],
+                          records['xylitylglucoside']['category_source']), ([], 'project'))
+        self.assertEqual((records['glycosaminoglycans']['inventory_functions'],
+                          records['glycosaminoglycans']['category_source']),
+                         (['emollient', 'film_forming', 'skin_conditioning'], '32006D0257: GLYCOSAMINOGLYCANS'))
         self.assertEqual(records['salicylic_acid']['inventory_functions'], ['preservative', 'keratolytic'])
         self.assertEqual(records['ceramide_np']['inventory_functions'], [])
 
@@ -1014,9 +1023,19 @@ class SkincareTests(unittest.TestCase):
                  'Malachite Extract', 'Pantolactone', 'Xylitol', 'Glucose', 'Butylene Glycol', 'Carbomer',
                  'Glyceryl Acrylate/Acrylic Acid Copolymer', 'Phenoxyethanol', 'Ethylhexylglycerin',
                  'Sodium Hydroxide', 'Citric Acid']
-        unknown = ['Xylitylglucoside', 'Glycosaminoglycans', 'Anhydroxylitol', 'Malachite Extract',
-                   'Glyceryl Acrylate/Acrylic Acid Copolymer']
-        partial = self.cli(fit_request(ingredients=hydra, fragrance_preference='none'), 'score')
+        # The Hydra Serum label resolves completely since database 2.4.0 added its five newest names.
+        complete = self.cli(fit_request(ingredients=hydra, fragrance_preference='none'), 'score')
+        self.assertEqual((complete['band'], complete['reason'], complete['score_basis']), ([8, 9], 'match', 'complete'))
+        self.assertEqual((complete['coverage']['status'], complete['coverage']['matched_inputs']), ('complete', 20))
+        self.assertEqual(complete['unresolved'], {'unknown': [], 'ambiguous': []})
+
+        # Swap those names for unknown ones so that 15 of 20 names resolve.
+        unknown = ['Unlisted Glucoside', 'Unlisted Glycans', 'Unlisted Xylitol Derivative', 'Unlisted Mineral Extract',
+                   'Unlisted Acrylate/Acrylic Acid Copolymer']
+        swap = dict(zip(['Xylitylglucoside', 'Glycosaminoglycans', 'Anhydroxylitol', 'Malachite Extract',
+                         'Glyceryl Acrylate/Acrylic Acid Copolymer'], unknown))
+        label = [swap.get(name, name) for name in hydra]
+        partial = self.cli(fit_request(ingredients=label, fragrance_preference='none'), 'score')
         self.assertEqual((partial['band'], partial['verdict'], partial['reason'], partial['score_basis']),
                          ([7, 9], 'Likely fine', 'match', 'matched_only'))
         self.assertEqual(partial['unresolved'], {'unknown': unknown, 'ambiguous': []})
@@ -1027,12 +1046,13 @@ class SkincareTests(unittest.TestCase):
             (['Squalane', 'Tocopherol', 'Glycerin', 'MysteryA'], {}, [7, 9], 'match', 'matched_only'),
             (['Squalane', 'Tocopherol', 'MysteryA'], {}, None, 'unresolved_names', None),
             # Limited judgments and a matched-only basis each widen by one step; low bounds stop at zero.
-            (hydra, {'evidence': 'limited'}, [6, 9], 'match', 'matched_only'),
-            (hydra, {'use_fit': 'conflict'}, [0, 3], 'conflict', 'matched_only'),
-            (hydra, {'formula_fit': 'strong'}, [8, 10], 'strong', 'matched_only'),
+            (label, {'evidence': 'limited'}, [6, 9], 'match', 'matched_only'),
+            (label, {'use_fit': 'conflict'}, [0, 3], 'conflict', 'matched_only'),
+            (label, {'formula_fit': 'strong'}, [8, 10], 'strong', 'matched_only'),
             # Review replaces the matched-only step; a fully resolved label keeps the plain band.
-            (hydra, {'evidence': 'reviewed_gaps'}, [7, 9], 'match', 'reviewed'),
+            (label, {'evidence': 'reviewed_gaps'}, [7, 9], 'match', 'reviewed'),
             (['Squalane', 'Tocopherol'], {}, [8, 9], 'match', 'complete'),
+            (hydra, {'fragrance_preference': 'avoid_all_fragrance'}, [8, 9], 'match', 'complete'),
             # A generic fragrance declaration is handled by the preference and counts as resolved.
             (['Squalane', 'Tocopherol', 'Parfum', 'MysteryA'], {}, [5, 7], 'tradeoff', 'matched_only'),
             # Ambiguous names count as gaps; harmless candidates still allow a matched-only score.
@@ -1040,12 +1060,12 @@ class SkincareTests(unittest.TestCase):
             # Possible level 3-4 records or a firm fragrance exclusion withhold even at high coverage.
             (['Squalane', 'Tocopherol', 'Glycerin', 'Aqua', 'paraben'], {}, None, 'unresolved_high_concern', None),
             (['Squalane', 'Tocopherol', 'Glycerin', 'Aqua', 'Kathon CG'], {}, None, 'unresolved_high_concern', None),
-            (hydra, {'fragrance_preference': 'avoid_all_fragrance'}, None, 'unresolved_high_concern', None),
+            (label, {'fragrance_preference': 'avoid_all_fragrance'}, None, 'unresolved_high_concern', None),
             (['Squalane', 'Tocopherol', 'Glycerin', 'Aqua', 'paraben'], {'evidence': 'reviewed_gaps'},
              [7, 9], 'match', 'reviewed'),
             # Other guardrails still come first.
-            (hydra, {'label_complete': False}, None, 'incomplete_label', None),
-            (hydra + ['Benzene'], {}, None, 'screening_alert', None),
+            (label, {'label_complete': False}, None, 'incomplete_label', None),
+            (label + ['Benzene'], {}, None, 'screening_alert', None),
         ]
         for names, changes, band, reason, basis in cases:
             with self.subTest(names=names[-1], changes=changes):
@@ -1058,12 +1078,12 @@ class SkincareTests(unittest.TestCase):
                          [{'name': 'paraben', 'code': 'family', 'candidate_max_level': 4}])
 
         for fmt in ('text', 'markdown'):
-            proc = self.run_raw('score', '--text', ', '.join(hydra), '--complete', '--use', 'match',
+            proc = self.run_raw('score', '--text', ', '.join(label), '--complete', '--use', 'match',
                                 '--formula', 'match', '--fragrance', 'none', '--format', fmt)
             self.assertEqual(proc.returncode, 0)
             out = proc.stdout.decode('utf-8')
             self.assertIn('matched ingredients only (15 of 20 names resolved)', out)
-            self.assertIn('Glyceryl Acrylate/Acrylic Acid Copolymer', out)
+            self.assertIn('Unlisted Acrylate/Acrylic Acid Copolymer', out)
             high = self.run_raw('score', '--text', 'Squalane, Tocopherol, Glycerin, Aqua, paraben', '--complete',
                                 '--use', 'match', '--formula', 'match', '--format', fmt)
             self.assertIn('paraben [family, candidates up to level 4]', high.stdout.decode('utf-8'))
@@ -1071,18 +1091,17 @@ class SkincareTests(unittest.TestCase):
         comparison = self.cli({'fragrance_preference': 'none', 'products': [
             {'name': 'Hydra', 'ingredients': hydra, 'label_complete': True, 'evidence': 'supported',
              'use_fit': 'match', 'formula_fit': 'match'},
-            {'name': 'Plain', 'ingredients': ['Squalane', 'Tocopherol'], 'label_complete': True,
-             'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+            *comparison_products(label),
             {'name': 'Paraben', 'ingredients': ['Squalane', 'Tocopherol', 'Glycerin', 'Aqua', 'paraben'],
              'label_complete': True, 'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
         ]}, 'compare')
-        # The wider matched-only range ranks below an equally good fully resolved label.
+        # The wider matched-only range ranks below equally good fully resolved labels, which tie.
         self.assertEqual([(r['rank'], r['name'], r['band']) for r in comparison['ranking']],
-                         [(1, 'Plain', [8, 9]), (2, 'Hydra', [7, 9])])
+                         [(1, 'Hydra', [8, 9]), (1, 'Plain', [8, 9]), (3, 'Partial', [7, 9])])
         self.assertEqual(comparison['unranked'], [{'name': 'Paraben', 'reason': 'unresolved_high_concern'}])
         cmp_text = self.run_raw('compare', '--format', 'text', data=encoded({
-            'fragrance_preference': 'none', 'products': comparison_products(hydra)}))
-        self.assertIn('Hydra — Score basis: matched ingredients only', cmp_text.stdout.decode('utf-8'))
+            'fragrance_preference': 'none', 'products': comparison_products(label)}))
+        self.assertIn('Partial — Score basis: matched ingredients only', cmp_text.stdout.decode('utf-8'))
 
     def test_fit_withholds_instead_of_guessing(self):
         gaps = ['Aqua', 'Glycerin', 'Unlisted name']
@@ -1326,7 +1345,7 @@ class SkincareTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0)
             self.assertEqual(proc.stderr, b'')
             self.assertIn('Skincare Agent 3.0.0', proc.stdout.decode('utf-8'))
-            self.assertIn('database 2.3.0', proc.stdout.decode('utf-8'))
+            self.assertIn('database 2.4.0', proc.stdout.decode('utf-8'))
         for subcmd in ('check', 'score', 'compare', 'demo', 'mcp'):
             with self.subTest(subcmd=subcmd):
                 proc = self.run_raw(subcmd, '--help')

@@ -127,9 +127,9 @@ The response (`schema_version: "1.2.0"`) returns `rubric`, `database`, `fragranc
 {
   "schema_version": "2.2.0",
   "database": {
-    "version": "2.3.0",
+    "version": "2.4.0",
     "last_updated": "2026-12-31",
-    "entry_count": 1112
+    "entry_count": 1117
   },
   "distinct_inputs": 4,
   "coverage": {
@@ -157,7 +157,7 @@ SLS and Sodium Lauryl Sulfate resolve to one record. Both that record and Aqua a
 Every successful ingredient lookup contains exactly these nine top-level fields.
 
 - `schema_version` is the string `"2.2.0"`.
-- `database` contains `version` (`"2.3.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1112). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
+- `database` contains `version` (`"2.4.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1117). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
 - `distinct_inputs` is the number of distinct submitted names after trimming and lowercasing.
 - `coverage` contains the status and four counts defined below.
 - `screening` is the [screening summary](#screening-summary) for resolved records and ambiguous candidates.

@@ -32,7 +32,7 @@ Aloe Barbadensis Leaf Extract|Aloe Barbadensis Leaf Juice|Aloe Barbadensis Leaf 
 Aloe Barbadensis Leaf Water|Alpha-Arbutin|Althaea Officinalis Root Extract|Alumina|Aluminum Chlorohydrate
 Aluminum Hydroxide|Aluminum Starch Octenylsuccinate|Aminomethyl Propanol|Ammonia|Ammonium Acryloyldimethyltaurate/VP Copolymer
 Ammonium Laureth Sulfate|Ammonium Lauryl Sulfate|Ammonium Polyacryloyldimethyl Taurate|Amodimethicone
-Angelica Acutiloba Root Extract|Anthemis Nobilis Flower Oil|Aqua|Arachidic Acid|Arachidyl Alcohol
+Angelica Acutiloba Root Extract|Anhydroxylitol|Anthemis Nobilis Flower Oil|Aqua|Arachidic Acid|Arachidyl Alcohol
 Arachidyl Glucoside|Arbutin|Argania Spinosa Kernel Oil|Arginine|Artemisia Princeps Leaf Extract
 Artemisia Vulgaris Extract|Ascorbic Acid|Ascorbyl Glucoside|Ascorbyl Methylsilanol Pectinate|Ascorbyl Palmitate
 Ascorbyl Tetraisopalmitate|Asiatic Acid|Asiaticoside|Asparagine|Aspartic Acid|Aspergillus Ferment|Astaxanthin
@@ -97,11 +97,11 @@ Ethylhexyl Stearate|Ethylhexyl Triazone|Ethylhexylglycerin|Ethylparaben|Etidroni
 Ferulic Acid|Foeniculum Vulgare Oil|Folic Acid|Formaldehyde|Fructooligosaccharides|Fructose
 Fucus Vesiculosus Extract|Galactomyces Ferment Filtrate|Garcinia Indica Seed Butter|Gellan Gum
 Ginkgo Biloba Leaf Extract|Glabridin|Gluconic Acid|Gluconolactone|Glucosamine HCl|Glucose|Glutamic Acid
-Glutamine|Glutathione|Glycereth-26|Glycerin|Glyceryl Behenate|Glyceryl Caprylate|Glyceryl Dibehenate
-Glyceryl Laurate|Glyceryl Linoleate|Glyceryl Oleate|Glyceryl Palmitate|Glyceryl Rosinate|Glyceryl Stearate
-Glyceryl Stearate Citrate|Glyceryl Stearate SE|Glyceryl Undecylenate|Glycine|Glycine Max Oil
-Glycine Soja Extract|Glycine Soja Germ Extract|Glycine Soja Oil|Glycogen|Glycol|Glycol Distearate
-Glycol Palmitate|Glycolic Acid|Glycyrrhetinic Acid|Glycyrrhiza Glabra Root Extract|Gossypium Herbaceum Seed Oil
+Glutamine|Glutathione|Glycereth-26|Glycerin|Glyceryl Acrylate/Acrylic Acid Copolymer|Glyceryl Behenate|Glyceryl Caprylate
+Glyceryl Dibehenate|Glyceryl Laurate|Glyceryl Linoleate|Glyceryl Oleate|Glyceryl Palmitate|Glyceryl Rosinate|Glyceryl Stearate
+Glyceryl Stearate Citrate|Glyceryl Stearate SE|Glyceryl Undecylenate|Glycine|Glycine Max Oil|Glycine Soja Extract
+Glycine Soja Germ Extract|Glycine Soja Oil|Glycogen|Glycol|Glycol Distearate|Glycol Palmitate|Glycolic Acid|Glycosaminoglycans
+Glycyrrhetinic Acid|Glycyrrhiza Glabra Root Extract|Gossypium Herbaceum Seed Oil
 Guaiazulene|Guar Hydroxypropyltrimonium Chloride|Hamamelis Virginiana Leaf Extract|Hamamelis Virginiana Water
 Hectorite|Helianthus Annuus Seed Cera|Helianthus Annuus Seed Oil|Heptyl Undecylenate|Hexapeptide-9|Hexetidine
 Hexyl Nicotinate|Hexylene Glycol|Hexylresorcinol|Hibiscus Sabdariffa Flower Extract|Hippophae Rhamnoides Fruit Oil
@@ -129,7 +129,7 @@ Lead Acetate|Lecithin|Leucine|Levulinic Acid|Limnanthes Alba Seed Oil|Linoleic A
 Linum Usitatissimum Seed Oil|Litsea Cubeba Fruit Oil|Lycopene|Lysine|Lysolecithin
 Macadamia Integrifolia Seed Oil|Macadamia Ternifolia Seed Oil|Macrocystis Pyrifera Extract|Madecassic Acid
 Madecassoside|Magnesium Aluminum Silicate|Magnesium Ascorbyl Phosphate|Magnesium Aspartate|Magnesium Chloride
-Magnesium Sulfate|Malic Acid|Maltodextrin|Maltose|Malva Sylvestris Extract|Mandelic Acid|Manganese Gluconate
+Magnesium Sulfate|Malachite Extract|Malic Acid|Maltodextrin|Maltose|Malva Sylvestris Extract|Mandelic Acid|Manganese Gluconate
 Mangifera Indica Seed Butter|Mannitol|Mel|Melaleuca Alternifolia Leaf Oil|Melia Azadirachta Flower Extract
 Melia Azadirachta Leaf Extract|Mentha Arvensis Leaf Oil|Menthyl Anthranilate|Methionine
 Methoxypropylamino Cyclohexenylidene Ethoxyethylcyanoacetate|Methyl Gluceth-10|Methyl Gluceth-20
@@ -224,7 +224,7 @@ Triticum Vulgare Starch|Tromethamine|Tryptophan|Tyrosine|Ubiquinone|Undecane|Und
 Undecylenoyl Phenylalanine|Urea|Vaccinium Myrtillus Fruit Extract|Valine|Vetiveria Zizanoides Root Oil
 Vinyl Dimethicone|Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer|Vitis Vinifera Fruit Water
 Vitis Vinifera Seed Extract|Vitis Vinifera Seed Oil|VP/Eicosene Copolymer|VP/Hexadecene Copolymer
-VP/VA Copolymer|Xanthan Gum|Xylitol|Zea Mays Oil|Zea Mays Starch|Zinc Gluconate|Zinc Oxide|Zinc PCA
+VP/VA Copolymer|Xanthan Gum|Xylitol|Xylitylglucoside|Zea Mays Oil|Zea Mays Starch|Zinc Gluconate|Zinc Oxide|Zinc PCA
 Zinc Pyrithione|Zinc Sulfate|Zingiber Officinale Root Extract|Zingiber Officinale Root Oil
 '''
 # Additional label spellings and query shortcuts. Lists are candidates, never synonyms.
@@ -351,7 +351,7 @@ Kojic Acid|Kojic Dipalmitate|Phenylethyl Resorcinol|Tranexamic Acid|Undecylenoyl
 ''',
     'antioxidant': '''
 3-O-Ethyl Ascorbic Acid|Ascorbyl Glucoside|Ascorbyl Tetraisopalmitate|Astaxanthin|Bakuchiol|Carnosine
-Epigallocatechin Gallate|Ergothioneine|Hydroxyacetophenone|Lycopene
+Epigallocatechin Gallate|Ergothioneine|Hydroxyacetophenone|Lycopene|Malachite Extract
 Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate|Phloretin|Resveratrol
 Rosmarinus Officinalis Leaf Extract|Sodium Ascorbyl Phosphate|Thioctic Acid|Tocotrienols
 ''',
@@ -362,9 +362,10 @@ Palmitoyl Pentapeptide-4|Palmitoyl Tetrapeptide-7|Palmitoyl Tripeptide-1|Palmito
 Palmitoyl Tripeptide-5|sh-Oligopeptide-1|Tetrapeptide-21|Tripeptide-1
 ''',
     'humectant': '''
-Betaine|Fructooligosaccharides|Honey Extract|Hydrolyzed Hyaluronic Acid|Hydrolyzed Sodium Hyaluronate
+Anhydroxylitol|Betaine|Fructooligosaccharides|Glyceryl Acrylate/Acrylic Acid Copolymer|Honey Extract
+Hydrolyzed Hyaluronic Acid|Hydrolyzed Sodium Hyaluronate
 Hydroxyethyl Urea|Hydroxypropyltrimonium Hyaluronate|Pantolactone|Polyglutamic Acid|Polyglycerin-6
-Polyquaternium-51|Sodium Acetylated Hyaluronate|Tremella Fuciformis Sporocarp Extract
+Polyquaternium-51|Sodium Acetylated Hyaluronate|Tremella Fuciformis Sporocarp Extract|Xylitylglucoside
 ''',
     'skin_conditioning': '''
 Alanine|Arginine|Asiaticoside|Asparagine|Aspartic Acid|Azelaic Acid|Beta-Glucan|Biosaccharide Gum-4
@@ -711,7 +712,7 @@ def build(directory):
     records, aliases = ingredients(directory)
     apply_curation(records)
     apply_flags(records)
-    return {'version': '2.3.0', 'last_updated': '2026-12-31', 'total_ingredients': len(records),
+    return {'version': '2.4.0', 'last_updated': '2026-12-31', 'total_ingredients': len(records),
             'ingredients': dict(sorted(records.items())), 'synonyms': dict(sorted(aliases.items())),
             'provenance': 'DATA.md'}
 
