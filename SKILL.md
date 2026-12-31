@@ -36,7 +36,7 @@ Keep the original wording and a record of justified changes in the conversation.
 - Translate the Spanish declarations `Agua`, `Ácido salicílico` and `Limoneno` to `Aqua`, `Salicylic Acid` and `Limonene` respectively.
 - Change `Limonen` to `Limonene` only when the label language or reliable transcription confirms the spelling.
 
-Preserve punctuation such as slashes, commas and hyphens; the checker normalizes whitespace, dashes, slashes and commas.
+Preserve punctuation such as slashes, commas and hyphens; the checker normalizes whitespace, dashes (including Unicode minus), slashes, commas, a single trailing period, and explicit bilingual pairs such as `Aqua (Water)` and `Parfum (Fragrance)`.
 
 Never guess from similar words, expand uncertain abbreviations or remove chemical qualifiers. Keep `PEG-40 Hydrogenated Castor Oil` intact. Preserve EDTA salt names. Leave `BHA` unresolved without a confirmed full name. Ask when uncertainty matters.
 
@@ -79,7 +79,7 @@ Withhold ratings and rankings for single names, no resolved matches, incomplete 
 
 ## Interpret the screening summary
 
-For the 2.1.0 database, the numbers prioritize **what to check**, not how dangerous an ingredient is. Read [DATA.md](DATA.md) before interpreting a flag. Locate the record by `key` in `assets/ingredients.json` for its source and reference. Do not present a historical citation as current law or a product-specific warning.
+For the 2.2.0 database, the numbers prioritize **what to check**, not how dangerous an ingredient is. Read [DATA.md](DATA.md) before interpreting a flag. Locate the record by `key` in `assets/ingredients.json` for its source and reference. Do not present a historical citation as current law or a product-specific warning.
 
 Read `screening` alongside `coverage`. `highest_level` is the highest `screening_level` among screened matched records, or `null` when no matched record is screened. `unscreened_matches` counts matched records with no screening level; they never contribute to `highest_level`, `driver_keys` or `level_counts`. `unresolved_max_level` is the strongest level among candidate records for ambiguous names, or `null` when no candidate has a level. None is a safety percentage or a measure of exposure or product fit. Do not rank products by these levels or convert them into a practical rating.
 

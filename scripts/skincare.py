@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 DATABASE = Path(__file__).resolve().parents[1] / 'assets' / 'ingredients.json'
-SHA256 = '54c5f2cfa85a8634a2e4109bf0408845dcd9c4deaec00536aaba201c97657dbe'
+SHA256 = 'be5430f140dde3307a3a036e4359673468e72b0db3882e725e6aa0917abac491'
 APP_VERSION = '2.2.0'
 # The ingredient report and its pinned snapshot are versioned separately.
 VERSION = '2.0.0'
-DB_VERSION = '2.1.0'
-AS_OF = '2026-12-29'
+DB_VERSION = '2.2.0'
+AS_OF = '2026-12-31'
 MAX_BYTES = 512 * 1024
+DB_MAX_BYTES = 4 * 1024 * 1024
 MAX_ITEMS = 200
 MAX_CHARS = 200
 
@@ -25,6 +26,15 @@ SHORT_NAMES = {
     'cmit', 'pg', 'bg', 'ppd', 'dep', 'dbp', 'bac', 'bkc', 'omc', 'eph',
 }
 INEXACT = {'mercury', 'mercury_compounds', 'mercury_and_its_compounds'}
+PAIRED_LABELS = {
+    'dibutyl phthalate (dbp)': 'dibutyl_phthalate',
+    'diethyl phthalate (dep)': 'diethyl_phthalate',
+    'aqua (water)': 'aqua',
+    'water (aqua)': 'aqua',
+    'aqua (water) (eau)': 'aqua',
+    'parfum (fragrance)': 'parfum',
+    'fragrance (parfum)': 'parfum',
+}
 KEY_PATTERN = re.compile(r'[a-z0-9]+(?:_[a-z0-9]+)*')
 REASONS = {
     'fragrance': 'Fragrance composition is unresolved. A generic label cannot establish synthetic origin.',
@@ -84,8 +94,8 @@ def check_tree(value, depth=0):
             raise ValueError('invalid Unicode in string value') from error
 
 
-def decode(data):
-    if len(data) > MAX_BYTES:
+def decode(data, max_bytes=MAX_BYTES):
+    if len(data) > max_bytes:
         raise ValueError('input exceeds maximum size')
     value = json.loads(data.decode('utf-8'), object_pairs_hook=unique_object,
                        parse_int=number, parse_float=number, parse_constant=number)
@@ -94,12 +104,14 @@ def decode(data):
 
 
 def lookup_key(name):
-    if name == 'peg-':
+    collapsed = re.sub(r'\s+', ' ', name)
+    if collapsed == 'peg-':
         return 'peg'
-    # Accept only explicitly paired full names and abbreviations. Never strip qualifiers.
-    if name in ('dibutyl phthalate (dbp)', 'diethyl phthalate (dep)'):
-        return name.split(' (')[0].replace(' ', '_')
-    return re.sub(r'[\s\-\u2010-\u2015/,]+', '_', name)
+    trimmed = collapsed[:-1] if collapsed.endswith('.') and not collapsed.endswith('..') else collapsed
+    # Accept only explicitly paired bilingual or abbreviation declarations. Never strip qualifiers.
+    if trimmed in PAIRED_LABELS:
+        return PAIRED_LABELS[trimmed]
+    return re.sub(r'[\s\-\u2010-\u2015\u2212/,]+', '_', trimmed)
 
 
 def validate_links(records, synonyms):
@@ -118,7 +130,8 @@ def validate_links(records, synonyms):
             raise ValueError(f'duplicate synonym target: {alias!r}')
 
     known = records.keys() | synonyms.keys()
-    if 'parfum' not in records or not (SHORT_NAMES | INEXACT).issubset(known):
+    if (not set(PAIRED_LABELS.values()).issubset(records)
+            or not (SHORT_NAMES | INEXACT).issubset(known)):
         raise ValueError('required ambiguous names are missing')
 
     # Exact INCI names resolve to their own record after trimming and lowercasing.
@@ -201,7 +214,8 @@ def analyze(names, records, synonyms, exact):
     ambiguous = []
     unknown = []
     for normalized, original in names.items():
-        target = exact.get(normalized)
+        collapsed = re.sub(r'\s+', ' ', normalized)
+        target = exact.get(collapsed)
         key = lookup_key(normalized)
         if target is None:
             target = key if key in records else synonyms.get(key)
@@ -247,7 +261,7 @@ def load_database():
     source = DATABASE.read_bytes()
     if hashlib.sha256(source).hexdigest() != SHA256:
         raise ValueError('database SHA-256 digest mismatch')
-    database = decode(source)
+    database = decode(source, max_bytes=DB_MAX_BYTES)
     if not isinstance(database, dict):
         raise ValueError('database root must be an object')
     try:
