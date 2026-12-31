@@ -1,10 +1,10 @@
 # Ingredient data and reuse notice
 
-Version 2.1.0, built December 29, 2026. The [snapshot](assets/ingredients.json) has 320 entries and 88 lookup shortcuts. Of the entries, 133 have review prompts and 187 have no screening level. This is a selection, not a complete ingredient inventory.
+Version 2.2.0, built December 31, 2026. The [snapshot](assets/ingredients.json) has 1,111 entries and 171 lookup shortcuts. Of the entries, 165 have review prompts and 946 have no screening level. This is a selection, not a complete ingredient inventory.
 
 ## What the sources establish
 
-The 2025 EU glossary supplies 317 label names and their entry numbers.[19] A glossary listing is not authorization to use an ingredient.[15] The other three names come from the original Cosmetics Regulation: Benzene (II/47), Mercury and its compounds (II/221) and Dichloromethane (III/7).[15]
+The 2025 EU glossary supplies 1,108 label names and their entry numbers.[19] A glossary listing is not authorization to use an ingredient.[15] The other three names come from the original Cosmetics Regulation: Benzene (II/47), Mercury and its compounds (II/221) and Dichloromethane (III/7).[15]
 
 The 2006 inventory supplies historical functions and selected alternate names.[14] The builder selects one category per record. It prefers UV filter, preservative, surfactant, humectant, emollient and antioxidant in that order, then the first listed function. A missing function gives `unclassified`. The separate `fragrance` category identifies entries selected for fragrance labeling review, not their purpose in a specific product.[15][17]
 
@@ -16,10 +16,10 @@ The numbers are editorial priorities for checking a reference. They are **not** 
 
 | Value | Entries | What to check |
 | :--- | ---: | :--- |
-| `null` | 187 | No screening decision. A recognized name is not evidence of safety. |
+| `null` | 946 | No screening decision. A recognized name is not evidence of safety. |
 | 1 | 22 | Function and concentration, such as a preservative or UV filter |
 | 2 | 21 | Product type, use conditions, age, application site or an unspecified mixture |
-| 3 | 75 | Fragrance labeling, a warning or a sensitization question |
+| 3 | 107 | Fragrance labeling, a warning or a sensitization question |
 | 4 | 15 | Exact identity, exceptions and current rules for an Annex II reference |
 
 The report schema allows zero, but this snapshot assigns no zeroes. A candidate is not a match. For example, `Parfum` signals an unspecified composition, not a specific allergen or origin.[15] A listed substance may have multiple functions. A group reference may be broader than the input. The mixture entry for MCI and MI does not establish that both occur in a product.[27]
@@ -36,7 +36,7 @@ The original regulation supplies the starting annexes, including selected preser
 - Additional fragrance declarations: 2023/1545.[17]
 - Vitamin A forms, arbutins, kojic acid, triclocarban and triclosan: 2024/996.[20]
 
-The builder selects entries 67 to 92 except 79 and 83 in the original Annex III and the first listed name in entries 327 to 371 of the fragrance amendment.[15][17] It does not cover every name in grouped rows. Spelling shortcuts, common names, candidate groups, display capitalization, simplified categories, review prompts and priorities are project adaptations. Do not rely on a shortcut to resolve an uncertain label.
+The builder selects entries 67 to 92 except 79 and 83 in the original Annex III and all listed glossary names across entries 327 to 371 of the fragrance amendment (including grouped continuation rows).[15][17] Spelling shortcuts, common names, candidate groups, display capitalization, simplified categories, review prompts and priorities are project adaptations. Do not rely on a shortcut to resolve an uncertain label.
 
 ## Reuse and attribution
 

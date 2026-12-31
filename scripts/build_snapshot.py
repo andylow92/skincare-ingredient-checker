@@ -20,51 +20,212 @@ DIGESTS = {
 }
 EU = 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:'
 COSMETICS = '32009R1223'
-# Display spellings for a selected subset. Every name must match the numbered glossary.
+# Display spellings for a curated real-world skincare subset. Every name must match the numbered glossary.
 NAMES = '''
-1,2-Hexanediol|3-O-Ethyl Ascorbic Acid|4-t-Butylcyclohexanol|Acrylates/C10-30 Alkyl Acrylate Crosspolymer
-Alcohol Denat.|Allantoin|Amodimethicone|Aqua|Argania Spinosa Kernel Oil|Arginine|Ascorbic Acid
-Ascorbyl Glucoside|Ascorbyl Palmitate|Azelaic Acid|Beeswax|Behentrimonium Chloride|Behenyl Alcohol
-Benzethonium Chloride|Benzoic Acid|Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine|Bisabolol|Butane
-Butyl Methoxydibenzoylmethane|Butylene Glycol|Butylparaben|Butyrospermum Parkii Butter
-C12-15 Alkyl Benzoate|Caprylic/Capric Triglyceride|Caprylyl Glycol|Carbomer|Ceramide AP|Ceramide EOP
-Ceramide NP|Ceresin|Cetearyl Alcohol|Cetearyl Glucoside|Cetrimonium Bromide|Cetrimonium Chloride
-Cetyl Alcohol|Chlorhexidine Digluconate|Chlorphenesin|Cholesterol|Citric Acid|Cocamide DEA|Cocamide MEA
-Cocamidopropyl Betaine|Coco-Glucoside|Cocos Nucifera Oil|Cyclopentasiloxane|Decyl Glucoside
-Dehydroacetic Acid|Diethylamino Hydroxybenzoyl Hexyl Benzoate|Dimethicone|Dimethiconol|Disiloxane
-Disodium EDTA|Disodium Lauryl Sulfosuccinate|DMDM Hydantoin|Elaeis Guineensis Oil
-Ethylhexyl Methoxycinnamate|Ethylhexyl Salicylate|Ethylhexyl Triazone|Ethylhexylglycerin|Ethylparaben
-Glycerin|Glyceryl Stearate|Glycine|Glycine Soja Extract|Glycine Soja Germ Extract|Glycine Soja Oil
-Glycol Distearate|Glycol Palmitate|Glycolic Acid|Glycyrrhetinic Acid|Helianthus Annuus Seed Oil
-Hexylresorcinol|Hydrogenated Castor Oil|Hydrogenated Lecithin|Isobutane|Isohexadecane|Isopropyl Myristate
-Jojoba Esters|Lactic Acid|Laminaria Ochroleuca Extract|Lanolin|Lauryl Glucoside|Limnanthes Alba Seed Oil
-Maltodextrin|Mannitol|Methylchloroisothiazolinone|Methylisothiazolinone|Methylparaben|Niacinamide
-Octocrylene|Olus Oil|Oryza Sativa Starch|Palmitic Acid|Panthenol|Paraffinum Liquidum|Parfum
-PEG-100 Stearate|PEG-7 Glyceryl Cocoate|Pentylene Glycol|Persea Gratissima Oil|Petrolatum|Phenoxyethanol
-Phenylbenzimidazole Sulfonic Acid|Phenylethyl Resorcinol|Phytosphingosine|Polysorbate 20|Polysorbate 60
-Potassium Sorbate|Propane|Propanediol|Propylene Glycol|Propylparaben|Retinol|Rhamnose|Salicylic Acid
-Sodium Benzoate|Sodium Chloride|Sodium Coco-Sulfate|Sodium Cocoamphoacetate|Sodium Cocoyl Isethionate
-Sodium Dehydroacetate|Sodium Hyaluronate|Sodium Hydroxide|Sodium Laureth Sulfate|Sodium Lauryl Sulfate
-Sodium Metabisulfite|Sodium PCA|Sorbic Acid|Sorbitan Isostearate|Sorbitol|Squalane
-Stearamidopropyl Dimethylamine|Stearic Acid|Stearyl Alcohol|Titanium Dioxide|Tocopherol|Tocopheryl Acetate
-Triethanolamine|Trisodium Ethylenediamine Disuccinate|Triticum Vulgare Starch|Undecylenoyl Phenylalanine
-Urea|Vitis Vinifera Seed Oil|Xanthan Gum|Xylitol|Zinc Oxide
-Isobutylparaben|Isopropylparaben|Benzylparaben|Phenylparaben|Formaldehyde|Quaternium-15|Butylphenyl Methylpropional
-Imidazolidinyl Urea|Diazolidinyl Urea|Sodium Hydroxymethylglycinate|Triclosan|Triclocarban
-Ammonium Lauryl Sulfate|Ammonium Laureth Sulfate|Dibutyl Phthalate|Diethyl Phthalate
-Diethylhexyl Phthalate|Benzophenone-3|Homosalate|Retinyl Palmitate|Retinyl Acetate
-Hydroquinone|Lead Acetate|Coal Tar|Toluene|Paraffin|Talc|Silica|Aluminum Chlorohydrate
-BHA|BHT|Diethanolamine|Ethanolamine|Benzalkonium Chloride|Glycol|Cyclotetrasiloxane
-Cyclohexasiloxane|Acrylates Copolymer|Styrene/Acrylates Copolymer|EDTA|Tetrasodium EDTA
-Calcium Disodium EDTA|Ammonia|Resorcinol|p-Phenylenediamine|Hydrogen Peroxide|Benzoyl Peroxide
-CI 77491|CI 77492|CI 77499|Mica|CI 75470|CI 77891|PEG-8|PEG-40|PEG-100|PEG-40 Hydrogenated Castor Oil
-Coco-Betaine|Alpha-Arbutin|Arbutin|Kojic Acid|Potassium Hydroxide|Alcohol|Zinc PCA|Hyaluronic Acid
-Sodium Ascorbyl Phosphate|Sodium Lactate|Sodium Citrate|Madecassoside|Centella Asiatica Extract
-Betaine|Squalene|Hydroxyethylcellulose|Polyacrylamide|Gluconolactone|Tranexamic Acid|Bakuchiol
-Retinal|Ceramide NS|Aloe Barbadensis Leaf Juice|Caffeine|Ceteareth-20|Cetyl Palmitate|Cetyl Ethylhexanoate
-Polysorbate 80|Phenyl Trimethicone|Isododecane|Methylpropanediol|Hydrolyzed Hyaluronic Acid
-Camellia Sinensis Leaf Extract|Zinc Gluconate|Disodium Phosphate|Sodium Phosphate|Hydroxyacetophenone
-Hydrogenated Polyisobutene|Magnesium Sulfate|Cera Alba|Cera Microcristallina
+1,2-Hexanediol|3-O-Ethyl Ascorbic Acid|4-Butylresorcinol|4-Methylbenzylidene Camphor|4-t-Butylcyclohexanol
+Abies Sibirica Oil|Acacia Senegal Gum|Acer Saccharum Extract|Acetic Acid|Acetyl Glucosamine|Acetyl Hexapeptide-8
+Acetyl Octapeptide-3|Acetyl Tetrapeptide-15|Acrylates Copolymer|Acrylates/Ammonium Methacrylate Copolymer
+Acrylates/Beheneth-25 Methacrylate Copolymer|Acrylates/C10-30 Alkyl Acrylate Crosspolymer
+Acrylates/Palmeth-25 Acrylate Copolymer|Acrylates/Steareth-20 Methacrylate Copolymer|Adansonia Digitata Seed Oil
+Adenosine|Ahnfeltiopsis Concinna Extract|Alanine|Alcohol|Alcohol Denat.|Algin|Allantoin
+Aloe Barbadensis Leaf Extract|Aloe Barbadensis Leaf Juice|Aloe Barbadensis Leaf Juice Powder
+Aloe Barbadensis Leaf Water|Alpha-Arbutin|Althaea Officinalis Root Extract|Alumina|Aluminum Chlorohydrate
+Aluminum Hydroxide|Aluminum Starch Octenylsuccinate|Aminomethyl Propanol|Ammonia|Ammonium Acryloyldimethyltaurate/VP Copolymer
+Ammonium Laureth Sulfate|Ammonium Lauryl Sulfate|Ammonium Polyacryloyldimethyl Taurate|Amodimethicone
+Angelica Acutiloba Root Extract|Anthemis Nobilis Flower Oil|Aqua|Arachidic Acid|Arachidyl Alcohol
+Arachidyl Glucoside|Arbutin|Argania Spinosa Kernel Oil|Arginine|Artemisia Princeps Leaf Extract
+Artemisia Vulgaris Extract|Ascorbic Acid|Ascorbyl Glucoside|Ascorbyl Methylsilanol Pectinate|Ascorbyl Palmitate
+Ascorbyl Tetraisopalmitate|Asiatic Acid|Asiaticoside|Asparagine|Aspartic Acid|Aspergillus Ferment|Astaxanthin
+Astrocaryum Murumuru Seed Butter|Avena Sativa Kernel Extract|Avena Sativa Kernel Flour|Avena Sativa Kernel Oil
+Azelaic Acid|Bacillus/Soybean Ferment Extract|Bakuchiol|Barium Sulfate|Batyl Alcohol|Beeswax|Beheneth-25
+Behenic Acid|Behentrimonium Chloride|Behentrimonium Methosulfate|Behenyl Alcohol|Bellis Perennis Flower Extract
+Bentonite|Benzalkonium Chloride|Benzethonium Chloride|Benzoic Acid|Benzophenone-3|Benzophenone-4|Benzophenone-5
+Benzophenone-8|Benzophenone-9|Benzoyl Peroxide|Benzylparaben|Bertholletia Excelsa Seed Oil|Beta-Carotene
+Beta-Glucan|Beta-Sitosterol|Betaine|Betaine Salicylate|BHA|BHT|Bifida Ferment Filtrate|Bifida Ferment Lysate
+Biosaccharide Gum-1|Biosaccharide Gum-4|Biotin|Bis-Diglyceryl Polyacyladipate-2
+Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine|Bis-PEG-18 Methyl Ether Dimethyl Silane|Bisabolol
+Borago Officinalis Seed Oil|Boron Nitride|Boswellia Carterii Oil|Brassica Campestris Seed Oil
+Bupleurum Falcatum Root Extract|Butane|Butoxydiglycol|Butyl Methoxydibenzoylmethane|Butylene Glycol
+Butylene Glycol Dicaprylate/Dicaprate|Butyloctyl Salicylate|Butylparaben|Butylphenyl Methylpropional
+Butyrospermum Parkii Butter|C12-15 Alkyl Benzoate|C12-15 Alkyl Lactate|C12-16 Alcohols|C12-20 Alkyl Glucoside
+C13-14 Alkane|C13-14 Isoparaffin|C13-15 Alkane|C14-22 Alcohols|C15-19 Alkane|C20-22 Alcohols
+C20-22 Alkyl Phosphate|C30-45 Alkyl Cetearyl Dimethicone Crosspolymer|C30-45 Alkyl Dimethicone
+Caesalpinia Spinosa Gum|Caffeine|Calcium Aluminum Borosilicate|Calcium Carbonate|Calcium Chloride
+Calcium Disodium EDTA|Calcium Gluconate|Calcium Pantothenate|Calcium Sodium Borosilicate
+Calendula Officinalis Flower Extract|Calophyllum Inophyllum Seed Oil|Camellia Japonica Seed Oil
+Camellia Oleifera Leaf Extract|Camellia Oleifera Seed Oil|Camellia Sinensis Leaf Extract
+Camellia Sinensis Leaf Water|Cannabis Sativa Seed Oil|Canola Oil|Capric Acid|Capryl/Capramidopropyl Betaine
+Caprylhydroxamic Acid|Caprylic Acid|Caprylic/Capric Triglyceride|Caprylic/Capric/Myristic/Stearic Triglyceride
+Capryloyl Glycine|Capryloyl Salicylic Acid|Caprylyl Caprylate/Caprate|Caprylyl Glycol|Caprylyl Methicone
+Caprylyl/Capryl Glucoside|Caramel|Carbomer|Carnosine|Carrageenan|Carthamus Tinctorius Seed Oil
+Cedrus Atlantica Bark Oil|Cedrus Atlantica Wood Oil|Cellulose|Cellulose Gum|Centaurea Cyanus Flower Water
+Centella Asiatica Extract|Centella Asiatica Leaf Extract|Centella Asiatica Root Extract|Cera Alba
+Cera Microcristallina|Ceramide 1|Ceramide 3|Ceramide 6 II|Ceramide AP|Ceramide AS|Ceramide EOP|Ceramide EOS
+Ceramide NG|Ceramide NP|Ceramide NS|Ceresin|Ceteareth-12|Ceteareth-20|Ceteareth-25|Ceteareth-6|Cetearyl Alcohol
+Cetearyl Ethylhexanoate|Cetearyl Glucoside|Cetearyl Isononanoate|Cetearyl Olivate|Ceteth-10|Ceteth-2|Ceteth-20
+Cetrimonium Bromide|Cetrimonium Chloride|Cetyl Alcohol|Cetyl Dimethicone|Cetyl Esters|Cetyl Ethylhexanoate
+Cetyl Lactate|Cetyl PEG/PPG-10/1 Dimethicone|Cetyl Palmitate|Cetyl Ricinoleate|Chamomilla Recutita Flower Extract
+Chamomilla Recutita Flower Oil|Charcoal Powder|Chlorhexidine Digluconate|Chlorphenesin|Cholesterol
+Chondrus Crispus Extract|Chrysanthemum Parthenium Extract|Chrysanthemum Parthenium Flower/Leaf/Stem Juice
+CI 14700|CI 15850|CI 15985|CI 16035|CI 17200|CI 19140|CI 42090|CI 45410|CI 60730|CI 61570|CI 75470|CI 77007
+CI 77163|CI 77266|CI 77288|CI 77491|CI 77492|CI 77499|CI 77510|CI 77742|CI 77891|CI 77947|Citric Acid|Citrulline
+Citrus Aurantifolia Oil|Citrus Aurantium Dulcis Fruit Extract|Citrus Grandis Peel Oil|Citrus Limon Fruit Extract
+Citrus Nobilis Peel Oil|Citrus Paradisi Peel Oil|Citrus Reticulata Peel Oil|Climbazole|Coal Tar|Cocamide DEA
+Cocamide MEA|Cocamide MIPA|Cocamidopropyl Betaine|Cocamidopropyl Dimethylamine|Cocamidopropyl Hydroxysultaine
+Coco-Betaine|Coco-Caprylate|Coco-Caprylate/Caprate|Coco-Glucoside|Cocos Nucifera Fruit Extract
+Cocos Nucifera Oil|Coffea Arabica Seed Extract|Colloidal Oatmeal|Colloidal Sulfur|Copernicia Cerifera Cera
+Copper Gluconate|Copper Sulfate|Copper Tripeptide-1|Coriandrum Sativum Fruit Oil|Corylus Avellana Seed Oil
+Crambe Abyssinica Seed Oil|Creatine|Cucumis Sativus Fruit Extract|Cupressus Sempervirens Oil
+Curcuma Longa Root Extract|Cyamopsis Tetragonoloba Gum|Cyanocobalamin|Cyclohexasiloxane|Cyclomethicone
+Cyclopentasiloxane|Cyclotetrasiloxane|Cysteine|Decyl Glucoside|Dehydroacetic Acid|Dehydroxanthan Gum|Dextrin
+Di-C12-13 Alkyl Malate|Diazolidinyl Urea|Dibutyl Adipate|Dibutyl Phthalate|Dicaprylyl Carbonate
+Dicaprylyl Ether|Diethanolamine|Diethyl Phthalate|Diethylamino Hydroxybenzoyl Hexyl Benzoate
+Diethylhexyl 2,6-Naphthalate|Diethylhexyl Butamido Triazone|Diethylhexyl Phthalate|Diglycerin|Diisopropyl Adipate
+Diisopropyl Sebacate|Diisostearyl Malate|Dimethicone|Dimethicone Crosspolymer
+Dimethicone/Bis-Isobutyl PPG-20 Crosspolymer|Dimethicone/PEG-10/15 Crosspolymer
+Dimethicone/Vinyl Dimethicone Crosspolymer|Dimethiconol|Dimethyl Isosorbide|Dimethyl Sulfone
+Dipeptide Diaminobutyroyl Benzylamide Diacetate|Diphenylsiloxy Phenyl Trimethicone|Dipotassium Glycyrrhizate
+Dipotassium Phosphate|Dipropylene Glycol|Disiloxane|Disodium Cocoamphodiacetate|Disodium Cocoyl Glutamate
+Disodium EDTA|Disodium Laureth Sulfosuccinate|Disodium Lauryl Sulfosuccinate
+Disodium Phenyl Dibenzimidazole Tetrasulfonate|Disodium Phosphate|Disteardimonium Hectorite|DMDM Hydantoin
+Dodecane|Drometrizole Trisiloxane|Echinacea Purpurea Extract|Ectoin|EDTA|Elaeis Guineensis Oil
+Elettaria Cardamomum Seed Oil|Epigallocatechin Gallate|Epilobium Angustifolium Flower/Leaf/Stem Extract
+Ergothioneine|Erythritol|Ethanolamine|Ethoxydiglycol|Ethyl Hexanediol|Ethylhexyl Cocoate
+Ethylhexyl Dimethyl PABA|Ethylhexyl Hydroxystearate|Ethylhexyl Isononanoate|Ethylhexyl Methoxycinnamate
+Ethylhexyl Methoxycrylene|Ethylhexyl Palmitate|Ethylhexyl Pelargonate|Ethylhexyl Salicylate
+Ethylhexyl Stearate|Ethylhexyl Triazone|Ethylhexylglycerin|Ethylparaben|Etidronic Acid|Euphorbia Cerifera Cera
+Ferulic Acid|Foeniculum Vulgare Oil|Folic Acid|Formaldehyde|Fructooligosaccharides|Fructose
+Fucus Vesiculosus Extract|Galactomyces Ferment Filtrate|Garcinia Indica Seed Butter|Gellan Gum
+Ginkgo Biloba Leaf Extract|Glabridin|Gluconic Acid|Gluconolactone|Glucosamine HCl|Glucose|Glutamic Acid
+Glutamine|Glutathione|Glycereth-26|Glycerin|Glyceryl Behenate|Glyceryl Caprylate|Glyceryl Dibehenate
+Glyceryl Laurate|Glyceryl Linoleate|Glyceryl Oleate|Glyceryl Palmitate|Glyceryl Rosinate|Glyceryl Stearate
+Glyceryl Stearate Citrate|Glyceryl Stearate SE|Glyceryl Undecylenate|Glycine|Glycine Max Oil
+Glycine Soja Extract|Glycine Soja Germ Extract|Glycine Soja Oil|Glycogen|Glycol|Glycol Distearate
+Glycol Palmitate|Glycolic Acid|Glycyrrhetinic Acid|Glycyrrhiza Glabra Root Extract|Gossypium Herbaceum Seed Oil
+Guaiazulene|Guar Hydroxypropyltrimonium Chloride|Hamamelis Virginiana Leaf Extract|Hamamelis Virginiana Water
+Hectorite|Helianthus Annuus Seed Cera|Helianthus Annuus Seed Oil|Heptyl Undecylenate|Hexapeptide-9|Hexetidine
+Hexyl Nicotinate|Hexylene Glycol|Hexylresorcinol|Hibiscus Sabdariffa Flower Extract|Hippophae Rhamnoides Fruit Oil
+Hippophae Rhamnoides Oil|Histidine|Homosalate|Honey Extract|Houttuynia Cordata Extract|Hyaluronic Acid
+Hydrated Silica|Hydrogen Peroxide|Hydrogenated Castor Oil|Hydrogenated Coco-Glycerides|Hydrogenated Jojoba Oil
+Hydrogenated Lecithin|Hydrogenated Olive Oil|Hydrogenated Palm Glycerides|Hydrogenated Palm Kernel Glycerides
+Hydrogenated Poly(C6-14 Olefin)|Hydrogenated Polydecene|Hydrogenated Polyisobutene|Hydrogenated Rapeseed Oil
+Hydrogenated Shea Butter|Hydrogenated Soybean Oil|Hydrogenated Sweet Almond Oil|Hydrogenated Vegetable Oil
+Hydrolyzed Collagen|Hydrolyzed Elastin|Hydrolyzed Hyaluronic Acid|Hydrolyzed Keratin|Hydrolyzed Rice Protein
+Hydrolyzed Silk|Hydrolyzed Sodium Hyaluronate|Hydrolyzed Soy Protein|Hydrolyzed Wheat Protein|Hydroquinone
+Hydroxyacetophenone|Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer|Hydroxyethyl Urea
+Hydroxyethylcellulose|Hydroxypalmitoyl Sphinganine|Hydroxypinacolone Retinoate|Hydroxyproline
+Hydroxypropyl Bispalmitamide MEA|Hydroxypropyl Methylcellulose|Hydroxypropylcellulose
+Hydroxypropyltrimonium Hyaluronate|Hydroxystearic Acid|Imidazolidinyl Urea|Inositol|Iodopropynyl Butylcarbamate
+Isoamyl p-Methoxycinnamate|Isobutane|Isobutylamido Thiazolyl Resorcinol|Isobutylparaben|Isoceteth-20
+Isodecyl Neopentanoate|Isododecane|Isohexadecane|Isoleucine|Isononyl Isononanoate|Isopentyldiol
+Isopropyl Alcohol|Isopropyl Isostearate|Isopropyl Laurate|Isopropyl Myristate|Isopropyl Palmitate
+Isopropylparaben|Isostearic Acid|Isostearyl Alcohol|Isotridecyl Isononanoate|Jojoba Esters
+Juglans Regia Seed Oil|Kaolin|Kojic Acid|Kojic Dipalmitate|Lactic Acid|Lactobacillus Ferment
+Lactobacillus Ferment Lysate|Lactobacillus/Pumpkin Ferment Extract|Lactobacillus/Rice Ferment|Lactobionic Acid
+Lactose|Laminaria Digitata Extract|Laminaria Ochroleuca Extract|Lanolin|Lanolin Alcohol|Laureth-23|Laureth-4
+Laureth-7|Laureth-9|Lauric Acid|Lauryl Alcohol|Lauryl Betaine|Lauryl Glucoside|Lauryl Hydroxysultaine
+Lauryl PEG-10 Tris(Trimethylsiloxy)silylethyl Dimethicone|Lauryl PEG-9 Polydimethylsiloxyethyl Dimethicone
+Lead Acetate|Lecithin|Leucine|Levulinic Acid|Limnanthes Alba Seed Oil|Linoleic Acid|Linolenic Acid
+Linum Usitatissimum Seed Oil|Litsea Cubeba Fruit Oil|Lycopene|Lysine|Lysolecithin
+Macadamia Integrifolia Seed Oil|Macadamia Ternifolia Seed Oil|Macrocystis Pyrifera Extract|Madecassic Acid
+Madecassoside|Magnesium Aluminum Silicate|Magnesium Ascorbyl Phosphate|Magnesium Aspartate|Magnesium Chloride
+Magnesium Sulfate|Malic Acid|Maltodextrin|Maltose|Malva Sylvestris Extract|Mandelic Acid|Manganese Gluconate
+Mangifera Indica Seed Butter|Mannitol|Mel|Melaleuca Alternifolia Leaf Oil|Melia Azadirachta Flower Extract
+Melia Azadirachta Leaf Extract|Mentha Arvensis Leaf Oil|Menthyl Anthranilate|Methionine
+Methoxypropylamino Cyclohexenylidene Ethoxyethylcyanoacetate|Methyl Gluceth-10|Methyl Gluceth-20
+Methyl Glucose Sesquistearate|Methyl Trimethicone|Methylchloroisothiazolinone
+Methylene Bis-Benzotriazolyl Tetramethylbutylphenol|Methylisothiazolinone|Methylparaben|Methylpropanediol|Mica
+Microcrystalline Cellulose|Microcrystalline Wax|Monascus/Rice Ferment|Montmorillonite
+Moringa Oleifera Seed Oil|Morus Alba Root Extract|Myristic Acid|Myristyl Alcohol|Myristyl Lactate
+Myristyl Myristate|Myrtrimonium Bromide|Nelumbo Nucifera Flower Extract|Neopentyl Glycol Dicaprate
+Neopentyl Glycol Diethylhexanoate|Neopentyl Glycol Diheptanoate|Niacin|Niacinamide|Nigella Sativa Seed Oil
+Nylon-12|Nymphaea Alba Flower Extract|o-Cymen-5-ol|Octocrylene|Octyldodecanol|Octyldodecyl Myristate
+Octyldodecyl Neopentanoate|Octyldodecyl Stearoyl Stearate|Oenothera Biennis Oil|Olea Europaea Fruit Oil
+Olea Europaea Husk Oil|Oleic Acid|Oleth-10|Oleth-20|Oleth-3 Phosphate|Oleyl Alcohol|Oligopeptide-1|Olus Oil
+Ophiopogon Japonicus Root Extract|Opuntia Ficus-Indica Stem Extract|Orbignya Oleifera Seed Oil
+Origanum Vulgare Oil|Ornithine|Oryza Sativa Bran Cera|Oryza Sativa Bran Extract|Oryza Sativa Bran Oil
+Oryza Sativa Extract|Oryza Sativa Germ Extract|Oryza Sativa Starch|Ozokerite|p-Anisic Acid|p-Phenylenediamine
+Paeonia Suffruticosa Root Extract|Palmitic Acid|Palmitoyl Hexapeptide-12|Palmitoyl Pentapeptide-4
+Palmitoyl Tetrapeptide-7|Palmitoyl Tripeptide-1|Palmitoyl Tripeptide-38|Palmitoyl Tripeptide-5
+Panax Ginseng Root Extract|Panax Ginseng Root Water|Panthenol|Pantolactone|Pantothenic Acid|Paraffin
+Paraffinum Liquidum|Parfum|Passiflora Edulis Seed Oil|PCA|PEG-10 Dimethicone|PEG-100|PEG-100 Stearate
+PEG-12 Dimethicone|PEG-120 Methyl Glucose Dioleate|PEG-150|PEG-150 Distearate
+PEG-150 Pentaerythrityl Tetrastearate|PEG-20 Glyceryl Triisostearate|PEG-20 Stearate
+PEG-30 Dipolyhydroxystearate|PEG-30 Stearate|PEG-32|PEG-40|PEG-40 Hydrogenated Castor Oil|PEG-40 Stearate
+PEG-6|PEG-6 Caprylic/Capric Glycerides|PEG-60 Hydrogenated Castor Oil|PEG-7 Glyceryl Cocoate
+PEG-7 Trimethylolpropane Coconut Ether|PEG-75|PEG-75 Stearate|PEG-8|PEG-8 Stearate|PEG-80 Sorbitan Laurate
+PEG-9 Polydimethylsiloxyethyl Dimethicone|PEG/PPG-18/18 Dimethicone|Pelargonium Graveolens Oil
+Pentaerythrityl Distearate|Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate
+Pentaerythrityl Tetraethylhexanoate|Pentaerythrityl Tetraisostearate|Pentasodium Pentetate|Pentylene Glycol
+Perilla Ocymoides Seed Extract|Perlite|Persea Gratissima Oil|Petrolatum|Phenethyl Alcohol|Phenoxyethanol
+Phenyl Trimethicone|Phenylalanine|Phenylbenzimidazole Sulfonic Acid|Phenylethyl Resorcinol|Phenylparaben
+Phloretin|Phospholipids|Phytic Acid|Phytosphingosine|Phytosterols|Phytosteryl Macadamiate
+Phytosteryl/Octyldodecyl Lauroyl Glutamate|Pinus Sylvestris Leaf Oil|Piper Nigrum Fruit Oil|Piroctone Olamine
+Plukenetia Volubilis Seed Oil|Poloxamer 184|Poloxamer 188|Poloxamer 407|Poly C10-30 Alkyl Acrylate
+Polyacrylamide|Polyacrylate Crosspolymer-6|Polyacrylate-13|Polyaminopropyl Biguanide|Polyglutamic Acid
+Polyglycerin-3|Polyglycerin-6|Polyglyceryl-10 Caprylate/Caprate|Polyglyceryl-10 Laurate
+Polyglyceryl-10 Myristate|Polyglyceryl-10 Oleate|Polyglyceryl-10 Stearate|Polyglyceryl-2 Dipolyhydroxystearate
+Polyglyceryl-2 Triisostearate|Polyglyceryl-3 Beeswax|Polyglyceryl-3 Diisostearate|Polyglyceryl-3 Distearate
+Polyglyceryl-3 Methylglucose Distearate|Polyglyceryl-3 Polyricinoleate|Polyglyceryl-4 Caprate
+Polyglyceryl-4 Isostearate|Polyglyceryl-4 Laurate|Polyglyceryl-4 Oleate|Polyglyceryl-6 Caprylate
+Polyglyceryl-6 Distearate|Polygonum Cuspidatum Root Extract|Polyhydroxystearic Acid|Polyisobutene
+Polymethyl Methacrylate|Polymethylsilsesquioxane|Polyquaternium-10|Polyquaternium-51|Polyquaternium-7
+Polysilicone-11|Polysilicone-15|Polysorbate 20|Polysorbate 40|Polysorbate 60|Polysorbate 80|Polysorbate 85
+Portulaca Oleracea Extract|Potassium Azeloyl Diglycinate|Potassium Carbonate|Potassium Cetyl Phosphate
+Potassium Chloride|Potassium Citrate|Potassium Cocoate|Potassium Cocoyl Glycinate|Potassium Hyaluronate
+Potassium Hydroxide|Potassium Laurate|Potassium Myristate|Potassium Olivoyl Hydrolyzed Oat Protein
+Potassium Palmitate|Potassium Phosphate|Potassium Sorbate|Potassium Stearate|PPG-14 Butyl Ether
+PPG-26-Buteth-26|Proline|Propanediol|Propane|Propolis Extract|Propylene Carbonate|Propylene Glycol
+Propylene Glycol Dicaprylate/Dicaprate|Propylheptyl Caprylate|Propylparaben|Prunus Amygdalus Dulcis Oil
+Prunus Armeniaca Kernel Oil|Prunus Persica Kernel Oil|Pseudoalteromonas Ferment Extract|Pullulan
+Punica Granatum Fruit Extract|Punica Granatum Seed Oil|PVP|Pyridoxine HCl|Pyruvic Acid|Quaternium-15
+Resorcinol|Resveratrol|Retinal|Retinol|Retinyl Acetate|Retinyl Linoleate|Retinyl Palmitate|Retinyl Propionate
+Retinyl Retinoate|Rhamnose|Riboflavin|Ribes Nigrum Seed Oil|Ricinoleic Acid|Ricinus Communis Seed Oil
+Rosa Canina Fruit Oil|Rosa Damascena Flower Water|Rosa Moschata Seed Oil|Rosa Rubiginosa Seed Oil
+Rosmarinus Officinalis Leaf Extract|Rosmarinus Officinalis Leaf Oil|Royal Jelly Extract|Rubus Idaeus Seed Oil
+Saccharide Isomerate|Saccharomyces Ferment Filtrate|Saccharomyces/Rice Ferment Filtrate
+Saccharum Officinarum Extract|Salicylic Acid|Salix Alba Bark Extract|Salvia Officinalis Oil|Salvia Sclarea Oil
+Sclerocarya Birrea Seed Oil|Sclerotium Gum|Scutellaria Baicalensis Root Extract|SD Alcohol 40-B
+Selenium Sulfide|Serine|Sesamum Indicum Seed Oil|sh-Oligopeptide-1|Shea Butter Ethyl Esters
+Shorea Stenoptera Seed Butter|Silica|Silica Dimethyl Silylate|Silica Silylate|Silver Citrate
+Silybum Marianum Seed Extract|Simethicone|Simmondsia Chinensis Seed Oil|Simmondsia Chinensis Seed Wax
+Snail Secretion Filtrate|Sodium Acetylated Hyaluronate|Sodium Acrylate/Sodium Acryloyldimethyl Taurate Copolymer
+Sodium Acrylates Copolymer|Sodium Anisate|Sodium Ascorbate|Sodium Ascorbyl Phosphate|Sodium Babassuamphoacetate
+Sodium Benzoate|Sodium Bicarbonate|Sodium Bisulfite|Sodium C14-16 Olefin Sulfonate|Sodium Carbonate
+Sodium Cetearyl Sulfate|Sodium Chloride|Sodium Chondroitin Sulfate|Sodium Citrate|Sodium Coco-Sulfate
+Sodium Cocoamphoacetate|Sodium Cocoate|Sodium Cocoyl Alaninate|Sodium Cocoyl Apple Amino Acids
+Sodium Cocoyl Glutamate|Sodium Cocoyl Glycinate|Sodium Cocoyl Hydrolyzed Wheat Protein|Sodium Cocoyl Isethionate
+Sodium Dehydroacetate|Sodium Gluconate|Sodium Guaiazulene Sulfonate|Sodium Hyaluronate
+Sodium Hyaluronate Crosspolymer|Sodium Hydrosulfite|Sodium Hydroxide|Sodium Hydroxymethylglycinate
+Sodium Isethionate|Sodium Lactate|Sodium Laurate|Sodium Laureth Sulfate|Sodium Lauroamphoacetate
+Sodium Lauroyl Glutamate|Sodium Lauroyl Lactylate|Sodium Lauroyl Methyl Isethionate
+Sodium Lauroyl Oat Amino Acids|Sodium Lauroyl Sarcosinate|Sodium Lauryl Sulfate|Sodium Levulinate
+Sodium Metabisulfite|Sodium Methyl Cocoyl Taurate|Sodium Methyl Oleoyl Taurate|Sodium Myreth Sulfate
+Sodium Myristate|Sodium Olivoyl Glutamate|Sodium Palm Kernelate|Sodium Palmate|Sodium Palmitate|Sodium PCA
+Sodium Phosphate|Sodium Phytate|Sodium Polyacrylate|Sodium Polyacryloyldimethyl Taurate|Sodium Polyglutamate
+Sodium Stearate|Sodium Stearoyl Glutamate|Sodium Stearoyl Lactylate|Sodium Sulfate|Sodium Sulfite
+Sodium Trideceth Sulfate|Soluble Collagen|Sorbic Acid|Sorbitan Isostearate|Sorbitan Laurate|Sorbitan Oleate
+Sorbitan Olivate|Sorbitan Palmitate|Sorbitan Sesquioleate|Sorbitan Stearate|Sorbitan Trioleate|Sorbitol
+Sphingolipids|Spirulina Platensis Extract|Squalane|Squalene|Stearalkonium Hectorite|Stearamidopropyl Dimethylamine
+Steareth-2|Steareth-20|Steareth-21|Stearic Acid|Stearoxy Dimethicone|Stearyl Alcohol|Stearyl Caprylate
+Stearyl Dimethicone|Stearyl Glycyrrhetinate|Stearyl Heptanoate|Styrene/Acrylates Copolymer|Sucrose
+Sucrose Cocoate|Sucrose Distearate|Sucrose Polystearate|Sucrose Stearate|Sulfur|Superoxide Dismutase
+Symphytum Officinale Leaf Extract|Synthetic Beeswax|Synthetic Fluorphlogopite|Synthetic Wax|T-Butyl Alcohol|Talc
+Tamarindus Indica Seed Gum|Tapioca Starch|Tartaric Acid|Tasmannia Lanceolata Fruit/Leaf Extract|Taurine
+Terephthalylidene Dicamphor Sulfonic Acid|Tetrahexyldecyl Ascorbate|Tetrapeptide-21|Tetrasodium EDTA
+Tetrasodium Etidronate|Tetrasodium Glutamate Diacetate|Theobroma Cacao Extract|Theobroma Cacao Seed Butter
+Theobroma Grandiflorum Seed Butter|Thiamine HCl|Thioctic Acid|Threonine|Thymus Vulgaris Oil|Tin Oxide
+Titanium Dioxide|Tocopherol|Tocopheryl Acetate|Tocotrienols|Toluene|Tranexamic Acid|Trehalose
+Tremella Fuciformis Sporocarp Extract|Tribehenin|Triclocarban|Triclosan|Tridecane|Trideceth-10|Trideceth-6
+Trideceth-9|Tridecyl Salicylate|Tridecyl Trimellitate|Triethanolamine|Triethoxycaprylylsilane|Triethylhexanoin
+Trimethylolpropane Triisostearate|Trimethylsiloxysilicate|Trioctyldodecyl Citrate|Tripeptide-1
+Tris-Biphenyl Triazine|Trisiloxane|Trisodium Ethylenediamine Disuccinate|Triticum Vulgare Germ Oil
+Triticum Vulgare Starch|Tromethamine|Tryptophan|Tyrosine|Ubiquinone|Undecane|Undecylenoyl Glycine
+Undecylenoyl Phenylalanine|Urea|Vaccinium Myrtillus Fruit Extract|Valine|Vetiveria Zizanoides Root Oil
+Vinyl Dimethicone|Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer|Vitis Vinifera Fruit Water
+Vitis Vinifera Seed Extract|Vitis Vinifera Seed Oil|VP/Eicosene Copolymer|VP/Hexadecene Copolymer
+VP/VA Copolymer|Xanthan Gum|Xylitol|Zea Mays Oil|Zea Mays Starch|Zinc Gluconate|Zinc Oxide|Zinc PCA
+Zinc Sulfate|Zingiber Officinale Root Extract|Zingiber Officinale Root Oil
 '''
 # Additional label spellings and query shortcuts. Lists are candidates, never synonyms.
 SHORTCUTS = {
@@ -73,15 +234,48 @@ SHORTCUTS = {
     'shea_butter': 'butyrospermum_parkii_butter', 'coconut_oil': 'cocos_nucifera_oil',
     'grapeseed_oil': 'vitis_vinifera_seed_oil', 'argan_oil': 'argania_spinosa_kernel_oil',
     'sunflower_seed_oil': 'helianthus_annuus_seed_oil', 'soybean_oil': 'glycine_soja_oil',
-    'avocado_oil': 'persea_gratissima_oil',
-    'parfum_fragrance': 'parfum', 'aroma': 'parfum', 'perfume': 'parfum',
-    'natural_fragrance': 'parfum', 'fragrance_blend': 'parfum',
-    'oxybenzone': 'benzophenone_3', 'octinoxate': 'ethylhexyl_methoxycinnamate',
-    'octisalate': 'ethylhexyl_salicylate', 'ensulizole': 'phenylbenzimidazole_sulfonic_acid',
+    'avocado_oil': 'persea_gratissima_oil', 'jojoba_oil': 'simmondsia_chinensis_seed_oil',
+    'sweet_almond_oil': 'prunus_amygdalus_dulcis_oil', 'olive_oil': 'olea_europaea_fruit_oil',
+    'castor_oil': 'ricinus_communis_seed_oil', 'marula_oil': 'sclerocarya_birrea_seed_oil',
+    'tea_tree_oil': 'melaleuca_alternifolia_leaf_oil', 'peppermint_oil': 'mentha_piperita_oil',
+    'eucalyptus_oil': 'eucalyptus_globulus_leaf_oil', 'rosemary_oil': 'rosmarinus_officinalis_leaf_oil',
+    'bergamot_oil': 'citrus_aurantium_bergamia_peel_oil', 'sweet_orange_oil': 'citrus_aurantium_dulcis_peel_oil',
+    'lemon_peel_oil': 'citrus_limon_peel_oil', 'cocoa_butter': 'theobroma_cacao_seed_butter',
+    'mango_butter': 'mangifera_indica_seed_butter', 'carnauba_wax': 'copernicia_cerifera_cera',
+    'candelilla_wax': 'euphorbia_cerifera_cera', 'green_tea_extract': 'camellia_sinensis_leaf_extract',
+    'licorice_root_extract': 'glycyrrhiza_glabra_root_extract', 'snail_mucin': 'snail_secretion_filtrate',
+    'parfum_fragrance': 'parfum', 'fragrance_parfum': 'parfum', 'parfum_aroma': 'parfum',
+    'aroma': 'parfum', 'perfume': 'parfum', 'natural_fragrance': 'parfum', 'fragrance_blend': 'parfum',
+    'aqua_water': 'aqua', 'water_aqua': 'aqua', 'aqua_water_eau': 'aqua', 'water_aqua_eau': 'aqua',
+    'purified_water': 'aqua', 'deionized_water': 'aqua', 'demineralized_water': 'aqua', 'eau': 'aqua',
+    'glycerine': 'glycerin', 'l_ascorbic_acid': 'ascorbic_acid', 'd_panthenol': 'panthenol',
+    'dl_panthenol': 'panthenol', 'provitamin_b5': 'panthenol', 'pro_vitamin_b5': 'panthenol',
+    'vitamin_b3': 'niacinamide', 'vitamin_b5': 'panthenol', 'retinaldehyde': 'retinal',
+    'all_trans_retinol': 'retinol', 'alpha_lipoic_acid': 'thioctic_acid', 'coenzyme_q10': 'ubiquinone',
+    'coq10': 'ubiquinone', 'egcg': 'epigallocatechin_gallate', 'n_acetyl_glucosamine': 'acetyl_glucosamine',
+    'thiamidol': 'isobutylamido_thiazolyl_resorcinol', 'd_limonene': 'limonene',
+    'alpha_tocopherol': 'tocopherol', 'dl_alpha_tocopherol': 'tocopherol',
+    'white_petrolatum': 'petrolatum', 'soft_paraffin': 'petrolatum',
+    'liquid_paraffin': 'paraffinum_liquidum', 'denatured_alcohol': 'alcohol_denat',
+    'ethanol': 'alcohol', 'ethyl_alcohol': 'alcohol', 'isopropanol': 'isopropyl_alcohol',
+    'oxybenzone': 'benzophenone_3', 'sulisobenzone': 'benzophenone_4',
+    'octinoxate': 'ethylhexyl_methoxycinnamate', 'octyl_methoxycinnamate': 'ethylhexyl_methoxycinnamate',
+    'octisalate': 'ethylhexyl_salicylate', 'octyl_salicylate': 'ethylhexyl_salicylate',
+    'octyl_triazone': 'ethylhexyl_triazone', 'ensulizole': 'phenylbenzimidazole_sulfonic_acid',
     'bemotrizinol': 'bis_ethylhexyloxyphenol_methoxyphenyl_triazine',
+    'bisoctrizole': 'methylene_bis_benzotriazolyl_tetramethylbutylphenol',
+    'ecamsule': 'terephthalylidene_dicamphor_sulfonic_acid',
+    'padimate_o': 'ethylhexyl_dimethyl_paba', 'amiloxate': 'isoamyl_p_methoxycinnamate',
+    'enzacamene': '4_methylbenzylidene_camphor', 'meradimate': 'menthyl_anthranilate',
+    'tinosorb_s': 'bis_ethylhexyloxyphenol_methoxyphenyl_triazine',
+    'tinosorb_m': 'methylene_bis_benzotriazolyl_tetramethylbutylphenol',
+    'uvinul_a_plus': 'diethylamino_hydroxybenzoyl_hexyl_benzoate',
+    'uvinul_t_150': 'ethylhexyl_triazone', 'uvasorb_heb': 'diethylhexyl_butamido_triazone',
+    'mexoryl_sx': 'terephthalylidene_dicamphor_sulfonic_acid',
+    'mexoryl_xl': 'drometrizole_trisiloxane',
+    'mexoryl_400': 'methoxypropylamino_cyclohexenylidene_ethoxyethylcyanoacetate',
     'sodium_dodecyl_sulphate': 'sodium_lauryl_sulfate', 'sodium_dodecyl_sulfate': 'sodium_lauryl_sulfate',
     'sodium_lauryl_sulphate': 'sodium_lauryl_sulfate', 'sodium_laureth_sulphate': 'sodium_laureth_sulfate',
-
     'methylene_chloride': 'dichloromethane', 'ethylene_glycol': 'glycol',
     'butylated_hydroxyanisole': 'bha', 'butylated_hydroxytoluene': 'bht',
     'monoethanolamine': 'ethanolamine', 'pdms': 'dimethicone', 'lilial': 'butylphenyl_methylpropional',
@@ -93,22 +287,65 @@ SHORTCUTS = {
     'pg': 'propylene_glycol', 'bg': 'butylene_glycol', 'ppd': 'p_phenylenediamine',
     'dep': 'diethyl_phthalate', 'dbp': 'dibutyl_phthalate', 'bac': 'benzalkonium_chloride',
     'bkc': 'benzalkonium_chloride', 'omc': 'ethylhexyl_methoxycinnamate', 'eph': 'phenoxyethanol',
-    'aha': ['glycolic_acid', 'lactic_acid'], 'iron_oxides': ['ci_77491', 'ci_77492', 'ci_77499'],
+    'aha': ['glycolic_acid', 'lactic_acid', 'mandelic_acid', 'malic_acid', 'tartaric_acid'],
+    'pha': ['gluconolactone', 'lactobionic_acid'],
+    'iron_oxides': ['ci_77491', 'ci_77492', 'ci_77499'],
     'sulfates': ['sodium_lauryl_sulfate', 'sodium_laureth_sulfate', 'ammonium_lauryl_sulfate',
                  'ammonium_laureth_sulfate', 'sodium_coco_sulfate'],
     'phthalates': ['dibutyl_phthalate', 'diethyl_phthalate', 'diethylhexyl_phthalate'],
     'peg': ['peg_8', 'peg_40', 'peg_100'],
     'paraben': ['methylparaben', 'ethylparaben', 'propylparaben', 'butylparaben',
                 'isopropylparaben', 'isobutylparaben', 'benzylparaben', 'phenylparaben'],
+    'rosehip_oil': ['rosa_canina_fruit_oil', 'rosa_rubiginosa_seed_oil'],
+    'lavender_oil': ['lavandula_angustifolia_oil', 'lavandula_hybrida_oil', 'lavandula_intermedia_oil'],
+    'aloe_vera': ['aloe_barbadensis_leaf_juice', 'aloe_barbadensis_leaf_extract', 'aloe_barbadensis_leaf_water'],
+    'witch_hazel': ['hamamelis_virginiana_water', 'hamamelis_virginiana_leaf_extract'],
+    'cica': ['centella_asiatica_extract', 'centella_asiatica_leaf_extract', 'madecassoside', 'asiaticoside'],
+    'ceramides': ['ceramide_ap', 'ceramide_eop', 'ceramide_eos', 'ceramide_ng', 'ceramide_np', 'ceramide_ns'],
+    'vitamin_a': ['retinol', 'retinal', 'retinyl_acetate', 'retinyl_palmitate'],
+    'vitamin_c': ['ascorbic_acid', '3_o_ethyl_ascorbic_acid', 'ascorbyl_glucoside', 'ascorbyl_palmitate',
+                  'magnesium_ascorbyl_phosphate', 'sodium_ascorbyl_phosphate', 'tetrahexyldecyl_ascorbate'],
+    'vitamin_e': ['tocopherol', 'tocopheryl_acetate'],
 }
 
 
-def rows(directory, identifier):
+def edition_tree(directory, identifier):
     source = (directory / (identifier + '.xhtml')).read_bytes()
     if hashlib.sha256(source).hexdigest() != DIGESTS[identifier]:
         raise ValueError(f'Unexpected edition: {identifier}')
-    for row in ET.fromstring(source).findall('.//{*}tr'):
+    return ET.fromstring(source)
+
+
+def rows(directory, identifier):
+    for row in edition_tree(directory, identifier).findall('.//{*}tr'):
         yield [' '.join(''.join(cell.itertext()).split()) for cell in row.findall('{*}td')]
+
+
+def fragrance_entries(directory):
+    """Extract all grouped INCI names from entries 327 to 371 of Regulation 2023/1545."""
+    current = None
+    for row in edition_tree(directory, '32023R1545').findall('.//{*}tr'):
+        tds = row.findall('{*}td')
+        cells = [' '.join(''.join(cell.itertext()).split()) for cell in tds]
+        if not cells:
+            continue
+        first = cells[0].lstrip('‘')
+        if len(cells) >= 7 and first.isdigit() and 327 <= int(first) <= 371:
+            current = int(first)
+            cell = tds[2]
+        elif current is not None and 3 <= len(cells) <= 4:
+            # Continuation rows inherit the entry number via HTML rowspan.
+            cell = tds[1] if len(cells) == 4 else tds[0]
+        else:
+            if len(cells) >= 7 and first.isdigit():
+                current = None
+            continue
+        paragraphs = cell.findall('.//{*}p')
+        blocks = ([' '.join(''.join(p.itertext()).split()) for p in paragraphs]
+                  if paragraphs else [' '.join(''.join(cell.itertext()).split())])
+        for block in blocks:
+            for name in (part.strip() for part in block.split(';') if part.strip()):
+                yield current, name
 
 
 def key(name):
@@ -122,8 +359,10 @@ def record(name, category, source, locator):
 
 
 def ingredients(directory):
-    glossary = {r[1]: int(r[0]) for r in rows(directory, '32025D1175')
-                if len(r) == 2 and r[0].isdigit()}
+    glossary = {}
+    for r in rows(directory, '32025D1175'):
+        if len(r) == 2 and r[0].isdigit():
+            glossary.setdefault(r[1].upper(), int(r[0]))
     inventory = {r[0]: r for r in rows(directory, '32006D0257') if len(r) == 8}
     records = {}
     aliases = dict(SHORTCUTS)
@@ -172,12 +411,12 @@ def ingredients(directory):
             continue
         add(name.title(), 'fragrance')
         annotate(records, key(name), 3, COSMETICS, f'III/{number}', 'fragrance allergen')
-    for row in rows(directory, '32023R1545'):
-        number = row[0].lstrip('‘') if row else ''
-        if len(row) >= 7 and number.isdigit() and 327 <= int(number) <= 371:
-            name = row[2].split(';')[0]
-            add(name, 'fragrance')
-            annotate(records, key(name), 3, '32023R1545', f'III/{number}', 'fragrance allergen')
+    for number, name in fragrance_entries(directory):
+        display = re.sub(r' oil$', ' Oil', name)
+        if display == 'Tetramethyl acetyloctahydronaphthalenes':
+            display = 'Tetramethyl Acetyloctahydronaphthalenes'
+        add(display, 'fragrance')
+        annotate(records, key(display), 3, '32023R1545', f'III/{number}', 'fragrance allergen')
     return records, aliases
 
 
@@ -244,7 +483,7 @@ def apply_flags(records):
 def build(directory):
     records, aliases = ingredients(directory)
     apply_flags(records)
-    return {'version': '2.1.0', 'last_updated': '2026-12-29', 'total_ingredients': len(records),
+    return {'version': '2.2.0', 'last_updated': '2026-12-31', 'total_ingredients': len(records),
             'ingredients': dict(sorted(records.items())), 'synonyms': dict(sorted(aliases.items())),
             'provenance': 'DATA.md'}
 

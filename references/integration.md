@@ -93,9 +93,9 @@ Report the band unchanged, explain the decisive factors and keep the ingredient 
 {
   "schema_version": "2.0.0",
   "database": {
-    "version": "2.1.0",
-    "last_updated": "2026-12-29",
-    "entry_count": 320
+    "version": "2.2.0",
+    "last_updated": "2026-12-31",
+    "entry_count": 1111
   },
   "distinct_inputs": 4,
   "coverage": {
@@ -123,7 +123,7 @@ SLS and Sodium Lauryl Sulfate resolve to one record. Both that record and Aqua a
 Every successful ingredient lookup contains exactly these nine top-level fields.
 
 - `schema_version` is the string `"2.0.0"`.
-- `database` contains `version` (`"2.1.0"`), `last_updated` (`"2026-12-29"`) and `entry_count` (320). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
+- `database` contains `version` (`"2.2.0"`), `last_updated` (`"2026-12-31"`) and `entry_count` (1111). The database, ingredient report and server have independent versions. Do not compare levels or rely on record keys across snapshots.
 - `distinct_inputs` is the number of distinct submitted names after trimming and lowercasing.
 - `coverage` contains the status and four counts defined below.
 - `screening` is the [screening summary](#screening-summary) for resolved records and ambiguous candidates.
@@ -132,7 +132,7 @@ Every successful ingredient lookup contains exactly these nine top-level fields.
 - `unknown` is an array of unrecognized name strings in input order.
 - `limitations` is an array of short strings describing interpretation limits.
 
-Duplicate detection retains the first original spelling, including surrounding spaces. For database key lookup, whitespace (including non-breaking spaces), hyphens and dashes (including the non-breaking hyphen), slashes and commas become underscores after duplicate detection. Distinct spellings and aliases can therefore resolve to one record. The checker does not guess, translate or split names.
+Duplicate detection retains the first original spelling, including surrounding spaces. For database lookup, runs of whitespace (including non-breaking spaces) collapse before exact INCI matching and explicit bilingual pair checks (`Aqua (Water)`, `Water (Aqua)`, `Parfum (Fragrance)`, `Fragrance (Parfum)`, `Dibutyl Phthalate (DBP)`, `Diethyl Phthalate (DEP)`). For key normalization, a single trailing period is stripped and whitespace, hyphens and dashes (including the non-breaking hyphen and Unicode minus), slashes and commas become underscores after duplicate detection. Distinct spellings and aliases can therefore resolve to one record. The checker does not guess, translate or split arbitrary names.
 
 Exact record names take precedence. `Lilial` and `Butylphenyl Methylpropional` resolve to the same key. Short codes, grouped mercury terms and generic fragrance declarations remain ambiguous even when a record uses that spelling. Display names can include chemical names and family terms, not just INCI names.
 
@@ -171,7 +171,7 @@ Each item in `matches` contains exactly six fields.
 - `original_names` is a nonempty array of distinct submitted names resolving to that key, in input order.
 - `inci_name` and `category` are strings from the record.
 - `screening_level` is the record’s unverified integer level from 0 to 4, or `null` when the record is recognised but unscreened.
-- `unverified_snapshot` contains exactly `as_of` (the string `"2026-12-29"`) and `concerns` (an array of strings). Empty `concerns` means unassessed, not proven absent. The snapshot omits jurisdiction and concentration fields; never infer them from a match.
+- `unverified_snapshot` contains exactly `as_of` (the string `"2026-12-31"`) and `concerns` (an array of strings). Empty `concerns` means unassessed, not proven absent. The snapshot omits jurisdiction and concentration fields; never infer them from a match.
 
 ### Ambiguity codes
 

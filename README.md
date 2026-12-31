@@ -55,7 +55,7 @@ Ask your agent to score both products for the same use:
 
 **Pick A for this routine.** The example assumes both oils otherwise fit your needs. If you don’t mind listed fragrance, both score **8–9/10**.
 
-The December 29, 2026 database matches 2 of 2 names for A and 2 of 3 for B. It recognizes Squalane and Tocopherol but hasn’t screened either. “Parfum” doesn’t identify the mixture. Its absence doesn’t prove A is fragrance-free.
+The December 31, 2026 database matches 2 of 2 names for A and 2 of 3 for B. It recognizes Squalane and Tocopherol but hasn’t screened either. “Parfum” doesn’t identify the mixture. Its absence doesn’t prove A is fragrance-free.
 
 ## Try it without installing
 
@@ -156,7 +156,7 @@ The installer stops if it finds an unmanaged folder, links, extra files or local
 
 INCI is the standard naming system for cosmetic ingredients. For example, “Aqua” on a label means water.
 
-The [database](assets/ingredients.json) covers 320 entries. Of these, 133 have a reference to check and 187 are unscreened. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
+The [database](assets/ingredients.json) covers 1,111 entries. Of these, 165 have a reference to check and 946 are unscreened. A match identifies a name. Unknown names and ambiguous labels stay separate. **No result proves a product is safe or compliant.**
 
 ## Use the calculator with an MCP server
 

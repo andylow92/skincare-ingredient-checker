@@ -159,7 +159,7 @@ class SkincareTests(unittest.TestCase):
 
     def test_no_resolved_record_has_no_matched_level(self):
         expected = {
-            ('Aqua (Water)', 'limonen'): {
+            ('Aqua (Filtered)', 'limonen'): {
                 'highest_level': None, 'unresolved_max_level': None,
                 'unscreened_matches': 0, 'driver_keys': [], 'level_counts': [0, 0, 0, 0, 0],
             },
@@ -177,12 +177,12 @@ class SkincareTests(unittest.TestCase):
                 self.assertEqual(self.cli({'ingredients': list(names)})['screening'], screening)
 
     def test_snapshot_and_partial_coverage(self):
-        result = self.cli({'ingredients': ['Aqua (Water)', 'Methylparaben', 'Tocopherol']})
+        result = self.cli({'ingredients': ['Aqua (Filtered)', 'Methylparaben', 'Tocopherol']})
         self.assert_coverage(result, 'partial', matched=2, unknown=1, unique=2)
         self.assertEqual(result['database'], {
-            'version': '2.1.0', 'last_updated': '2026-12-29', 'entry_count': 320,
+            'version': '2.2.0', 'last_updated': '2026-12-31', 'entry_count': 1111,
         })
-        self.assertEqual(result['unknown'], ['Aqua (Water)'])
+        self.assertEqual(result['unknown'], ['Aqua (Filtered)'])
         self.assertEqual([m['key'] for m in result['matches']], ['methylparaben', 'tocopherol'])
         match = result['matches'][0]
         self.assertEqual(set(match), {'original_names', 'key', 'inci_name', 'screening_level',
@@ -194,7 +194,7 @@ class SkincareTests(unittest.TestCase):
         snapshot = match['unverified_snapshot']
         self.assertEqual(set(snapshot), {'as_of', 'concerns'})
         self.assertIn('Check the intended use and concentration for this function.', snapshot['concerns'])
-        self.assertEqual(snapshot['as_of'], '2026-12-29')
+        self.assertEqual(snapshot['as_of'], '2026-12-31')
         self.assertTrue(result['limitations'])
 
     def test_recognised_unscreened_names_improve_coverage_only(self):
@@ -399,13 +399,131 @@ class SkincareTests(unittest.TestCase):
             self.assertEqual(reply['result']['structuredContent'], expected)
 
     def test_no_guessing_or_splitting(self):
-        names = ['Aqua (Water)', 'PEG-40 Hydrogenated Castor Oil Blend', 'Dibutyl Phthalate (DEP)',
-                 'Methylparaben/Retinol', 'limonen', 'Água', 'Methylparabens']
+        names = ['Aqua (Filtered)', 'PEG-40 Hydrogenated Castor Oil Blend', 'Dibutyl Phthalate (DEP)',
+                 'Methylparaben/Retinol', 'limonen', 'Água', 'Methylparabens', 'Aqua...']
         result = self.cli({'ingredients': names})
         self.assert_coverage(result, 'none', unknown=len(names))
         self.assertEqual(result['unknown'], names)
         self.assertEqual(result['matches'], [])
         self.assertEqual(list(self.work.iterdir()), [])
+
+    def test_normalization_and_bilingual_declarations(self):
+        water_names = [
+            'Aqua (Water)', 'Water (Aqua)', 'Aqua (Water) (Eau)', 'Aqua/Water',
+            'Water/Aqua', 'Aqua / Water / Eau', 'Purified Water', 'Aqua.',
+        ]
+        water = self.cli({'ingredients': water_names})
+        self.assert_coverage(water, 'complete', matched=len(water_names), unique=1)
+        self.assertEqual(water['matches'][0]['key'], 'aqua')
+
+        fragrance_names = [
+            'Parfum/Fragrance', 'Fragrance/Parfum', 'Parfum (Fragrance)',
+            'Fragrance (Parfum)', 'Parfum (Fragrance).', 'Parfum/Aroma',
+        ]
+        fragrant = self.cli({'ingredients': fragrance_names})
+        self.assert_coverage(fragrant, 'none', ambiguous=len(fragrance_names))
+        self.assertTrue(all(item['code'] == 'fragrance' for item in fragrant['ambiguous']))
+
+        punctuation_names = [
+            'Alcohol  Denat.', 'Alcohol\u00a0Denat.', 'Alcohol-Denat.',
+            '1,2\u2212Hexanediol', 'Benzophenone\u22123', 'Tocopherol.',
+            'Hydrogenated  Poly(C6-14 Olefin)',
+        ]
+        punct = self.cli({'ingredients': punctuation_names})
+        self.assert_coverage(punct, 'complete', matched=len(punctuation_names), unique=5)
+        self.assertEqual([m['key'] for m in punct['matches']], [
+            'alcohol_denat', '1_2_hexanediol', 'benzophenone_3',
+            'tocopherol', 'hydrogenated_poly_c6_14_olefin',
+        ])
+
+    def test_grouped_fragrance_amendment_and_family_shortcuts(self):
+        allergens = [
+            'Lavandula Angustifolia Oil', 'Citrus Aurantium Dulcis Peel Oil',
+            'Rosa Centifolia Flower Oil', 'Cananga Odorata Flower Oil',
+            'Cymbopogon Citratus Leaf Oil',
+        ]
+        report = self.cli({'ingredients': allergens})
+        self.assert_coverage(report, 'complete', matched=len(allergens), unique=len(allergens))
+        self.assertTrue(all(m['category'] == 'fragrance' and m['screening_level'] == 3
+                            for m in report['matches']))
+        self.assertEqual(report['screening']['highest_level'], 3)
+
+        families = ['Vitamin A', 'Vitamin C', 'Vitamin E', 'Lavender Oil', 'Rosehip Oil', 'Cica', 'Ceramides', 'PHA']
+        ambig = self.cli({'ingredients': families})
+        self.assert_coverage(ambig, 'none', ambiguous=len(families))
+        self.assertTrue(all(item['code'] == 'family' for item in ambig['ambiguous']))
+        self.assertEqual(ambig['screening']['unresolved_max_level'], 3)
+
+    def test_real_world_formulas_resolve_and_score(self):
+        formulas = {
+            'cerave_cream': [
+                'Aqua / Water / Eau', 'Glycerin', 'Cetearyl Alcohol', 'Caprylic/Capric Triglyceride',
+                'Cetyl Alcohol', 'Ceteareth-20', 'Petrolatum', 'Potassium Phosphate',
+                'Ceramide NP', 'Ceramide AP', 'Ceramide EOP', 'Carbomer', 'Dimethicone',
+                'Behentrimonium Methosulfate', 'Sodium Lauroyl Lactylate', 'Sodium Hyaluronate',
+                'Cholesterol', 'Phenoxyethanol', 'Disodium EDTA', 'Dipotassium Phosphate',
+                'Tocopherol', 'Phytosphingosine', 'Xanthan Gum', 'Polyglyceryl-3 Diisostearate',
+                'Ethylhexylglycerin.',
+            ],
+            'ordinary_niacinamide': [
+                'Aqua (Water)', 'Niacinamide', 'Pentylene Glycol', 'Zinc PCA', 'Dimethyl Isosorbide',
+                'Tamarindus Indica Seed Gum', 'Xanthan Gum', 'Isoceteth-20', 'Ethoxydiglycol',
+                'Phenoxyethanol', 'Chlorphenesin',
+            ],
+            'cetaphil_cleanser': [
+                'Water', 'Glycerin', 'Cetearyl Alcohol', 'Panthenol', 'Niacinamide',
+                'Pantolactone', 'Xanthan Gum', 'Sodium Cocoyl Isethionate', 'Sodium Benzoate',
+                'Citric Acid',
+            ],
+            'paulas_choice_bha': [
+                'Water (Aqua)', 'Methylpropanediol', 'Butylene Glycol', 'Salicylic Acid',
+                'Polysorbate 20', 'Camellia Oleifera Leaf Extract', 'Sodium Hydroxide',
+                'Tetrasodium EDTA',
+            ],
+            'neutrogena_hydro_boost': [
+                'Water', 'Glycerin', 'Dimethicone', 'Cetearyl Olivate', 'Sorbitan Olivate',
+                'Sodium Hyaluronate', 'Ethylhexylglycerin', 'Dimethicone Crosspolymer',
+                'Dimethiconol', 'Polyacrylamide', 'C13-14 Isoparaffin', 'Laureth-7',
+                'Carbomer', 'Sodium Hydroxide', 'Chlorphenesin', 'Phenoxyethanol',
+            ],
+            'lrp_toleriane': [
+                'Aqua', 'Glycerin', 'Dimethicone', 'Hydrogenated Polyisobutene', 'Niacinamide',
+                'Ammonium Polyacryloyldimethyl Taurate', 'Myristyl Myristate', 'Stearic Acid',
+                'Ceramide NP', 'Potassium Cetyl Phosphate', 'Isobutane', 'Glyceryl Stearate SE',
+                'Sodium Hydroxide', 'Myristic Acid', 'Palmitic Acid', 'Capryloyl Glycine',
+                'Caprylyl Glycol', 'Xanthan Gum', 'T-Butyl Alcohol', 'Tocopherol',
+            ],
+            'vanicream': [
+                'Purified Water', 'Petrolatum', 'Sorbitol', 'Cetearyl Alcohol', 'Propylene Glycol',
+                'Ceteareth-20', 'Simethicone', 'Glyceryl Stearate', 'PEG-30 Stearate',
+                'Sorbic Acid', 'BHT',
+            ],
+            'boj_relief_sun': [
+                'Water', 'Oryza Sativa Extract', 'Dibutyl Adipate', 'Propanediol',
+                'Diethylamino Hydroxybenzoyl Hexyl Benzoate', 'Polymethylsilsesquioxane',
+                'Ethylhexyl Triazone', 'Niacinamide', 'Methylene Bis-Benzotriazolyl Tetramethylbutylphenol',
+                'Coco-Caprylate/Caprate', 'Caprylyl Methicone', 'Diethylhexyl Butamido Triazone',
+                'Glycerin', 'Butylene Glycol', 'Oryza Sativa Germ Extract',
+                'Camellia Sinensis Leaf Extract', 'Lactobacillus/Pumpkin Ferment Extract',
+                'Bacillus/Soybean Ferment Extract', 'Saccharum Officinarum Extract',
+                'Macrocystis Pyrifera Extract', 'Cocos Nucifera Fruit Extract',
+                'Panax Ginseng Root Extract', 'Monascus/Rice Ferment', 'Pentylene Glycol',
+                'Behenyl Alcohol', 'Poly C10-30 Alkyl Acrylate', 'Polyglyceryl-3 Methylglucose Distearate',
+                'Decyl Glucoside', 'Tromethamine', 'Carbomer', 'Acrylates/C10-30 Alkyl Acrylate Crosspolymer',
+                '1,2-Hexanediol', 'Sodium Stearoyl Glutamate', 'Polyacrylate Crosspolymer-6',
+                'Adenosine', 'Xanthan Gum', 'Tocopherol', 'Lactobacillus/Rice Ferment',
+                'Aspergillus Ferment', 'Saccharomyces/Rice Ferment Filtrate',
+            ],
+        }
+        for name, ingredients in formulas.items():
+            with self.subTest(formula=name):
+                report = self.cli({'ingredients': ingredients})
+                self.assertEqual(report['coverage']['status'], 'complete')
+                self.assertEqual(report['unknown'], [])
+                self.assertEqual(report['ambiguous'], [])
+                fit = self.cli(fit_request(ingredients=ingredients), 'score')
+                self.assertEqual(fit['band'], [8, 9])
+                self.assertEqual(fit['verdict'], 'Likely fine')
 
     def test_duplicates_aliases_and_first_resolved_order(self):
         names = [' SLS ', 'Tocopherol', 'sls', 'Sodium Lauryl Sulfate', 'Retinol',
@@ -536,9 +654,9 @@ class SkincareTests(unittest.TestCase):
 
         original = json.loads(ASSET.read_bytes())
         self.assertEqual(load_fixture(original)[0], original['ingredients'])
-        self.assertEqual(len(original['ingredients']), 320)
+        self.assertEqual(len(original['ingredients']), 1111)
         self.assertEqual(sum(1 for record in original['ingredients'].values()
-                             if record['screening_level'] is None), 187)
+                             if record['screening_level'] is None), 946)
         for record in original['ingredients'].values():
             self.assertTrue({'eu_status', 'us_status', 'max_concentration'}.isdisjoint(record))
         with self.assertRaisesRegex(ValueError, 'total_ingredients'):
