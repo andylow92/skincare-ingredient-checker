@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Callable, NamedTuple
 
 DATABASE = Path(__file__).resolve().parents[1] / 'assets' / 'ingredients.json'
-SHA256 = 'be5430f140dde3307a3a036e4359673468e72b0db3882e725e6aa0917abac491'
+SHA256 = '30b7adbf07a0877891306b7643a93ddd267b1b6a3cd1d4131823926239df7d02'
 APP_VERSION = '2.2.0'
 # The ingredient report and its pinned snapshot are versioned separately.
-VERSION = '2.1.0'
-DB_VERSION = '2.2.0'
+VERSION = '2.2.0'
+DB_VERSION = '2.3.0'
 AS_OF = '2026-12-31'
 MAX_BYTES = 512 * 1024
 DB_MAX_BYTES = 4 * 1024 * 1024
@@ -27,6 +27,7 @@ SHORT_NAMES = {
     'cmit', 'pg', 'bg', 'ppd', 'dep', 'dbp', 'bac', 'bkc', 'omc', 'eph',
 }
 INEXACT = {'mercury', 'mercury_compounds', 'mercury_and_its_compounds'}
+RELATIONS = ('alternate_name', 'colorant_name')
 PAIRED_LABELS = {
     'dibutyl phthalate (dbp)': 'dibutyl_phthalate',
     'diethyl phthalate (dep)': 'diethyl_phthalate',
@@ -157,16 +158,23 @@ def ambiguity(key, target):
     return None
 
 
-def evidence(key, originals, record):
+def evidence(key, originals, record, records):
     return {
         'key': key,
         'original_names': originals,
         'inci_name': record['inci_name'],
         'category': record['category'],
+        'inventory_functions': record['inventory_functions'],
         'screening_level': record['screening_level'],
         'screening_reference': record.get('screening_reference'),
         'source_url': record['source_url'],
         'source_entry': record['source_entry'],
+        # Related records keep their own levels; a level never transfers between records.
+        'related': [
+            {'key': link['key'], 'inci_name': records[link['key']]['inci_name'],
+             'relation': link['relation'], 'screening_level': records[link['key']]['screening_level']}
+            for link in record['related']
+        ],
         'unverified_snapshot': {
             'as_of': AS_OF,
             'concerns': record['concerns'],
@@ -241,7 +249,7 @@ def analyze(names, records, synonyms, exact):
     status = 'none'
     if matched:
         status = 'complete' if matched == len(names) else 'partial'
-    matches = [evidence(key, originals, records[key]) for key, originals in grouped.items()]
+    matches = [evidence(key, originals, records[key], records) for key, originals in grouped.items()]
     return {
         'schema_version': VERSION,
         'database': {'version': DB_VERSION, 'last_updated': AS_OF, 'entry_count': len(records)},
@@ -299,8 +307,28 @@ def load_database():
         concerns = record.get('concerns')
         if not isinstance(concerns, list) or not all(isinstance(item, str) for item in concerns):
             raise ValueError(f'invalid concerns: {key!r}')
+        functions = record.get('inventory_functions')
+        if (not isinstance(functions, list) or len(set(functions)) != len(functions)
+                or not all(isinstance(item, str) and KEY_PATTERN.fullmatch(item) for item in functions)):
+            raise ValueError(f'invalid inventory_functions: {key!r}')
+        if not isinstance(record.get('related'), list):
+            raise ValueError(f'invalid related: {key!r}')
+    validate_related(records)
     exact = validate_links(records, synonyms)
     return records, synonyms, exact
+
+
+def validate_related(records):
+    for key, record in records.items():
+        targets = set()
+        for link in record['related']:
+            if (not isinstance(link, dict) or link.keys() != {'key', 'relation'}
+                    or not isinstance(link['key'], str) or link['key'] == key or link['key'] not in records
+                    or link['relation'] not in RELATIONS or link['key'] in targets):
+                raise ValueError(f'invalid related record: {key!r}')
+            targets.add(link['key'])
+            if {'key': key, 'relation': link['relation']} not in records[link['key']]['related']:
+                raise ValueError(f'related records must be symmetric: {key!r}')
 
 
 def valid_text(value, max_chars=MAX_CHARS):
@@ -740,10 +768,25 @@ REPORT_SCHEMA = {
                     },
                     'inci_name': {'type': 'string'},
                     'category': {'type': 'string'},
+                    'inventory_functions': {'type': 'array', 'items': {'type': 'string'}, 'uniqueItems': True},
                     'screening_level': LEVEL_SCHEMA,
                     'screening_reference': {'type': ['string', 'null']},
                     'source_url': {'type': 'string'},
                     'source_entry': {'type': ['integer', 'string']},
+                    'related': {
+                        'type': 'array',
+                        'items': {
+                            'type': 'object',
+                            'properties': {
+                                'key': {'type': 'string'},
+                                'inci_name': {'type': 'string'},
+                                'relation': {'type': 'string', 'enum': list(RELATIONS)},
+                                'screening_level': LEVEL_SCHEMA,
+                            },
+                            'required': ['key', 'inci_name', 'relation', 'screening_level'],
+                            'additionalProperties': False,
+                        },
+                    },
                     'unverified_snapshot': {
                         'type': 'object',
                         'properties': {
@@ -754,9 +797,9 @@ REPORT_SCHEMA = {
                         'additionalProperties': False,
                     },
                 },
-                'required': ['key', 'original_names', 'inci_name', 'category',
+                'required': ['key', 'original_names', 'inci_name', 'category', 'inventory_functions',
                              'screening_level', 'screening_reference', 'source_url',
-                             'source_entry', 'unverified_snapshot'],
+                             'source_entry', 'related', 'unverified_snapshot'],
                 'additionalProperties': False,
             },
         },
@@ -1078,6 +1121,11 @@ def _md_escape(text):
     return str(text).replace('|', '\\|')
 
 
+def _related_parts(match):
+    return [f"{link['inci_name']} ({link['relation'].replace('_', ' ')}, {_format_level(link['screening_level'])})"
+            for link in match.get('related', ())]
+
+
 def format_report_text(report, markdown=False):
     db = report['database']
     cov = report['coverage']
@@ -1116,15 +1164,19 @@ def format_report_text(report, markdown=False):
         for match in sorted(flagged, key=lambda m: (-m['screening_level'], m['inci_name'])):
             concerns = '; '.join(match['unverified_snapshot']['concerns']) or 'no snapshot notes'
             ref = match.get('screening_reference')
+            related = _related_parts(match)
+            related_note = f" Related: {'; '.join(related)}." if related else ''
             if markdown:
                 ref_part = f', ref `{ref}`' if ref else ''
                 lines.append(
-                    f"- **{match['inci_name']}** (`{match['category']}`, level {match['screening_level']}{ref_part}): {concerns}"
+                    f"- **{match['inci_name']}** (`{match['category']}`, level {match['screening_level']}{ref_part}): "
+                    f"{concerns}{related_note}"
                 )
             else:
                 ref_part = f', ref: {ref}' if ref else ''
                 lines.append(
-                    f"  - {match['inci_name']} [{match['category']}, level {match['screening_level']}{ref_part}]: {concerns}"
+                    f"  - {match['inci_name']} [{match['category']}, level {match['screening_level']}{ref_part}]: "
+                    f"{concerns}{related_note}"
                 )
 
     if unscreened:
@@ -1132,7 +1184,13 @@ def format_report_text(report, markdown=False):
         header = ('#### Recognized, unscreened matches (not level 0 or safe)'
                   if markdown else 'Recognized, unscreened matches (not level 0 or safe):')
         lines.append(header)
-        names = ', '.join(f"{m['inci_name']} ({m['category']})" for m in unscreened)
+
+        def label(match):
+            related = _related_parts(match)
+            extra = f"; related: {'; '.join(related)}" if related else ''
+            return f"{match['inci_name']} ({match['category']}{extra})"
+
+        names = ', '.join(label(m) for m in unscreened)
         lines.append(f'- {names}' if markdown else f'  {names}')
 
     if report['ambiguous']:

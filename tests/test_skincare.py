@@ -12,6 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'scripts' / 'skincare.py'
 ASSET = ROOT / 'assets' / 'ingredients.json'
+MATCH_FIELDS = {
+    'key', 'original_names', 'inci_name', 'category', 'inventory_functions', 'screening_level',
+    'screening_reference', 'source_url', 'source_entry', 'related', 'unverified_snapshot',
+}
 
 
 def encoded(value):
@@ -83,7 +87,7 @@ class SkincareTests(unittest.TestCase):
             'schema_version', 'database', 'distinct_inputs', 'coverage', 'screening',
             'matches', 'ambiguous', 'unknown', 'limitations',
         })
-        self.assertEqual(result['schema_version'], '2.1.0')
+        self.assertEqual(result['schema_version'], '2.2.0')
         self.assertEqual(len(result['matches']), unique)
         self.assertEqual(len(result['unknown']), unknown)
         self.assertEqual(len(result['ambiguous']), ambiguous)
@@ -92,10 +96,14 @@ class SkincareTests(unittest.TestCase):
             'driver_keys', 'level_counts',
         })
         for match in result['matches']:
-            self.assertEqual(set(match), {
-                'key', 'original_names', 'inci_name', 'category', 'screening_level',
-                'screening_reference', 'source_url', 'source_entry', 'unverified_snapshot',
-            })
+            self.assertEqual(set(match), MATCH_FIELDS)
+            self.assertTrue(match['category'])
+            self.assertIsInstance(match['inventory_functions'], list)
+            self.assertTrue(all(isinstance(item, str) and item for item in match['inventory_functions']))
+            for link in match['related']:
+                self.assertEqual(set(link), {'key', 'inci_name', 'relation', 'screening_level'})
+                self.assertIn(link['relation'], ('alternate_name', 'colorant_name'))
+                self.assertNotEqual(link['key'], match['key'])
             self.assertTrue(match['screening_level'] is None
                             or isinstance(match['screening_level'], int))
             self.assertIsInstance(match['source_url'], str)
@@ -191,17 +199,17 @@ class SkincareTests(unittest.TestCase):
         result = self.cli({'ingredients': ['Aqua (Filtered)', 'Methylparaben', 'Tocopherol']})
         self.assert_coverage(result, 'partial', matched=2, unknown=1, unique=2)
         self.assertEqual(result['database'], {
-            'version': '2.2.0', 'last_updated': '2026-12-31', 'entry_count': 1111,
+            'version': '2.3.0', 'last_updated': '2026-12-31', 'entry_count': 1112,
         })
         self.assertEqual(result['unknown'], ['Aqua (Filtered)'])
         self.assertEqual([m['key'] for m in result['matches']], ['methylparaben', 'tocopherol'])
         match = result['matches'][0]
-        self.assertEqual(set(match), {'original_names', 'key', 'inci_name', 'screening_level',
-                                      'screening_reference', 'source_url', 'source_entry',
-                                      'category', 'unverified_snapshot'})
+        self.assertEqual(set(match), MATCH_FIELDS)
         self.assertEqual(match['original_names'], ['Methylparaben'])
         self.assertEqual(match['inci_name'], 'Methylparaben')
         self.assertEqual(match['category'], 'preservative')
+        self.assertEqual(match['inventory_functions'], ['preservative'])
+        self.assertEqual(match['related'], [])
         self.assertEqual(match['screening_level'], 1)
         self.assertEqual(match['screening_reference'], '32014R1004 V/12')
         self.assertEqual(match['source_url'],
@@ -671,9 +679,9 @@ class SkincareTests(unittest.TestCase):
 
         original = json.loads(ASSET.read_bytes())
         self.assertEqual(load_fixture(original)[0], original['ingredients'])
-        self.assertEqual(len(original['ingredients']), 1111)
+        self.assertEqual(len(original['ingredients']), 1112)
         self.assertEqual(sum(1 for record in original['ingredients'].values()
-                             if record['screening_level'] is None), 946)
+                             if record['screening_level'] is None), 914)
         for record in original['ingredients'].values():
             self.assertTrue({'eu_status', 'us_status', 'max_concentration'}.isdisjoint(record))
         with self.assertRaisesRegex(ValueError, 'total_ingredients'):
@@ -702,11 +710,109 @@ class SkincareTests(unittest.TestCase):
         changed['ingredients']['mercury_and_its_compounds']['inci_name'] = 'Retinol'
         with self.assertRaisesRegex(ValueError, 'duplicate exact INCI name'):
             load_fixture(changed)
-        for field in ('source_url', 'source_entry', 'license', 'screening_reference'):
+        for field in ('source_url', 'source_entry', 'license', 'screening_reference',
+                      'inventory_functions', 'related'):
             changed = json.loads(ASSET.read_bytes())
             del changed['ingredients']['retinol'][field]
             with self.subTest(field=field), self.assertRaises(ValueError):
                 load_fixture(changed)
+        for functions in ('emollient', [''], ['Emollient'], ['emollient', 'emollient'], [3]):
+            changed = json.loads(ASSET.read_bytes())
+            changed['ingredients']['retinol']['inventory_functions'] = functions
+            with self.subTest(functions=functions), self.assertRaisesRegex(ValueError, 'inventory_functions'):
+                load_fixture(changed)
+        bad_links = (
+            [{'key': 'retinol', 'relation': 'alternate_name'}],
+            [{'key': 'missing', 'relation': 'alternate_name'}],
+            [{'key': 'aqua', 'relation': 'same_thing'}],
+            [{'key': ['aqua'], 'relation': 'alternate_name'}],
+            [{'key': 'aqua', 'relation': 'alternate_name', 'note': 'x'}],
+            [{'key': 'aqua', 'relation': 'alternate_name'}],
+        )
+        for links in bad_links:
+            changed = json.loads(ASSET.read_bytes())
+            changed['ingredients']['retinol']['related'] = links
+            with self.subTest(links=links), self.assertRaisesRegex(ValueError, 'related'):
+                load_fixture(changed)
+        mismatched = json.loads(ASSET.read_bytes())
+        mismatched['ingredients']['ci_77891']['related'] = [{'key': 'titanium_dioxide', 'relation': 'alternate_name'}]
+        with self.assertRaisesRegex(ValueError, 'symmetric'):
+            load_fixture(mismatched)
+
+    def test_categories_functions_related_records_and_new_review_prompts(self):
+        records = runpy.run_path(str(SCRIPT))['load_database']()[0]
+        expected_categories = {
+            'panthenol': 'skin_conditioning', 'zinc_oxide': 'uv_filter', 'titanium_dioxide': 'uv_filter',
+            'parfum': 'fragrance', 'salicylic_acid': 'exfoliant', 'glycolic_acid': 'exfoliant',
+            'ceramide_np': 'barrier_lipid', 'ceramide_3': 'barrier_lipid', 'alcohol_denat': 'solvent',
+            'propanediol': 'solvent', '1_2_hexanediol': 'solvent', 'retinal': 'retinoid', 'retinol': 'retinoid',
+            'alpha_arbutin': 'skin_brightening', 'bis_ethylhexyloxyphenol_methoxyphenyl_triazine': 'uv_filter',
+            'diethylamino_hydroxybenzoyl_hexyl_benzoate': 'uv_filter', 'disodium_edta': 'chelating',
+            'citric_acid': 'buffering', 'ascorbic_acid': 'antioxidant', 'stearic_acid': 'emulsifying',
+            'silica': 'absorbent', 'melaleuca_alternifolia_leaf_oil': 'essential_oil',
+            'camellia_sinensis_leaf_extract': 'botanical_extract', 'palmitoyl_tripeptide_1': 'peptide',
+            'beeswax': 'emollient', 'cera_alba': 'emollient',
+            # Declared fragrance allergens keep the fragrance category.
+            'lavandula_angustifolia_oil': 'fragrance', 'limonene': 'fragrance',
+        }
+        for key, category in expected_categories.items():
+            with self.subTest(key=key):
+                self.assertEqual(records[key]['category'], category)
+        self.assertLess(sum(1 for r in records.values() if r['category'] == 'unclassified'), 20)
+        self.assertEqual(records['zinc_oxide']['inventory_functions'], ['bulking', 'uv_absorber', 'skin_protecting'])
+        self.assertEqual(records['panthenol']['inventory_functions'],
+                         ['antistatic', 'hair_conditioning', 'skin_conditioning'])
+        self.assertEqual(records['salicylic_acid']['inventory_functions'], ['preservative', 'keratolytic'])
+        self.assertEqual(records['ceramide_np']['inventory_functions'], [])
+
+        pairs = {('beeswax', 'cera_alba', 'alternate_name'), ('cera_microcristallina', 'microcrystalline_wax', 'alternate_name'),
+                 ('ceramide_1', 'ceramide_eop', 'alternate_name'), ('ceramide_3', 'ceramide_np', 'alternate_name'),
+                 ('ceramide_6_ii', 'ceramide_ap', 'alternate_name'), ('ci_77891', 'titanium_dioxide', 'colorant_name'),
+                 ('ci_77947', 'zinc_oxide', 'colorant_name')}
+        found = {tuple(sorted((key, link['key']))) + (link['relation'],)
+                 for key, record in records.items() for link in record['related']}
+        self.assertEqual(found, {tuple(sorted(p[:2])) + (p[2],) for p in pairs})
+
+        prompts = {
+            'titanium_dioxide': (2, '32021R0850 VI/27'), 'ci_77891': (2, '32021R0850 IV/143'),
+            'zinc_oxide': (2, '32016R0621 VI/30'), 'tris_biphenyl_triazine': (2, '32014R0866 VI/29'),
+            'methylene_bis_benzotriazolyl_tetramethylbutylphenol': (1, '32018R0885 VI/23'),
+            'methoxypropylamino_cyclohexenylidene_ethoxyethylcyanoacetate': (2, '32020R1684 VI/32'),
+            'terephthalylidene_dicamphor_sulfonic_acid': (1, '32009R1223 VI/7'),
+            'iodopropynyl_butylcarbamate': (2, '32009R1223 V/56'),
+            'polyaminopropyl_biguanide': (2, '32019R0831 V/28'), 'climbazole': (2, '32019R0698 V/32'),
+            'sodium_hydroxymethylglycinate': (2, '32021R1902 V/51'), 'sodium_metabisulfite': (1, '32009R1223 V/9'),
+            'cetrimonium_chloride': (2, '32014R0866 III/265'), 'behentrimonium_chloride': (2, '32014R0866 III/266'),
+            'cetrimonium_bromide': (1, '32014R0866 V/44'), 'zinc_gluconate': (2, '32021R1902 III/24'),
+            'zinc_pyrithione': (4, '32021R1902 II/1670'), '4_methylbenzylidene_camphor': (4, '32024R0996 II/1730'),
+        }
+        for key, (level, reference) in prompts.items():
+            with self.subTest(key=key):
+                self.assertEqual((records[key]['screening_level'], records[key]['screening_reference']),
+                                 (level, reference))
+        # Grouped entries flag only the names they list; other members stay unscreened.
+        for key in ('zinc_pca', 'zinc_sulfate', 'tetrasodium_etidronate', 'ci_77947'):
+            self.assertIsNone(records[key]['screening_level'])
+
+        report = self.cli({'ingredients': ['Titanium Dioxide', 'CI 77947', 'Beeswax']})
+        self.assert_coverage(report, 'complete', matched=3, unique=3)
+        by_key = {m['key']: m for m in report['matches']}
+        self.assertEqual(by_key['titanium_dioxide']['related'], [
+            {'key': 'ci_77891', 'inci_name': 'CI 77891', 'relation': 'colorant_name', 'screening_level': 2},
+        ])
+        self.assertEqual(by_key['ci_77947']['related'], [
+            {'key': 'zinc_oxide', 'inci_name': 'Zinc Oxide', 'relation': 'colorant_name', 'screening_level': 2},
+        ])
+        self.assertIsNone(by_key['ci_77947']['screening_level'])
+        self.assertEqual(by_key['beeswax']['related'][0]['inci_name'], 'Cera Alba')
+        self.assertEqual(by_key['titanium_dioxide']['inventory_functions'], ['opacifying', 'uv_absorber'])
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw('check', '--text', 'Titanium Dioxide, CI 77947, Beeswax', '--format', fmt)
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('CI 77891 (colorant name, level 2)', out)
+            self.assertIn('Zinc Oxide (colorant name, level 2)', out)
+            self.assertIn('Cera Alba (alternate name, unscreened)', out)
 
     def test_every_record_inci_name_and_alias_spelling_resolves(self):
         module = runpy.run_path(str(SCRIPT))
@@ -995,7 +1101,7 @@ class SkincareTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0)
             self.assertEqual(proc.stderr, b'')
             self.assertIn('Skincare Agent 2.2.0', proc.stdout.decode('utf-8'))
-            self.assertIn('database 2.2.0', proc.stdout.decode('utf-8'))
+            self.assertIn('database 2.3.0', proc.stdout.decode('utf-8'))
         for subcmd in ('check', 'score', 'compare', 'demo', 'mcp'):
             with self.subTest(subcmd=subcmd):
                 proc = self.run_raw(subcmd, '--help')
@@ -1059,7 +1165,7 @@ class SkincareTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(proc.stderr, b'')
         raw_out = proc.stdout.decode('utf-8')
-        self.assertIn('\n  "schema_version": "2.1.0"', raw_out)
+        self.assertIn('\n  "schema_version": "2.2.0"', raw_out)
         self.assertEqual(json.loads(raw_out), self.cli({'ingredients': ['Aqua', 'Retinol']}))
 
         for fmt in ('text', 'markdown'):

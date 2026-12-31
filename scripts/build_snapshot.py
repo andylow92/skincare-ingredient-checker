@@ -225,7 +225,7 @@ Undecylenoyl Phenylalanine|Urea|Vaccinium Myrtillus Fruit Extract|Valine|Vetiver
 Vinyl Dimethicone|Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer|Vitis Vinifera Fruit Water
 Vitis Vinifera Seed Extract|Vitis Vinifera Seed Oil|VP/Eicosene Copolymer|VP/Hexadecene Copolymer
 VP/VA Copolymer|Xanthan Gum|Xylitol|Zea Mays Oil|Zea Mays Starch|Zinc Gluconate|Zinc Oxide|Zinc PCA
-Zinc Sulfate|Zingiber Officinale Root Extract|Zingiber Officinale Root Oil
+Zinc Pyrithione|Zinc Sulfate|Zingiber Officinale Root Extract|Zingiber Officinale Root Oil
 '''
 # Additional label spellings and query shortcuts. Lists are candidates, never synonyms.
 SHORTCUTS = {
@@ -307,6 +307,171 @@ SHORTCUTS = {
                   'magnesium_ascorbyl_phosphate', 'sodium_ascorbyl_phosphate', 'tetrahexyldecyl_ascorbate'],
     'vitamin_e': ['tocopherol', 'tocopheryl_acetate'],
 }
+# Pick the most informative 2006 role for the simplified category. Generic technical roles come last.
+PREFERRED_ROLES = (
+    'uv_filter', 'preservative', 'surfactant', 'humectant', 'emollient', 'moisturising', 'antioxidant',
+    'soothing', 'skin_protecting', 'keratolytic', 'oxidising', 'reducing', 'emulsifying', 'solvent',
+    'absorbent', 'cleansing', 'skin_conditioning', 'smoothing', 'buffering', 'chelating',
+    'viscosity_controlling', 'emulsion_stabilising', 'film_forming', 'binding', 'cosmetic_colorant',
+    'opacifying',
+)
+GENERIC_ROLES = {
+    'antistatic', 'hair_conditioning', 'bulking', 'masking', 'denaturant', 'deodorant', 'antifoaming',
+    'refatting', 'tonic', 'perfuming', 'plasticiser', 'anticaking', 'oral_care', 'hair_fixing', 'hair_dyeing',
+}
+# Project-curated simplified categories for modern ingredients and misleading legacy roles.
+# UV filters are limited to names cited in Annex VI; inventory_functions keep the 2006 roles.
+CURATED_CATEGORIES = {
+    'uv_filter': '''
+4-Methylbenzylidene Camphor|Benzophenone-3|Benzophenone-4|Benzophenone-5
+Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine|Butyl Methoxydibenzoylmethane
+Diethylamino Hydroxybenzoyl Hexyl Benzoate|Diethylhexyl Butamido Triazone
+Disodium Phenyl Dibenzimidazole Tetrasulfonate|Drometrizole Trisiloxane|Ethylhexyl Dimethyl PABA
+Ethylhexyl Methoxycinnamate|Ethylhexyl Salicylate|Ethylhexyl Triazone|Homosalate|Isoamyl p-Methoxycinnamate
+Methoxypropylamino Cyclohexenylidene Ethoxyethylcyanoacetate|Methylene Bis-Benzotriazolyl Tetramethylbutylphenol
+Octocrylene|Phenylbenzimidazole Sulfonic Acid|Polysilicone-15|Terephthalylidene Dicamphor Sulfonic Acid
+Titanium Dioxide|Tris-Biphenyl Triazine|Zinc Oxide
+''',
+    'exfoliant': '''
+Betaine Salicylate|Capryloyl Salicylic Acid|Gluconolactone|Glycolic Acid|Lactic Acid|Lactobionic Acid
+Mandelic Acid|Pyruvic Acid|Salicylic Acid
+''',
+    'retinoid': '''
+Hydroxypinacolone Retinoate|Retinal|Retinol|Retinyl Acetate|Retinyl Linoleate|Retinyl Palmitate
+Retinyl Propionate|Retinyl Retinoate
+''',
+    'barrier_lipid': '''
+Ceramide 1|Ceramide 3|Ceramide 6 II|Ceramide AP|Ceramide AS|Ceramide EOP|Ceramide EOS|Ceramide NG
+Ceramide NP|Ceramide NS|Hydroxypalmitoyl Sphinganine|Hydroxypropyl Bispalmitamide MEA|Phytosphingosine
+Sphingolipids
+''',
+    'skin_brightening': '''
+4-Butylresorcinol|Alpha-Arbutin|Arbutin|Glabridin|Hexylresorcinol|Isobutylamido Thiazolyl Resorcinol
+Kojic Acid|Kojic Dipalmitate|Phenylethyl Resorcinol|Tranexamic Acid|Undecylenoyl Phenylalanine
+''',
+    'antioxidant': '''
+3-O-Ethyl Ascorbic Acid|Ascorbyl Glucoside|Ascorbyl Tetraisopalmitate|Astaxanthin|Bakuchiol|Carnosine
+Epigallocatechin Gallate|Ergothioneine|Hydroxyacetophenone|Lycopene
+Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate|Phloretin|Resveratrol
+Rosmarinus Officinalis Leaf Extract|Sodium Ascorbyl Phosphate|Thioctic Acid|Tocotrienols
+''',
+    'peptide': '''
+Acetyl Hexapeptide-8|Acetyl Octapeptide-3|Acetyl Tetrapeptide-15|Copper Tripeptide-1
+Dipeptide Diaminobutyroyl Benzylamide Diacetate|Hexapeptide-9|Oligopeptide-1|Palmitoyl Hexapeptide-12
+Palmitoyl Pentapeptide-4|Palmitoyl Tetrapeptide-7|Palmitoyl Tripeptide-1|Palmitoyl Tripeptide-38
+Palmitoyl Tripeptide-5|sh-Oligopeptide-1|Tetrapeptide-21|Tripeptide-1
+''',
+    'humectant': '''
+Betaine|Fructooligosaccharides|Honey Extract|Hydrolyzed Hyaluronic Acid|Hydrolyzed Sodium Hyaluronate
+Hydroxyethyl Urea|Hydroxypropyltrimonium Hyaluronate|Pantolactone|Polyglutamic Acid|Polyglycerin-6
+Polyquaternium-51|Sodium Acetylated Hyaluronate|Tremella Fuciformis Sporocarp Extract
+''',
+    'skin_conditioning': '''
+Alanine|Arginine|Asiaticoside|Asparagine|Aspartic Acid|Azelaic Acid|Beta-Glucan|Biosaccharide Gum-4
+Creatine|Ectoin|Madecassic Acid|Madecassoside|Phenylalanine|Potassium Azeloyl Diglycinate|Propolis Extract
+Snail Secretion Filtrate|Sodium Guaiazulene Sulfonate|Tryptophan
+''',
+    'solvent': '1,2-Hexanediol|Alcohol Denat.|Pentylene Glycol|Propanediol|SD Alcohol 40-B',
+    'emulsifying': '''
+Arachidyl Glucoside|C12-20 Alkyl Glucoside|C14-22 Alcohols|C20-22 Alcohols|C20-22 Alkyl Phosphate
+Cetearyl Olivate|Cetyl PEG/PPG-10/1 Dimethicone|Lauryl PEG-10 Tris(Trimethylsiloxy)silylethyl Dimethicone
+Lauryl PEG-9 Polydimethylsiloxyethyl Dimethicone|PEG-10 Dimethicone|PEG-12 Dimethicone
+PEG-20 Glyceryl Triisostearate|PEG-7 Trimethylolpropane Coconut Ether|PEG-9 Polydimethylsiloxyethyl Dimethicone
+PEG/PPG-18/18 Dimethicone|Polyglyceryl-10 Caprylate/Caprate|Polyglyceryl-6 Caprylate
+''',
+    'surfactant': '''
+Lauryl Glucoside|Potassium Cocoyl Glycinate|Potassium Olivoyl Hydrolyzed Oat Protein
+Sodium Babassuamphoacetate|Sodium Cocoyl Alaninate|Sodium Cocoyl Apple Amino Acids|Sodium Cocoyl Glycinate
+Sodium Lauroyl Methyl Isethionate|Sodium Olivoyl Glutamate
+''',
+    'viscosity_controlling': '''
+Acacia Senegal Gum|Acrylates/Beheneth-25 Methacrylate Copolymer|Acrylates/Palmeth-25 Acrylate Copolymer
+Ammonium Acryloyldimethyltaurate/VP Copolymer|Ammonium Polyacryloyldimethyl Taurate
+C30-45 Alkyl Cetearyl Dimethicone Crosspolymer|Caesalpinia Spinosa Gum|Cyamopsis Tetragonoloba Gum
+Dehydroxanthan Gum|Dimethicone Crosspolymer|Dimethicone/Bis-Isobutyl PPG-20 Crosspolymer
+Dimethicone/PEG-10/15 Crosspolymer|Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer
+Microcrystalline Wax|Polyacrylate Crosspolymer-6|Polyacrylate-13
+Sodium Acrylate/Sodium Acryloyldimethyl Taurate Copolymer|Sodium Polyacryloyldimethyl Taurate
+Tamarindus Indica Seed Gum
+''',
+    'film_forming': 'Poly C10-30 Alkyl Acrylate|Pullulan|VP/Eicosene Copolymer|VP/Hexadecene Copolymer|VP/VA Copolymer',
+    'absorbent': '''
+Avena Sativa Kernel Flour|Calcium Aluminum Borosilicate|Calcium Sodium Borosilicate|Charcoal Powder|Perlite
+Tapioca Starch|Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer
+''',
+    'chelating': 'Caprylhydroxamic Acid|Tetrasodium Glutamate Diacetate|Trisodium Ethylenediamine Disuccinate',
+    'antimicrobial': 'Silver Citrate|Sodium Anisate',
+    'binding': 'Triethoxycaprylylsilane',
+    'emollient': '''
+Adansonia Digitata Seed Oil|Argania Spinosa Kernel Oil|Astrocaryum Murumuru Seed Butter|Beeswax
+Bertholletia Excelsa Seed Oil|Bis-PEG-18 Methyl Ether Dimethyl Silane|Brassica Campestris Seed Oil
+C13-14 Alkane|C13-15 Alkane|C15-19 Alkane|Calophyllum Inophyllum Seed Oil|Camellia Japonica Seed Oil
+Camellia Oleifera Seed Oil|Cannabis Sativa Seed Oil|Caprylyl Caprylate/Caprate|Caprylyl Methicone
+Carthamus Tinctorius Seed Oil|Coco-Caprylate|Copernicia Cerifera Cera|Corylus Avellana Seed Oil
+Crambe Abyssinica Seed Oil|Dicaprylyl Carbonate|Diphenylsiloxy Phenyl Trimethicone|Disiloxane|Dodecane
+Euphorbia Cerifera Cera|Garcinia Indica Seed Butter|Glyceryl Undecylenate|Glycine Max Oil
+Gossypium Herbaceum Seed Oil|Helianthus Annuus Seed Cera|Heptyl Undecylenate|Hippophae Rhamnoides Fruit Oil
+Hydrogenated Poly(C6-14 Olefin)|Hydrogenated Shea Butter|Hydrogenated Sweet Almond Oil|Juglans Regia Seed Oil
+Linum Usitatissimum Seed Oil|Macadamia Integrifolia Seed Oil|Mangifera Indica Seed Butter|Methyl Trimethicone
+Moringa Oleifera Seed Oil|Neopentyl Glycol Diheptanoate|Nigella Sativa Seed Oil|Olea Europaea Fruit Oil
+Orbignya Oleifera Seed Oil|Oryza Sativa Bran Cera|Passiflora Edulis Seed Oil|Phytosterols
+Phytosteryl/Octyldodecyl Lauroyl Glutamate|Plukenetia Volubilis Seed Oil|Propylheptyl Caprylate
+Punica Granatum Seed Oil|Ribes Nigrum Seed Oil|Ricinus Communis Seed Oil|Rosa Rubiginosa Seed Oil
+Rubus Idaeus Seed Oil|Sclerocarya Birrea Seed Oil|Sesamum Indicum Seed Oil|Shea Butter Ethyl Esters
+Shorea Stenoptera Seed Butter|Simmondsia Chinensis Seed Oil|Simmondsia Chinensis Seed Wax
+Theobroma Cacao Seed Butter|Theobroma Grandiflorum Seed Butter|Tridecane|Trisiloxane|Undecane|Vinyl Dimethicone
+''',
+    'essential_oil': '''
+Abies Sibirica Oil|Anthemis Nobilis Flower Oil|Boswellia Carterii Oil|Cedrus Atlantica Bark Oil
+Cedrus Atlantica Wood Oil|Chamomilla Recutita Flower Oil|Citrus Aurantifolia Oil|Citrus Grandis Peel Oil
+Citrus Nobilis Peel Oil|Citrus Paradisi Peel Oil|Citrus Reticulata Peel Oil|Coriandrum Sativum Fruit Oil
+Cupressus Sempervirens Oil|Elettaria Cardamomum Seed Oil|Foeniculum Vulgare Oil|Litsea Cubeba Fruit Oil
+Melaleuca Alternifolia Leaf Oil|Mentha Arvensis Leaf Oil|Origanum Vulgare Oil|Pelargonium Graveolens Oil
+Pinus Sylvestris Leaf Oil|Piper Nigrum Fruit Oil|Rosmarinus Officinalis Leaf Oil|Salvia Officinalis Oil
+Salvia Sclarea Oil|Thymus Vulgaris Oil|Vetiveria Zizanoides Root Oil|Zingiber Officinale Root Oil
+''',
+    'botanical_extract': '''
+Acer Saccharum Extract|Ahnfeltiopsis Concinna Extract|Aloe Barbadensis Leaf Extract|Aloe Barbadensis Leaf Juice
+Aloe Barbadensis Leaf Juice Powder|Aloe Barbadensis Leaf Water|Althaea Officinalis Root Extract
+Angelica Acutiloba Root Extract|Artemisia Princeps Leaf Extract|Bellis Perennis Flower Extract
+Bupleurum Falcatum Root Extract|Calendula Officinalis Flower Extract|Camellia Oleifera Leaf Extract
+Camellia Sinensis Leaf Extract|Camellia Sinensis Leaf Water|Centaurea Cyanus Flower Water
+Centella Asiatica Leaf Extract|Centella Asiatica Root Extract|Chamomilla Recutita Flower Extract
+Chrysanthemum Parthenium Flower/Leaf/Stem Juice|Citrus Aurantium Dulcis Fruit Extract|Citrus Limon Fruit Extract
+Cocos Nucifera Fruit Extract|Coffea Arabica Seed Extract|Cucumis Sativus Fruit Extract|Curcuma Longa Root Extract
+Epilobium Angustifolium Flower/Leaf/Stem Extract|Ginkgo Biloba Leaf Extract|Glycyrrhiza Glabra Root Extract
+Hamamelis Virginiana Leaf Extract|Hibiscus Sabdariffa Flower Extract|Laminaria Ochroleuca Extract
+Melia Azadirachta Flower Extract|Nelumbo Nucifera Flower Extract|Nymphaea Alba Flower Extract
+Ophiopogon Japonicus Root Extract|Opuntia Ficus-Indica Stem Extract|Oryza Sativa Germ Extract
+Paeonia Suffruticosa Root Extract|Panax Ginseng Root Extract|Panax Ginseng Root Water
+Perilla Ocymoides Seed Extract|Polygonum Cuspidatum Root Extract|Portulaca Oleracea Extract
+Punica Granatum Fruit Extract|Rosa Damascena Flower Water|Scutellaria Baicalensis Root Extract
+Silybum Marianum Seed Extract|Tasmannia Lanceolata Fruit/Leaf Extract|Vaccinium Myrtillus Fruit Extract
+Vitis Vinifera Fruit Water|Zingiber Officinale Root Extract
+''',
+    'ferment': '''
+Bacillus/Soybean Ferment Extract|Bifida Ferment Filtrate|Bifida Ferment Lysate|Galactomyces Ferment Filtrate
+Lactobacillus Ferment Lysate|Lactobacillus/Pumpkin Ferment Extract|Lactobacillus/Rice Ferment
+Monascus/Rice Ferment|Pseudoalteromonas Ferment Extract|Saccharomyces Ferment Filtrate
+Saccharomyces/Rice Ferment Filtrate
+''',
+    'fragrance': 'Parfum',
+}
+# Same material under another glossary name, or the colour index name of the same substance.
+# Basis: 32006D0257 descriptions (for example 'Titanium dioxide (CI 77891)'). Levels never transfer.
+RELATED_RECORDS = (
+    ('Beeswax', 'Cera Alba', 'alternate_name'),
+    ('Cera Microcristallina', 'Microcrystalline Wax', 'alternate_name'),
+    ('Ceramide 1', 'Ceramide EOP', 'alternate_name'),
+    ('Ceramide 3', 'Ceramide NP', 'alternate_name'),
+    ('Ceramide 6 II', 'Ceramide AP', 'alternate_name'),
+    ('Titanium Dioxide', 'CI 77891', 'colorant_name'),
+    ('Zinc Oxide', 'CI 77947', 'colorant_name'),
+)
+
+
+def names_in(block):
+    return [name for name in block.strip().replace('\n', '|').split('|') if name]
 
 
 def edition_tree(directory, identifier):
@@ -352,10 +517,16 @@ def key(name):
     return re.sub('[^a-z0-9]+', '_', name.lower()).strip('_')
 
 
-def record(name, category, source, locator):
-    return {'inci_name': name, 'category': category, 'source_url': EU + source,
-            'source_entry': locator, 'license': 'EU legal documents (see DATA.md)',
-            'screening_level': None, 'concerns': []}
+def record(name, category, source, locator, functions=()):
+    return {'inci_name': name, 'category': category, 'inventory_functions': list(functions),
+            'source_url': EU + source, 'source_entry': locator,
+            'license': 'EU legal documents (see DATA.md)', 'screening_level': None,
+            'concerns': [], 'related': []}
+
+
+def primary_role(roles):
+    return next((role for role in PREFERRED_ROLES if role in roles),
+                next((role for role in roles if role not in GENERIC_ROLES), roles[0] if roles else ''))
 
 
 def ingredients(directory):
@@ -372,26 +543,28 @@ def ingredients(directory):
                  'TRIETHANOLAMINE', 'BUTYL METHOXYDIBENZOYLMETHANE'):
         aliases[key(inventory[name][1])] = key(name)
 
+    def roles_for(name):
+        row = inventory.get(name.upper())
+        return list(dict.fromkeys(key(f) for f in row[-1].split('/') if key(f))) if row else []
+
     def add(name, category=None):
         index = glossary[name.upper()]
         if key(name) in records:
             if records[key(name)]['source_entry'] != index:
                 raise ValueError(f'Conflicting names: {name}')
             return
-        row = inventory.get(name.upper())
-        roles = [key(f) for f in row[-1].split('/')] if row else []
-        preferred = ('uv_filter', 'preservative', 'surfactant', 'humectant', 'emollient', 'antioxidant')
-        function = next((role for role in preferred if role in roles), roles[0] if roles else '')
-        entry = record(name, category or function or 'unclassified', '32025D1175', index)
+        roles = roles_for(name)
+        function = primary_role(roles)
+        entry = record(name, category or function or 'unclassified', '32025D1175', index, roles)
         if not category and function:
             entry['category_source'] = '32006D0257: ' + name.upper()
         records[key(name)] = entry
 
-    for name in NAMES.strip().replace('\n', '|').split('|'):
+    for name in names_in(NAMES):
         add(name)
     for name, section in [('Benzene', 'II/47'), ('Mercury and its compounds', 'II/221'),
                           ('Dichloromethane', 'III/7')]:
-        records[key(name)] = record(name, 'unclassified', COSMETICS, section)
+        records[key(name)] = record(name, 'unclassified', COSMETICS, section, roles_for(name))
     aliases['mercury_compounds'] = 'mercury_and_its_compounds'
     aliases['mercury'] = 'mercury_and_its_compounds'
     for stem in ('methyl', 'ethyl', 'butyl', 'propyl'):
@@ -477,13 +650,68 @@ def apply_flags(records):
          'phenylparaben': 1376, 'benzylparaben': 1377}, special)
     mark(4, '32019R0831', 'II', {'quaternium_15': 1386, 'cyclotetrasiloxane': 1388,
          'dichloromethane': 1389, 'formaldehyde': 1577}, special)
-    mark(4, '32021R1902', 'II', {'butylphenyl_methylpropional': 1666}, special)
+    mark(4, '32021R1902', 'II', {'butylphenyl_methylpropional': 1666, 'zinc_pyrithione': 1670}, special)
+    mark(4, '32024R0996', 'II', {'4_methylbenzylidene_camphor': 1730}, special)
+
+    # Only names listed in an entry's ingredient-name column are flagged, never other group members.
+    mark(1, COSMETICS, 'V', {
+        'sodium_sulfite': 9, 'sodium_bisulfite': 9, 'sodium_metabisulfite': 9, 'hexetidine': 19,
+        'piroctone_olamine': 35, 'o_cymen_5_ol': 38, 'chlorhexidine_digluconate': 42,
+    }, use)
+    mark(1, COSMETICS, 'VI', {
+        'terephthalylidene_dicamphor_sulfonic_acid': 7, 'isoamyl_p_methoxycinnamate': 14,
+        'drometrizole_trisiloxane': 16, 'diethylhexyl_butamido_triazone': 17, 'ethylhexyl_dimethyl_paba': 21,
+        'benzophenone_4': 22, 'benzophenone_5': 22, 'disodium_phenyl_dibenzimidazole_tetrasulfonate': 24,
+        'polysilicone_15': 26,
+    }, use)
+    mark(1, '32018R0885', 'VI', {'methylene_bis_benzotriazolyl_tetramethylbutylphenol': 23}, use)
+    mark(1, '32014R0866', 'V', {'cetrimonium_bromide': 44}, use)
+    mark(2, '32014R0866', 'III', {'cetrimonium_chloride': 265, 'behentrimonium_chloride': 266},
+         'Check product type and concentration for non-preservative use.')
+    mark(2, '32014R0866', 'VI', {'tris_biphenyl_triazine': 29}, 'Check UV filter concentration and spray format.')
+    mark(2, COSMETICS, 'V', {'iodopropynyl_butylcarbamate': 56}, 'Check product type, concentration and age guidance.')
+    mark(2, COSMETICS, 'III', {'etidronic_acid': 53}, 'Check product type and concentration.')
+    mark(2, '32019R0698', 'V', {'climbazole': 32}, 'Check product type and concentration.')
+    inhalation = 'Check concentration and avoid applications that may lead to inhalation exposure.'
+    mark(2, '32019R0831', 'V', {'polyaminopropyl_biguanide': 28}, inhalation)
+    mark(2, '32016R0621', 'VI', {'zinc_oxide': 30}, inhalation)
+    mark(2, '32020R1684', 'VI', {'methoxypropylamino_cyclohexenylidene_ethoxyethylcyanoacetate': 32},
+         'Check concentration, inhalation exposure and nitrosamine conditions.')
+    powder = 'Check product format; powder forms must meet the inhalation conditions in Annex III No 321.'
+    mark(2, '32021R0850', 'VI', {'titanium_dioxide': 27}, powder)
+    mark(2, '32021R0850', 'IV', {'ci_77891': 143}, powder)
+    mark(2, '32021R1902', 'III', {'zinc_gluconate': 24}, 'Check the concentration limit for water-soluble zinc salts.')
+    mark(2, '32021R1902', 'V', {'sodium_hydroxymethylglycinate': 51},
+         'Check concentration and the releasable formaldehyde condition.')
+
+
+def apply_curation(records):
+    curated = set()
+    for category, block in CURATED_CATEGORIES.items():
+        for name in names_in(block):
+            entry = records.get(key(name))
+            if entry is None or key(name) in curated:
+                raise ValueError(f'Unknown or repeated curated name: {name}')
+            if entry['category'] == 'fragrance' and category != 'fragrance':
+                raise ValueError(f'Curated category would hide a fragrance allergen: {name}')
+            curated.add(key(name))
+            entry['category'] = category
+            entry['category_source'] = 'project'
+    for first, second, relation in RELATED_RECORDS:
+        a, b = key(first), key(second)
+        if a == b or a not in records or b not in records:
+            raise ValueError(f'Invalid related pair: {first} / {second}')
+        records[a]['related'].append({'key': b, 'relation': relation})
+        records[b]['related'].append({'key': a, 'relation': relation})
+    for entry in records.values():
+        entry['related'].sort(key=lambda item: item['key'])
 
 
 def build(directory):
     records, aliases = ingredients(directory)
+    apply_curation(records)
     apply_flags(records)
-    return {'version': '2.2.0', 'last_updated': '2026-12-31', 'total_ingredients': len(records),
+    return {'version': '2.3.0', 'last_updated': '2026-12-31', 'total_ingredients': len(records),
             'ingredients': dict(sorted(records.items())), 'synonyms': dict(sorted(aliases.items())),
             'provenance': 'DATA.md'}
 
