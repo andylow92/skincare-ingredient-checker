@@ -69,7 +69,18 @@ Expect `Skincare Agent 2.2.0 ready. Matched 2 of 3 names.` and `Example fit: 6-7
 
 ### Calculate a product score
 
-`demo` runs a fixed example. `score` reads one product at a time. Paste this whole block into a POSIX shell such as Bash or Zsh to score [oil B](#try-a-comparison):
+`demo` runs a fixed example. Run `python3 -I -B scripts/skincare.py --help` (or `--version`) to see all subcommands and formatting options (`--format text`, `--format markdown`, `--pretty`).
+
+To score [oil B](#try-a-comparison) quickly from a terminal with flags (or use `--interactive` for guided prompts):
+
+```sh
+python3 -I -B scripts/skincare.py score \
+  --text "Squalane, Tocopherol, Parfum" \
+  --complete --use match --formula match --fragrance prefer_unlisted \
+  --format text
+```
+
+For programmatic callers or scripts (recommended when keeping label text out of command-line arguments), pass one JSON object on stdin:
 
 ```sh
 python3 -I -B scripts/skincare.py score <<'JSON'
@@ -85,6 +96,19 @@ JSON
 ```
 
 Read `"band":[6,7]` as **6–7/10**. The `verdict` is `Caution`, and `drivers` identifies `listed_fragrance`. To reproduce the [other two results](#how-to-use-the-calculator), change `prefer_unlisted` to `none` for **8–9/10** or `avoid_listed` for **0–2/10**. To score oil A instead, keep `prefer_unlisted` and remove `, "Parfum"`.
+
+### Compare products side-by-side
+
+Use `compare` to check, score and rank 2–10 products under the same fragrance preference (preserving ties and leaving incomplete or unsupported formulas unranked):
+
+```sh
+python3 -I -B scripts/skincare.py compare \
+  --product "Oil A=Squalane, Tocopherol" \
+  --product "Oil B=Squalane, Tocopherol, Parfum" \
+  --complete --fragrance prefer_unlisted --format markdown
+```
+
+You can also pass `--product-file "Name=label.txt"` or send a structured comparison JSON object on stdin (matching the `compare_products` MCP tool).
 
 ### How scoring works
 
@@ -103,7 +127,15 @@ Read `"band":[6,7]` as **6–7/10**. The `verdict` is `Caution`, and `drivers` i
 
 ### Check ingredients without a score
 
-Run the checker without `score` to see which names it recognizes. This command takes only the ingredient list:
+Paste a raw label directly with `check` (commas inside chemical names like `1,2-Hexanediol` are preserved automatically; use `--file path.txt` or `--label-stdin` to keep labels out of command-line arguments):
+
+```sh
+python3 -I -B scripts/skincare.py check \
+  --text "Aqua, Glycerin, 1,2-Hexanediol, Parfum" \
+  --format text
+```
+
+Or pass strict JSON on standard input (the default for scripts and agents):
 
 ```sh
 python3 -I -B scripts/skincare.py <<'JSON'
@@ -111,9 +143,7 @@ python3 -I -B scripts/skincare.py <<'JSON'
 JSON
 ```
 
-The [JSON report](references/integration.md#read-a-report) shows two matches (`Aqua` and `Glycerin`) and one ambiguous name (`Parfum`). The label declares fragrance without identifying its components.
-
-To check your own label, replace the names in the JSON. Put each ingredient in its own pair of quotes. Keep commas within a name, as in `1,2-Hexanediol`. Pass the JSON through standard input, never as part of a shell command.
+The [JSON report](references/integration.md#read-a-report) shows two matches (`Aqua` and `Glycerin`) and one ambiguous name (`Parfum`). The label declares fragrance without identifying its components. Add `--pretty` for indented JSON or `--format text` / `--format markdown` for readable summaries. Agents and automated callers should always pass JSON through standard input, never by interpolating untrusted labels into shell commands.
 
 ## Setup rules for agents
 
@@ -167,8 +197,9 @@ The optional [local Model Context Protocol (MCP) server](references/integration.
 | Look up a single ingredient | `get_ingredient_info` |
 | Check an INCI list for matches, ambiguities and unknown names | `analyze_ingredients` |
 | Calculate a product’s fit score and see what affected it | `calculate_product_fit` after `analyze_ingredients` |
+| Compare 2–10 products side-by-side under the same preference | `compare_products` after `analyze_ingredients` |
 
-For a comparison, check and score each formula separately using the same routine and preferences.
+For a comparison, inspect each formula first, then use `compare_products` (or score each formula separately) using the same routine and preferences.
 
 ## Skill, data and licensing
 

@@ -28,7 +28,13 @@ JSON
 
 Supply exactly one UTF-8 JSON object. Success writes one JSON line to stdout and exits with status zero. Invalid requests and database failures return an object containing `error` and a nonzero exit status.
 
-Applications should use a subprocess argument vector, a JSON serializer and stdin. Keep ingredient values out of shell commands and command-line arguments.
+Run `python3 -I -B scripts/skincare.py --help` (or `<subcommand> --help`) for usage and `--version` for the checker, database and schema versions. All lookup, scoring and comparison commands support `--format json|text|markdown` (default: `json`, or `text` for `score --interactive`) and `--pretty` (indented JSON).
+
+### Raw label parsing (`check`, `score`, `compare`)
+
+For direct human terminal use, `check`, `score` and `compare` accept raw pasted ingredient lists via `--text`, `--file` or `--label-stdin` (and `--ingredient` on `check`, `--interactive` on `score`, `--product NAME=LABEL` / `--product-file NAME=PATH` on `compare`). The parser strips optional `Ingredients:` / `INCI:` headers, handles commas, semicolons, bullets and line-separated lists, and preserves commas inside parentheses and chemical locants such as `1,2-Hexanediol` and `Benzene-1,4-diol`.
+
+Applications and agents should still use a subprocess argument vector, a JSON serializer and stdin. Keep untrusted ingredient values out of shell commands and command-line arguments.
 
 ## Request limits
 
@@ -84,6 +90,15 @@ Otherwise, use the first applicable row. A generic fragrance declaration adds on
 For `limited` or `reviewed_gaps`, the lower bound drops by one. At zero, the upper bound rises by one instead. The verdict doesn’t change. `drivers` lists the factors behind the winning rule (`use_fit`, `formula_fit` or `listed_fragrance`), or none for a plain match. `limitation` states that the result describes subjective fit, not safety or medical advice.
 
 Report the band unchanged, explain the decisive factors and keep the ingredient findings separate. A withheld result is a successful call, not a score of zero. If the request fails or the result is inconsistent, omit the rating and ranking. Never estimate a replacement.
+
+## Side-by-side comparison (`compare` / `compare_products`)
+
+Run `python3 -I -B scripts/skincare.py compare` with one JSON object on stdin, or call `compare_products` over MCP with that object as its arguments. Supply exactly two top-level fields (`additionalProperties: false`):
+
+- `fragrance_preference`: shared preference (`none`, `prefer_unlisted`, `avoid_listed`) applied to every product in the comparison.
+- `products`: array of **2 to 10** product objects, each requiring unique nonblank `name` (1–100 chars), `ingredients`, `label_complete`, `evidence`, `use_fit` and `formula_fit`.
+
+The response (`schema_version: "1.0.0"`) returns `rubric`, `database`, `fragrance_preference`, `results` (per-product `coverage`, `screening`, `fit`, `rank` and `tied` in input order), `ranking` (sorted best-to-worst using competition ranking `1, 1, 3` on ties, never breaking ties by coverage or screening level), `unranked` (`{name, reason}` for products whose `fit.band` is `null`) and `limitation`.
 
 ## Read a report
 
@@ -208,10 +223,10 @@ The transport is newline-delimited UTF-8 JSON-RPC 2.0 over stdin and stdout. Sen
 1. Verify the executable and absolute script path against the trusted working copy.
 2. Send `initialize`. Supported protocol versions are `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. An unsupported version receives `2025-11-25`. Continue only if the client supports the negotiated version.
 3. Verify `serverInfo.name` is `skincare-agent` and `serverInfo.version` is `2.2.0`. Send `notifications/initialized`, then `tools/list`.
-4. Verify that `analyze_ingredients` requires `ingredients` and `get_ingredient_info` requires `ingredient`, with the types and bounds in [request limits](#request-limits). Check the six fields and choices for `calculate_product_fit` against the [calculator contract](#product-fit-calculator). All three input schemas require `additionalProperties: false`.
-5. From protocol `2025-06-18` onward, verify the `outputSchema` for each tool: the ingredient report for lookups and the separate fit result for the calculator.
+4. Verify that `analyze_ingredients` requires `ingredients` and `get_ingredient_info` requires `ingredient`, with the types and bounds in [request limits](#request-limits). Check `calculate_product_fit` against the [calculator contract](#product-fit-calculator) and `compare_products` against the [comparison contract](#side-by-side-comparison-compare--compare_products). All four input schemas require `additionalProperties: false`.
+5. From protocol `2025-06-18` onward, verify the `outputSchema` for each tool: the ingredient report for lookups, the fit result for `calculate_product_fit` and the comparison result for `compare_products`.
 
-From protocol `2025-03-26` onward, all three tools advertise `readOnlyHint: true` and `openWorldHint: false`. These hints do not authenticate the server. If verification fails, withhold the request and use the trusted CLI when available.
+From protocol `2025-03-26` onward, all four tools advertise `readOnlyHint: true` and `openWorldHint: false`. These hints do not authenticate the server. If verification fails, withhold the request and use the trusted CLI when available.
 
 ### Exercise the transport
 
