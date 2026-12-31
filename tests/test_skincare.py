@@ -884,7 +884,7 @@ class SkincareTests(unittest.TestCase):
         for changes, band, verdict, reason, drivers in cases:
             with self.subTest(changes=changes):
                 result = self.cli(fit_request(**changes), 'score')
-                self.assertEqual(result['rubric'], 'subjective-fit-v1')
+                self.assertEqual(result['rubric'], 'subjective-fit-v2')
                 self.assertEqual((result['band'], result['verdict'], result['reason'],
                                   result['drivers']), (band, verdict, reason, drivers))
                 self.assertIn('not a safety', result['limitation'])
@@ -899,6 +899,105 @@ class SkincareTests(unittest.TestCase):
                              {k: expected[k] for k in decision_keys})
         no_declaration = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'Limonene']), 'score')
         self.assertEqual(no_declaration['band'], [8, 9])
+
+    def test_fit_fragrance_modes_count_allergens_and_essential_oils_once(self):
+        allergens = ['Squalane', 'Tocopherol', 'Limonene', 'Linalool']
+        oil = ['Squalane', 'Tocopherol', 'Melaleuca Alternifolia Leaf Oil']
+        everything = ['Squalane', 'Tocopherol', 'Parfum', 'Limonene', 'Lavandula Angustifolia Oil',
+                      'Melaleuca Alternifolia Leaf Oil']
+        cases = [
+            # Existing modes keep counting only a generic declaration such as Parfum.
+            (allergens, 'prefer_unlisted', {}, [8, 9], 'match', []),
+            (allergens, 'avoid_listed', {}, [8, 9], 'match', []),
+            # The stricter modes also count declared allergens and essential oils.
+            (allergens, 'prefer_fragrance_free', {}, [6, 7], 'tradeoff', ['fragrance_ingredients']),
+            (allergens, 'avoid_all_fragrance', {}, [0, 2], 'conflict', ['fragrance_ingredients']),
+            (oil, 'prefer_fragrance_free', {}, [6, 7], 'tradeoff', ['fragrance_ingredients']),
+            (everything, 'avoid_all_fragrance', {}, [0, 2], 'conflict', ['fragrance_ingredients']),
+            (everything, 'prefer_fragrance_free', {'use_fit': 'tradeoff'}, [4, 5], 'multiple_tradeoffs',
+             ['use_fit', 'fragrance_ingredients']),
+            (['Squalane', 'Tocopherol', 'Parfum'], 'avoid_all_fragrance', {}, [0, 2], 'conflict',
+             ['fragrance_ingredients']),
+            (['Squalane', 'Tocopherol'], 'avoid_all_fragrance', {}, [8, 9], 'match', []),
+            (everything, 'none', {}, [8, 9], 'match', []),
+        ]
+        for names, preference, changes, band, reason, drivers in cases:
+            with self.subTest(names=names, preference=preference, changes=changes):
+                result = self.cli(fit_request(ingredients=names, fragrance_preference=preference,
+                                              **changes), 'score')
+                self.assertEqual((result['band'], result['reason'], result['drivers']), (band, reason, drivers))
+        signals = self.cli(fit_request(ingredients=everything, fragrance_preference='none'), 'score')
+        self.assertEqual(signals['fragrance_signals'], {
+            'generic_declarations': ['Parfum'],
+            'declared_allergens': ['Limonene', 'Lavandula Angustifolia Oil'],
+            'essential_oils': ['Melaleuca Alternifolia Leaf Oil'],
+        })
+        self.cli(fit_request(fragrance_preference='avoid_everything'), 'score', bad=True)
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw('score', '--text', 'Squalane, Tocopherol, Limonene', '--complete', '--use', 'match',
+                                '--formula', 'match', '--fragrance', 'prefer_unlisted', '--format', fmt)
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('declared allergens: Limonene', out)
+            self.assertIn('count only under prefer_fragrance_free or avoid_all_fragrance', out)
+
+    def test_fit_annex_ii_alerts_and_reviewed_gaps_application(self):
+        prohibited = ['Benzene', 'Formaldehyde', 'Squalane']
+        withheld = self.cli(fit_request(ingredients=prohibited, formula_fit='strong'), 'score')
+        self.assertIsNone(withheld['band'])
+        self.assertEqual(withheld['reason'], 'screening_alert')
+        self.assertEqual(withheld['screening_alerts'], [
+            {'key': 'benzene', 'inci_name': 'Benzene', 'screening_reference': '32009R1223 II/47'},
+            {'key': 'formaldehyde', 'inci_name': 'Formaldehyde', 'screening_reference': '32019R0831 II/1577'},
+        ])
+        for evidence in ('supported', 'limited'):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(self.cli(fit_request(ingredients=prohibited, evidence=evidence), 'score')['reason'],
+                                 'screening_alert')
+        reviewed = self.cli(fit_request(ingredients=prohibited, formula_fit='strong', evidence='reviewed_gaps'), 'score')
+        self.assertEqual((reviewed['band'], reviewed['verdict'], reviewed['evidence_applied']),
+                         ([8, 10], 'Likely fine', 'reviewed_gaps'))
+        self.assertEqual(len(reviewed['screening_alerts']), 2)
+        # Level-4 alerts outrank unresolved names; a lower level never creates an alert.
+        mixed = self.cli(fit_request(ingredients=['Zinc Pyrithione', 'Squalane', 'MysteryExtract']), 'score')
+        self.assertEqual(mixed['reason'], 'screening_alert')
+        flagged = self.cli(fit_request(ingredients=['Retinol', 'Phenoxyethanol', 'Squalane']), 'score')
+        self.assertEqual((flagged['band'], flagged['screening_alerts']), ([8, 9], []))
+
+        nothing = self.cli(fit_request(evidence='reviewed_gaps'), 'score')
+        self.assertEqual((nothing['band'], nothing['evidence_applied']), ([8, 9], 'supported'))
+        with_gaps = self.cli(fit_request(ingredients=['Squalane', 'Tocopherol', 'MysteryExtract'],
+                                         evidence='reviewed_gaps'), 'score')
+        self.assertEqual((with_gaps['band'], with_gaps['evidence_applied']), ([7, 9], 'reviewed_gaps'))
+        self.assertEqual(self.cli(fit_request(evidence='limited'), 'score')['evidence_applied'], 'limited')
+
+        comparison = self.cli({'fragrance_preference': 'avoid_all_fragrance', 'products': [
+            {'name': 'Plain', 'ingredients': ['Squalane', 'Tocopherol'], 'label_complete': True,
+             'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+            {'name': 'Allergens', 'ingredients': ['Squalane', 'Tocopherol', 'Limonene'], 'label_complete': True,
+             'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+            {'name': 'Prohibited', 'ingredients': prohibited, 'label_complete': True,
+             'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+        ]}, 'compare')
+        self.assertEqual([(r['rank'], r['name'], r['band']) for r in comparison['ranking']],
+                         [(1, 'Plain', [8, 9]), (2, 'Allergens', [0, 2])])
+        self.assertEqual(comparison['unranked'], [{'name': 'Prohibited', 'reason': 'screening_alert'}])
+        for fmt in ('text', 'markdown'):
+            proc = self.run_raw('score', '--text', ', '.join(prohibited), '--complete', '--use', 'match',
+                                '--formula', 'match', '--format', fmt)
+            self.assertEqual(proc.returncode, 0)
+            out = proc.stdout.decode('utf-8')
+            self.assertIn('Benzene (32009R1223 II/47)', out)
+            self.assertIn('screening_alert', out)
+            cmp_proc = self.run_raw('compare', '--format', fmt, data=encoded({
+                'fragrance_preference': 'none', 'products': [
+                    {'name': 'Plain', 'ingredients': ['Squalane', 'Tocopherol'], 'label_complete': True,
+                     'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+                    {'name': 'Prohibited', 'ingredients': prohibited, 'label_complete': True,
+                     'evidence': 'supported', 'use_fit': 'match', 'formula_fit': 'match'},
+                ]}))
+            self.assertEqual(cmp_proc.returncode, 0)
+            self.assertIn('Formaldehyde (32019R0831 II/1577)', cmp_proc.stdout.decode('utf-8'))
 
     def test_fit_withholds_instead_of_guessing(self):
         gaps = ['Aqua', 'Glycerin', 'Unlisted name']
@@ -984,8 +1083,8 @@ class SkincareTests(unittest.TestCase):
                         'screening', 'matches', 'ambiguous', 'unknown', 'limitations',
                     },
                     'calculate_product_fit': {
-                        'rubric', 'band', 'verdict', 'reason', 'drivers',
-                        'coverage', 'unresolved', 'limitation',
+                        'rubric', 'band', 'verdict', 'reason', 'drivers', 'coverage', 'unresolved',
+                        'evidence_applied', 'fragrance_signals', 'screening_alerts', 'limitation',
                     },
                     'compare_products': {
                         'schema_version', 'rubric', 'database', 'fragrance_preference',
@@ -1255,8 +1354,8 @@ class SkincareTests(unittest.TestCase):
             ],
         }
         result = self.cli(payload, 'compare')
-        self.assertEqual(result['schema_version'], '1.0.0')
-        self.assertEqual(result['rubric'], 'subjective-fit-v1')
+        self.assertEqual(result['schema_version'], '1.1.0')
+        self.assertEqual(result['rubric'], 'subjective-fit-v2')
         self.assertEqual(result['ranking'], [
             {'rank': 1, 'name': 'Oil A', 'band': [8, 9], 'verdict': 'Likely fine', 'tied': False},
             {'rank': 2, 'name': 'Oil B', 'band': [6, 7], 'verdict': 'Caution', 'tied': False},
